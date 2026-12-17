@@ -43,7 +43,7 @@ final class ReelPlayback {
             let n = min(m.channels[0].count, Int(seconds * AudioMix.rate))
             let trimmed = m.channels.map { Array($0.prefix(n)) }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("prepro-preview-\(UUID().uuidString).wav")
-            return (m.channels, try? SoundFile.write(trimmed, rate: AudioMix.rate, to: url))
+            return (channels: m.channels, preview: try? SoundFile.write(trimmed, rate: AudioMix.rate, to: url))
         }.value
         sound = made?.channels
         if let url = made?.preview, let p = try? AVAudioPlayer(contentsOf: url) {

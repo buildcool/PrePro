@@ -1,3 +1,4 @@
+import ImageIO
 import PhotosUI
 import PreProCore
 import SwiftUI
@@ -9,7 +10,8 @@ enum ReelError: Error, CustomStringConvertible {
     var description: String { "no cut fits these photos" }
 }
 
-/// What the phone made of the creator's photos: the analysis, the cut it chose and the timeline with every decision.
+/// What the phone made of the creator's photos: the analysis, the cut it chose and the timeline with every decision,
+/// and the reel itself, ready to play and to export.
 struct ReelResult {
     var analysis: ProjectAnalysis
     var direction: Direction
@@ -18,10 +20,12 @@ struct ReelResult {
     var thumbs: [String: UIImage]                  // asset id → its thumbnail
     var seconds: Double
     var song: String?
+    var playback: ReelPlayback
 }
 
 /// Picks photos and a song, reads and measures every photo on the phone, and cuts the reel with PreProCore — the
-/// desktop's own decisions, made here, offline.
+/// desktop's own decisions, made here, offline. Each photo's working copy (upright, at most 2560 px, like the
+/// desktop's) stays on the phone while the reel is open, for the preview and the video.
 @MainActor @Observable
 final class ReelMaker {
     var status: String?
@@ -29,19 +33,63 @@ final class ReelMaker {
     var failure: String?
     var busy: Bool { status != nil }
 
+    /// A fresh folder for this reel's working copies (the last reel's goes).
+    static func freshFolder() -> URL {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let dir = caches.appendingPathComponent("PrePro reel", isDirectory: true)
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
     func make(_ items: [PhotosPickerItem], song: URL?, songName: String?) async {
         result = nil
         failure = nil
         let started = Date()
+        let folder = Self.freshFolder()
         var inputs: [PhotoInput] = []
+        var copies: [String: URL] = [:]
         for (k, item) in items.enumerated() {
             status = "Reading photo \(k + 1) of \(items.count)…"
             guard let media = try? await item.loadTransferable(type: PickedMedia.self) else { continue }
             let url = media.url, name = media.name
-            let input = await Task.detached(priority: .userInitiated) { try? PhotoShoot.input(url, name: name) }.value
-            try? FileManager.default.removeItem(at: url)               // only its measures are kept
-            if let input { inputs.append(input) }
+            let copy = folder.appendingPathComponent(String(format: "%03d.jpg", k))
+            let input = await Task.detached(priority: .userInitiated) { () -> PhotoInput? in
+                guard let input = try? PhotoShoot.input(url, name: name) else { return nil }
+                if let wc = ReelRenderer.workingCopy(url) { ReelRenderer.writeJPEG(wc, to: copy) }
+                return input
+            }.value
+            try? FileManager.default.removeItem(at: url)               // the original goes; its working copy stays
+            if let input {
+                inputs.append(input)
+                copies[input.name] = copy
+            }
         }
+        await cut(inputs, copies: copies, song: song, songName: songName, started: started)
+    }
+
+    /// The whole reel without the photo library: a day of sample photos and a sample song, made on this phone.
+    func makeSample() async {
+        result = nil
+        failure = nil
+        let started = Date()
+        status = "Making sample photos…"
+        let folder = Self.freshFolder()
+        let made = await Task.detached(priority: .userInitiated) { SampleDay.make(in: folder) }.value
+        var inputs: [PhotoInput] = []
+        var copies: [String: URL] = [:]
+        for (k, photo) in made.photos.enumerated() {
+            status = "Reading photo \(k + 1) of \(made.photos.count)…"
+            let url = photo.url, name = photo.name
+            if let input = await Task.detached(priority: .userInitiated, operation: { try? PhotoShoot.input(url, name: name) }).value {
+                inputs.append(input)
+                copies[name] = url                                      // small enough to be its own working copy
+            }
+        }
+        await cut(inputs, copies: copies, song: made.song, songName: made.song == nil ? nil : "Sample song", started: started)
+    }
+
+    private func cut(_ inputs: [PhotoInput], copies: [String: URL], song: URL?, songName: String?, started: Date) async {
         guard !inputs.isEmpty else {
             failure = "None of those photos could be read."
             status = nil
@@ -70,11 +118,16 @@ final class ReelMaker {
         switch made {
         case .success(let (pa, d, story, tl)):
             var thumbs: [String: UIImage] = [:]
+            var files: [String: URL] = [:]
             for a in pa.assets where a.kind == "image" {
                 if let p = photos.first(where: { $0.name == a.path }), let cg = p.thumbnail.cgImage { thumbs[a.id] = UIImage(cgImage: cg) }
+                if let f = copies[a.path] { files[a.id] = f }
             }
+            if let id = tune?.asset.id, let song { files[id] = song }
+            let lookup = files
+            let renderer = ReelRenderer(tl) { id in lookup[id].flatMap { ReelRenderer.workingCopy($0) } }
             result = ReelResult(analysis: pa, direction: d, story: story, timeline: tl, thumbs: thumbs,
-                                seconds: Date().timeIntervalSince(started), song: songName)
+                                seconds: Date().timeIntervalSince(started), song: songName, playback: ReelPlayback(renderer) { lookup[$0] })
         case .failure(let error):
             failure = "The reel couldn't be cut: \(error)"
         }
@@ -114,6 +167,11 @@ final class ReelMaker {
         let zone = pa.stats["utc_offset_min"].map { String(format: "%+.0f min", $0) } ?? "none stated"
         let named = pa.clips.values.contains { $0.place != nil } ? "yes" : "no"
         lines.append("Times: \(days) day(s), zone \(zone), places named: \(named)")
+        if let info = r.playback.exportInfo, let secs = r.playback.exportSeconds {
+            lines.append("Video: \(info), made in " + String(format: "%.1f", secs) + " s" + (r.playback.saved ? ", saved to Photos" : ""))
+        } else {
+            lines.append("Video: not made")
+        }
         lines.append("Decisions:")
         for s in r.timeline.suggestions {
             var why = s.reason
@@ -124,7 +182,55 @@ final class ReelMaker {
     }
 }
 
-/// The photo reel card: choose photos and a song, then see the reel PrePro cuts and every decision with its reason.
+/// A day of sample photos (PreProCore's test pictures: a day in Goa, with the burst copy, the out-of-focus and the dark
+/// shot an editor leaves out, each stamped with when and where it was taken) and a sample song, made on this phone.
+enum SampleDay {
+    static let photos: [(name: String, spec: PictureSynth.Spec, taken: String)] = [
+        ("IMG_0001.jpg", .init(w: 1600, h: 1200, seed: 81, palette: "beach"), "08:02:10"),
+        ("IMG_0002.jpg", .init(w: 1200, h: 1600, seed: 82, palette: "beach", faces: [[460, 400, 300]]), "08:05:31"),
+        ("IMG_0003.jpg", .init(w: 1200, h: 1600, seed: 82, palette: "beach", dx: 11, dy: 8, blur: 1, faces: [[460, 400, 300]]), "08:05:32"),
+        ("IMG_0004.jpg", .init(w: 1200, h: 1600, seed: 84, palette: "cafe"), "09:31:00"),
+        ("IMG_0005.jpg", .init(w: 1600, h: 1200, seed: 85, palette: "food"), "10:12:45"),
+        ("IMG_0006.jpg", .init(w: 1200, h: 1600, seed: 86, palette: "market", blur: 6), "11:03:20"),
+        ("IMG_0007.jpg", .init(w: 1200, h: 1600, seed: 87, palette: "forest"), "13:22:05"),
+        ("IMG_0008.jpg", .init(w: 1920, h: 1080, seed: 88, palette: "sunset"), "17:46:40"),
+        ("IMG_0009.jpg", .init(w: 1200, h: 1600, seed: 89, palette: "sunset", faces: [[550, 400, 300]]), "18:10:12"),
+        ("IMG_0010.jpg", .init(w: 1600, h: 1200, seed: 90, palette: "city", noise: 24, dim: [3, 10]), "21:34:50"),
+        ("IMG_0011.jpg", .init(w: 1600, h: 1200, seed: 92, palette: "cafe", faces: [[200, 420, 140], [500, 420, 140], [800, 420, 140]]), "12:31:15"),
+    ]
+    static let place = (lat: 15.5527, lon: 73.7517)                // Calangute, Goa
+
+    static func make(in folder: URL) -> (photos: [(url: URL, name: String)], song: URL?) {
+        var out: [(url: URL, name: String)] = []
+        for p in photos {
+            let url = folder.appendingPathComponent(p.name)
+            if let cg = PhotoFrame.image(PictureSynth.picture(p.spec)), write(cg, to: url, taken: "2026:10:10 \(p.taken)") {
+                out.append((url, p.name))
+            }
+        }
+        let sections = [SongSynth.Section("intro", 2, 0.3), SongSynth.Section("verse", 4, 0.6), SongSynth.Section("chorus", 8, 0.9),
+                        SongSynth.Section("outro", 2, 0.35)]
+        let y = SongSynth.song(bpm: 100, sections: sections, minor: false, seed: 16, sampleRate: 44100).0
+        let song = try? SoundFile.write([y, y], rate: 44100, to: folder.appendingPathComponent("sample-song.wav"))
+        return (out, song)
+    }
+
+    /// A JPEG with the camera's time (and its offset) and the place, as a phone writes them.
+    static func write(_ image: CGImage, to url: URL, taken: String) -> Bool {
+        guard let dst = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { return false }
+        let props: [CFString: Any] = [
+            kCGImageDestinationLossyCompressionQuality: 0.92,
+            kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: taken, kCGImagePropertyExifOffsetTimeOriginal: "+05:30"],
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: place.lat, kCGImagePropertyGPSLatitudeRef: "N",
+                                            kCGImagePropertyGPSLongitude: place.lon, kCGImagePropertyGPSLongitudeRef: "E"],
+        ]
+        CGImageDestinationAddImage(dst, image, props as CFDictionary)
+        return CGImageDestinationFinalize(dst)
+    }
+}
+
+/// The photo reel card: choose photos and a song (or try the sample day), then see and hear the reel PrePro cuts,
+/// make the video, and check every decision with its reason.
 struct PhotoReelCard: View {
     let maker: ReelMaker
     @State private var picked: [PhotosPickerItem] = []
@@ -170,6 +276,15 @@ struct PhotoReelCard: View {
             .controlSize(.large)
             .disabled(picked.isEmpty || maker.busy)
             .accessibilityIdentifier("make-reel")
+            Button {
+                Task { await maker.makeSample() }
+            } label: {
+                Label("Try it with sample photos", systemImage: "sparkles").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .disabled(maker.busy)
+            .accessibilityIdentifier("sample-reel")
             if let failure = maker.failure {
                 Text(failure).font(.footnote).foregroundStyle(.orange)
             }
@@ -190,7 +305,7 @@ struct PhotoReelCard: View {
     }
 }
 
-/// The reel PrePro cut: the cover with its words, the photos in order, and every decision with its reason.
+/// The reel PrePro cut: playing, ready to make into a video, with the photos in order and every decision's reason.
 struct ReelView: View {
     let result: ReelResult
 
@@ -204,19 +319,10 @@ struct ReelView: View {
 
     var body: some View {
         let tl = result.timeline
-        let title = tl.items.first { $0.kind == "text" }?.text
         VStack(alignment: .leading, spacing: 10) {
-            if let first = result.story.items.first, let img = result.thumbs[asset(first.ref)] {
-                ZStack(alignment: .bottom) {
-                    Image(uiImage: img).resizable().scaledToFill().frame(maxWidth: .infinity).frame(height: 260).clipped()
-                    if let title {
-                        Text(title).font(.title3.weight(.bold)).foregroundStyle(.white).shadow(radius: 4).padding(12)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityIdentifier("reel-cover")
-            }
-            Text(summary).font(.subheadline.weight(.semibold))
+            ReelPlayerView(playback: result.playback)
+            Text(summary).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+            ReelExportView(playback: result.playback)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Array(result.story.items.enumerated()), id: \.offset) { _, item in
@@ -227,6 +333,7 @@ struct ReelView: View {
                     }
                 }
             }
+            .accessibilityIdentifier("reel-cover")
             Text("What PrePro decided").font(.subheadline.weight(.semibold))
             ForEach(tl.suggestions, id: \.id) { s in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -234,7 +341,7 @@ struct ReelView: View {
                     Text(s.reason).font(.footnote)
                 }
             }
-            Text("Preview, export and ✓/✕ on each decision come in the next builds.").font(.footnote).foregroundStyle(.secondary)
+            Text("✓/✕ on each decision comes in the next builds.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
