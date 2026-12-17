@@ -98,4 +98,6 @@ your account settings — the app shows a training badge per connector (see `doc
 
 ## Licence
 
-Proprietary — © buildcool. All rights reserved. Bundled fonts are SIL OFL 1.1 (see `assets/fonts`).
+Proprietary — © 2026 buildcool. All rights reserved: no one may use, copy, modify or share PrePro without buildcool's
+written permission (see [LICENSE](LICENSE)). The bundled fonts are under the SIL OFL 1.1 (see `assets/fonts`), and other
+third-party parts keep their own licences.
