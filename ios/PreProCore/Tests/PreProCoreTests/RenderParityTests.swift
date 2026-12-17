@@ -355,7 +355,7 @@ final class RenderParityTests: XCTestCase {
         for k in [15, 200] {
             let (got, _) = try await gen.image(at: CMTime(value: CMTimeValue(k), timescale: 30))
             let drawn = try XCTUnwrap(r.image(frame: k, scale: 0.5))
-            let a1 = try XCTUnwrap(PhotoPixels(got)), b1 = try XCTUnwrap(PhotoPixels(drawn))
+            let a1 = try XCTUnwrap(PhotoPixels(cgImage: got)), b1 = try XCTUnwrap(PhotoPixels(cgImage: drawn))
             XCTAssertEqual(a1.width, b1.width)
             let d = zip(Self.blocks(a1.pixels, a1.width, a1.height, 20), Self.blocks(b1.pixels, b1.width, b1.height, 20)).map { abs(Int($0) - Int($1)) }
             XCTAssertLessThan(Double(d.reduce(0, +)) / Double(d.count), 4, "frame \(k) in the file isn't the frame drawn")

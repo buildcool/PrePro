@@ -71,7 +71,7 @@ public final class ReelRenderer: @unchecked Sendable {
         if let hit = prepared.first(where: { $0.id == p.item.id }) { return (image: hit.image, plan: hit.plan) }
         guard let id = p.item.assetId, var img = photo(id) else { return nil }
         let tf = p.item.transform ?? Transform(fit: true)       // a still with no move of its own: whole, on its wash
-        if tf.fit, let px = PhotoPixels(img), let fitted = PhotoFrame.fitCanvas(px, W: W, H: H).cgImage { img = fitted }
+        if tf.fit, let px = PhotoPixels(cgImage: img), let fitted = PhotoFrame.fitCanvas(px, W: W, H: H).cgImage { img = fitted }
         let plan = PhotoFrame.plan(width: img.width, height: img.height, W: W, H: H, transform: tf)
         if plan.pre < 0.999, let small = Self.resized(img, plan.width, plan.height) { img = small }
         prepared.append((id: p.item.id, image: img, plan: plan))
