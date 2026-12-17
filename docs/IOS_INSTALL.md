@@ -70,8 +70,8 @@ SideStore and tap **Refresh All**. A free Apple ID can have at most 3 apps insta
    play it to check.
 6. **No photos to hand?** Tap **Try it with sample photos**: a made-up day in Goa with a sample song, run through the
    same steps.
-7. **Send test report.** It lists the reel's decisions in words, your choices, and the video's length, size and how long it took to
-   make. It still contains no photos, videos or file names.
+7. **Send test report.** It lists the reel's decisions in words, your choices, and the video's length, size and how
+   long it took to make. It still contains no photos, videos or file names.
 
 ## If something goes wrong
 - **"Untrusted Developer" / it won't open:** trust the profile (step 1.5).
