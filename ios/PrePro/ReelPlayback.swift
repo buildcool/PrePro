@@ -1,0 +1,276 @@
+import AVFoundation
+import Photos
+import PreProCore
+import SwiftUI
+
+/// The cut PrePro made, playing on the phone: the frames the export will have (drawn smaller, live) with the mixed song
+/// in time with them, looping like a reel; then the video itself (.mp4, 1080×1920), to share or save to Photos.
+@MainActor @Observable
+final class ReelPlayback {
+    let renderer: ReelRenderer
+    let fps: Double
+    var status: String? = "Mixing the sound…"
+    var playing = false
+    var scrub = 0.0                                          // where the preview stands while paused, in seconds
+    var exportProgress: Double?
+    var exported: URL?
+    var exportInfo: String?                                  // "13.2 s · 1080×1920": what the file holds
+    var exportSeconds: Double?
+    var saved = false
+    var failure: String?
+    @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var sound: [[Float]]?
+    @ObservationIgnored private var cache: (frame: Int, image: CGImage)?
+    @ObservationIgnored private var startedAt: Date?
+    @ObservationIgnored private var offset = 0.0
+    @ObservationIgnored private var exporting: Task<Void, Never>?
+    static let previewScale = 1.0 / 3.0                      // 360×640 for a 9:16 reel
+
+    init(_ renderer: ReelRenderer, file: @escaping @Sendable (String) -> URL?) {
+        self.renderer = renderer
+        fps = renderer.fps
+        Task { await prepareSound(file) }
+    }
+
+    var duration: Double { renderer.duration }
+
+    /// The sound, made off the main thread as the desktop makes it (the song cut, faded, levelled to −14 LUFS), as long
+    /// as the picture so the loop stays in step.
+    private func prepareSound(_ file: @escaping @Sendable (String) -> URL?) async {
+        let tl = renderer.timeline, seconds = renderer.duration
+        let made = await Task.detached(priority: .userInitiated) { () -> (channels: [[Float]], preview: URL?)? in
+            guard let m = try? AudioMix.render(tl, file: file), m.lufsIn != nil else { return nil }       // silence: no song
+            let n = min(m.channels[0].count, Int(seconds * AudioMix.rate))
+            let trimmed = m.channels.map { Array($0.prefix(n)) }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("prepro-preview-\(UUID().uuidString).wav")
+            return (m.channels, try? SoundFile.write(trimmed, rate: AudioMix.rate, to: url))
+        }.value
+        sound = made?.channels
+        if let url = made?.preview, let p = try? AVAudioPlayer(contentsOf: url) {
+            p.numberOfLoops = -1
+            p.prepareToPlay()
+            player = p
+        }
+        status = made == nil ? "No song: the reel plays silent." : nil
+    }
+
+    /// Where the preview is now: the song's own clock while it plays (it loops itself), else the paused position.
+    func time(at date: Date) -> Double {
+        guard playing else { return scrub }
+        if let p = player { return p.currentTime }
+        guard let s = startedAt, duration > 0 else { return scrub }
+        return (offset + date.timeIntervalSince(s)).truncatingRemainder(dividingBy: duration)
+    }
+
+    /// The frame at `t`, drawn at preview size (the next photo got ready half a second ahead of its cut).
+    func frameImage(at t: Double) -> CGImage? {
+        let k = min(max(0, renderer.frameCount - 1), max(0, Int(t * fps)))
+        if let c = cache, c.frame == k { return c.image }
+        renderer.prefetch(frame: k + Int(fps / 2))
+        let img = renderer.image(frame: k, scale: Self.previewScale)
+        if let img { cache = (k, img) }
+        return img
+    }
+
+    func toggle() {
+        if playing {
+            scrub = time(at: Date())
+            player?.pause()
+            playing = false
+            return
+        }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback)
+        try? session.setActive(true)
+        player?.currentTime = scrub
+        player?.play()
+        startedAt = Date()
+        offset = scrub
+        playing = true
+    }
+
+    func seek(_ t: Double) {
+        scrub = min(max(0, t), duration)
+        guard playing else { return }
+        player?.currentTime = scrub
+        startedAt = Date()
+        offset = scrub
+    }
+
+    // MARK: - the video
+
+    static func stamp() -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH.mm.ss"
+        return f.string(from: Date())
+    }
+
+    /// Makes the .mp4 (H.264 + AAC, as the desktop's export), then reads back what it holds.
+    func export() {
+        guard exportProgress == nil else { return }
+        if playing { toggle() }
+        exportProgress = 0
+        exported = nil
+        exportInfo = nil
+        saved = false
+        failure = nil
+        let r = renderer, sound = self.sound
+        exporting = Task {
+            let started = Date()
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("PrePro reel \(Self.stamp()).mp4")
+            do {
+                try await ReelExport.export(r, sound: sound, to: url) { p in Task { @MainActor in self.exportProgress = p } }
+                let asset = AVURLAsset(url: url)
+                let secs = try await asset.load(.duration).seconds
+                let tracks = try await asset.loadTracks(withMediaType: .video)
+                let size = try await tracks.first?.load(.naturalSize) ?? .zero
+                exportInfo = String(format: "%.1f s · %d×%d", secs, Int(size.width.rounded()), Int(size.height.rounded()))
+                exportSeconds = Date().timeIntervalSince(started)
+                exported = url
+            } catch {
+                failure = "The video couldn't be made: \(error)"
+            }
+            exportProgress = nil
+        }
+    }
+
+    func cancelExport() { exporting?.cancel() }
+
+    func saveToPhotos() async {
+        guard let url = exported else { return }
+        let allowed = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard allowed == .authorized || allowed == .limited else {
+            failure = "PrePro isn't allowed to add to your photos. You can allow it in Settings › PrePro › Photos."
+            return
+        }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: url, options: nil)
+            }
+            saved = true
+        } catch {
+            failure = "The video couldn't be saved: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// A WAV file of float samples (RIFF, IEEE float, interleaved), written byte by byte.
+enum SoundFile {
+    static func write(_ channels: [[Float]], rate: Double, to url: URL) throws -> URL {
+        let ch = channels.count, n = channels.first?.count ?? 0
+        var data = Data()
+        func u32(_ v: UInt32) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+        func u16(_ v: UInt16) { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+        let bytes = UInt32(n * ch * 4)
+        data.append(contentsOf: Array("RIFF".utf8))
+        u32(4 + (8 + 16) + (8 + 4) + (8 + bytes))
+        data.append(contentsOf: Array("WAVE".utf8))
+        data.append(contentsOf: Array("fmt ".utf8))
+        u32(16)
+        u16(3)                                               // IEEE float
+        u16(UInt16(ch))
+        u32(UInt32(rate))
+        u32(UInt32(rate) * UInt32(ch) * 4)
+        u16(UInt16(ch * 4))
+        u16(32)
+        data.append(contentsOf: Array("fact".utf8))
+        u32(4)
+        u32(UInt32(n))
+        data.append(contentsOf: Array("data".utf8))
+        u32(bytes)
+        var inter = [Float](repeating: 0, count: n * ch)
+        for i in 0..<n {
+            for c in 0..<ch { inter[i * ch + c] = channels[c][i] }
+        }
+        inter.withUnsafeBytes { data.append(contentsOf: $0) }
+        try data.write(to: url)
+        return url
+    }
+}
+
+/// The live preview: the reel's frames with the song; tap to play or pause, drag to move through it.
+struct ReelPlayerView: View {
+    @Bindable var playback: ReelPlayback
+
+    var body: some View {
+        VStack(spacing: 8) {
+            TimelineView(.animation(minimumInterval: 1.0 / max(playback.fps, 1), paused: !playback.playing)) { context in
+                let t = playback.time(at: context.date)
+                ZStack {
+                    if let img = playback.frameImage(at: t) {
+                        Image(decorative: img, scale: 1).resizable().aspectRatio(9.0 / 16.0, contentMode: .fit)
+                    } else {
+                        Color.black.aspectRatio(9.0 / 16.0, contentMode: .fit)
+                    }
+                    if !playback.playing {
+                        Image(systemName: "play.circle.fill").font(.system(size: 56)).foregroundStyle(.white.opacity(0.9)).shadow(radius: 6)
+                    }
+                }
+            }
+            .frame(maxWidth: 240)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+            .onTapGesture { playback.toggle() }
+            .accessibilityElement()
+            .accessibilityLabel(playback.playing ? "Pause the reel" : "Play the reel")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("reel-preview")
+            Slider(value: Binding(get: { playback.scrub }, set: { playback.seek($0) }), in: 0...max(playback.duration, 0.1))
+                .disabled(playback.playing)
+                .frame(maxWidth: 240)
+                .accessibilityIdentifier("reel-scrub")
+            if let s = playback.status {
+                Text(s).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The video: made on this phone, then shared or saved to Photos.
+struct ReelExportView: View {
+    @Bindable var playback: ReelPlayback
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let p = playback.exportProgress {
+                ProgressView(value: p) {
+                    Text("Making the video… \(Int(p * 100)) %").font(.subheadline)
+                }
+                .accessibilityIdentifier("export-progress")
+                Button("Stop", role: .cancel) { playback.cancelExport() }
+            } else {
+                Button {
+                    playback.export()
+                } label: {
+                    Label("Make the video (1080×1920)", systemImage: "film").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("export-reel")
+            }
+            if let url = playback.exported, let info = playback.exportInfo {
+                Text("Ready: \(info)").font(.subheadline.weight(.semibold)).accessibilityIdentifier("export-done")
+                HStack {
+                    ShareLink(item: url) {
+                        Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("share-reel")
+                    Button {
+                        Task { await playback.saveToPhotos() }
+                    } label: {
+                        Label(playback.saved ? "Saved" : "Save to Photos", systemImage: playback.saved ? "checkmark" : "photo.on.rectangle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(playback.saved)
+                    .accessibilityIdentifier("save-reel")
+                }
+            }
+            if let f = playback.failure {
+                Text(f).font(.footnote).foregroundStyle(.orange)
+            }
+        }
+    }
+}
