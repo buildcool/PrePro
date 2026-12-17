@@ -21,6 +21,9 @@ struct ReelResult {
     var seconds: Double
     var song: String?
     var playback: ReelPlayback
+    var base: (story: StoryPlan, polish: PolishPlan, direction: Direction, timeline: Timeline)
+    var files: [String: URL]                       // asset id → its working copy (and the song) on this phone
+    var ops: [Revise.Op] = []                      // the creator's ✓/✕, replayed on the base plans
 }
 
 /// Picks photos and a song, reads and measures every photo on the phone, and cuts the reel with PreProCore — the
@@ -89,6 +92,35 @@ final class ReelMaker {
         await cut(inputs, copies: copies, song: made.song, songName: made.song == nil ? nil : "Sample song", started: started)
     }
 
+    /// ✓/✕ on one decision: turned off (an optional one taken), or back as PrePro had it; the reel is cut again from
+    /// the brain's plans with every choice so far (the desktop's revise), and the preview and the video follow.
+    func toggle(_ s: Suggestion) async {
+        guard var r = result, let key = s.key, !busy else { return }
+        var ops = r.ops
+        if let i = ops.firstIndex(where: { $0.key == key }) {
+            ops.remove(at: i)                                           // undo: back as PrePro had it
+        } else {
+            ops.append(Revise.Op(s.status == "optional" ? "accept" : "reject", key))
+        }
+        status = "Cutting the reel again…"
+        let base = r.base, pa = r.analysis, choices = ops
+        let made = await Task.detached(priority: .userInitiated) {
+            try? Revise.recompile(choices, pa: pa, direction: base.direction, story: base.story, polish: base.polish, base: base.timeline)
+        }.value
+        status = nil
+        guard let made else {
+            failure = "That change couldn't be made."
+            return
+        }
+        let files = r.files
+        r.ops = ops
+        r.timeline = made.timeline
+        r.story = made.story
+        r.direction = made.direction
+        r.playback = ReelPlayback(ReelRenderer(made.timeline) { id in files[id].flatMap { ReelRenderer.workingCopy($0) } }) { files[$0] }
+        result = r
+    }
+
     private func cut(_ inputs: [PhotoInput], copies: [String: URL], song: URL?, songName: String?, started: Date) async {
         guard !inputs.isEmpty else {
             failure = "None of those photos could be read."
@@ -104,7 +136,7 @@ final class ReelMaker {
         status = "Cutting the reel…"
         let photos = inputs, tune = music
         let spent = Date().timeIntervalSince(started)
-        let made = await Task.detached(priority: .userInitiated) { () -> Result<(ProjectAnalysis, Direction, StoryPlan, Timeline), Error> in
+        let made = await Task.detached(priority: .userInitiated) { () -> Result<(ProjectAnalysis, Direction, StoryPlan, PolishPlan, Timeline), Error> in
             Result {
                 let pa = PhotoShoot.analysis(photos: photos, music: tune, seconds: spent)
                 let brain = RulesBrain(pa)
@@ -112,11 +144,11 @@ final class ReelMaker {
                 let story = try brain.story(d)
                 let polish = try brain.polish(d, story: story)
                 let tl = try Compiler.compile(pa, direction: d, story: story, polish: polish)
-                return (pa, d, story, tl)
+                return (pa, d, story, polish, tl)
             }
         }.value
         switch made {
-        case .success(let (pa, d, story, tl)):
+        case .success(let (pa, d, story, polish, tl)):
             var thumbs: [String: UIImage] = [:]
             var files: [String: URL] = [:]
             for a in pa.assets where a.kind == "image" {
@@ -127,7 +159,8 @@ final class ReelMaker {
             let lookup = files
             let renderer = ReelRenderer(tl) { id in lookup[id].flatMap { ReelRenderer.workingCopy($0) } }
             result = ReelResult(analysis: pa, direction: d, story: story, timeline: tl, thumbs: thumbs,
-                                seconds: Date().timeIntervalSince(started), song: songName, playback: ReelPlayback(renderer) { lookup[$0] })
+                                seconds: Date().timeIntervalSince(started), song: songName, playback: ReelPlayback(renderer) { lookup[$0] },
+                                base: (story, polish, d, tl), files: lookup)
         case .failure(let error):
             failure = "The reel couldn't be cut: \(error)"
         }
@@ -172,6 +205,7 @@ final class ReelMaker {
         } else {
             lines.append("Video: not made")
         }
+        lines.append("Your choices: " + (r.ops.isEmpty ? "none" : r.ops.map { "\($0.op) \($0.key)" }.joined(separator: ", ")))
         lines.append("Decisions:")
         for s in r.timeline.suggestions {
             var why = s.reason
@@ -288,7 +322,7 @@ struct PhotoReelCard: View {
             if let failure = maker.failure {
                 Text(failure).font(.footnote).foregroundStyle(.orange)
             }
-            if let r = maker.result { ReelView(result: r) }
+            if let r = maker.result { ReelView(result: r, maker: maker) }
         }
     }
 
@@ -308,6 +342,7 @@ struct PhotoReelCard: View {
 /// The reel PrePro cut: playing, ready to make into a video, with the photos in order and every decision's reason.
 struct ReelView: View {
     let result: ReelResult
+    let maker: ReelMaker
 
     func asset(_ ref: String) -> String { String(ref.split(separator: ".").first ?? "") }
 
@@ -335,13 +370,25 @@ struct ReelView: View {
             }
             .accessibilityIdentifier("reel-cover")
             Text("What PrePro decided").font(.subheadline.weight(.semibold))
+            Text("Tap a decision to turn it off, or an optional one to take it; tap again to undo. The reel is cut again.")
+                .font(.footnote).foregroundStyle(.secondary)
             ForEach(tl.suggestions, id: \.id) { s in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: s.status == "applied" ? "checkmark.circle.fill" : "circle").foregroundStyle(Color.prepro)
-                    Text(s.reason).font(.footnote)
+                let off = s.status == "rejected"
+                Button {
+                    Task { await maker.toggle(s) }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: off ? "xmark.circle" : s.status == "optional" ? "circle" : "checkmark.circle.fill")
+                            .foregroundStyle(off ? Color.secondary : Color.prepro)
+                        Text(s.reason).font(.footnote).strikethrough(off).foregroundStyle(off ? Color.secondary : Color.primary)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
+                .buttonStyle(.plain)
+                .disabled(maker.busy || s.key == nil)
+                .accessibilityValue(off ? "off" : s.status == "optional" ? "optional" : "on")
+                .accessibilityIdentifier("decision-\(s.key ?? s.id)")
             }
-            Text("✓/✕ on each decision comes in the next builds.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 }

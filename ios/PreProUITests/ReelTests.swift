@@ -23,3 +23,25 @@ final class ReelTests: XCTestCase {
         XCTAssertTrue(app.buttons["save-reel"].exists)
     }
 }
+
+/// ✓/✕ on the phone: turning "photos move like a camera" off cuts the reel again with still photos, and back on.
+final class ReviewTests: XCTestCase {
+    func testADecisionTurnsOffAndBackOn() {
+        let app = XCUIApplication()
+        app.launch()
+        let sample = app.buttons["sample-reel"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 20))
+        sample.tap()
+        let motion = app.buttons["decision-photomotion"]
+        XCTAssertTrue(motion.waitForExistence(timeout: 900), "the sample reel's decisions should be listed")
+        XCTAssertEqual(motion.value as? String, "on")
+        motion.tap()
+        let off = NSPredicate(format: "value == 'off'")
+        expectation(for: off, evaluatedWith: app.buttons["decision-photomotion"])
+        waitForExpectations(timeout: 300)
+        app.buttons["decision-photomotion"].tap()
+        let on = NSPredicate(format: "value == 'on'")
+        expectation(for: on, evaluatedWith: app.buttons["decision-photomotion"])
+        waitForExpectations(timeout: 300)
+    }
+}
