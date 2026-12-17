@@ -170,8 +170,8 @@ final class RenderParityTests: XCTestCase {
         for p in g.items {
             let tf = p.item.transform ?? Transform()
             let pic = PhotoAnalysisTests.picture(p.picture)
-            var img = try XCTUnwrap(pic.cgImage)
-            if p.fit { img = try XCTUnwrap(PhotoFrame.fitCanvas(pic, W: g.width, H: g.height).cgImage) }
+            var img = try XCTUnwrap(PhotoFrame.image(pic))
+            if p.fit { img = try XCTUnwrap(PhotoFrame.image(PhotoFrame.fitCanvas(pic, W: g.width, H: g.height))) }
             let plan = PhotoFrame.plan(width: img.width, height: img.height, W: g.width, H: g.height, transform: tf)
             if plan.pre < 0.999 { img = try XCTUnwrap(ReelRenderer.resized(img, plan.width, plan.height)) }
             for (key, b64) in p.thumbs {
@@ -326,7 +326,7 @@ final class RenderParityTests: XCTestCase {
         let (shoot, _) = try PhotoShootTests.shoot()
         let (tl, m, _) = try Self.reelSound()
         var pics: [String: CGImage] = [:]
-        for (k, p) in shoot.photos.enumerated() { pics[String(format: "I%02d", k + 1)] = PhotoAnalysisTests.picture(p.picture).cgImage }
+        for (k, p) in shoot.photos.enumerated() { pics[String(format: "I%02d", k + 1)] = PhotoFrame.image(PhotoAnalysisTests.picture(p.picture)) }
         let r = ReelRenderer(tl) { pics[$0] }
         XCTAssertEqual(r.frameCount, 396)                          // 13.2 s at 30 fps, every cut on its frame
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("prepro-reel-\(UUID().uuidString).mp4")

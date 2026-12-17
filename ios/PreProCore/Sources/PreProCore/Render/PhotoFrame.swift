@@ -25,6 +25,16 @@ public enum PhotoFrame {
         public var vh: Double
     }
 
+    /// An sRGB CGImage of RGB pixels that may be smoothed when drawn scaled (PhotoPixels.cgImage is made for Vision and
+    /// asks Core Graphics not to interpolate; a moving photo must glide, not shimmer).
+    public static func image(_ px: PhotoPixels) -> CGImage? {
+        guard px.channels == 3, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let provider = CGDataProvider(data: Data(px.pixels) as CFData) else { return nil }
+        return CGImage(width: px.width, height: px.height, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: px.width * 3, space: space,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: provider, decode: nil,
+                       shouldInterpolate: true, intent: .defaultIntent)
+    }
+
     /// Python's round() to a whole number: halves go to the even neighbour.
     static func pyInt(_ x: Double) -> Int { Int(x.rounded(.toNearestOrEven)) }
 
