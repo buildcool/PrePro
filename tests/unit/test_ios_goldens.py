@@ -241,3 +241,16 @@ def test_render_mix_is_current():
     for k, tol in (("lufs_in", 0.02), ("gain_db", 0.02), ("lufs", 0.02), ("true_peak", 0.02)):
         assert abs(got[k] - want[k]) <= tol, f"mix {k}: {STALE}"
     assert max(abs(a - b) for a, b in zip(got["rms_db"], want["rms_db"], strict=True)) <= 0.05, f"mix levels: {STALE}"
+
+
+@pytest.mark.skipif(not (PHOTOS / "revise.json").exists(), reason="no review goldens")
+def test_revise_is_current():
+    """The desktop still answers each ✓/✕ on the test reel the way the phone's golden says (apply_ops, compile,
+    mark_choices): the same story, polish, direction and timeline after every decision."""
+    ep = _parity()
+    got = ep.revise_golden(json.loads((PHOTOS / "shoot.json").read_text(encoding="utf-8")))
+    want = json.loads((PHOTOS / "revise.json").read_text(encoding="utf-8"))
+    assert [(c["op"], c["key"]) for c in got["cases"]] == [(c["op"], c["key"]) for c in want["cases"]], STALE
+    for g, w in zip(got["cases"], want["cases"], strict=True):
+        for k in ("story", "polish", "direction", "timeline"):
+            assert g[k] == w[k], f"{w['op']} {w['key']} {k}: {STALE}"

@@ -593,9 +593,20 @@ def recompile(root: str | Path, tl_id: str, rev: Revision | None = None, *, pa: 
     brief = proj.load_model("brief.json", CreatorBrief) or CreatorBrief()
     s2, p2, d2 = apply_ops(rev.ops, story, polish, d, pa, brief)
     tl = compile_timeline(pa, d2, s2, p2, brief, project_root=root)
-    # show what the creator turned off, so it can be turned back on
-    rejected = {o.key for o in rev.ops if o.op == "reject" and o.key}
-    accepted = {o.key for o in rev.ops if o.op == "accept" and o.key}
+    mark_choices(tl, base, rev.ops)
+    tl.meta["revision"] = {"ops": len(rev.ops), "comments": len(rev.comments)}
+    findings = lint_timeline(tl, pa, d2, brief)
+    critic = rules_critic(tl, pa, d2, findings)
+    ps["tl"].write_text(tl.model_dump_json(indent=1), encoding="utf-8")
+    ps["rev"].write_text(rev.model_dump_json(indent=1), encoding="utf-8")
+    return tl, findings, critic
+
+
+def mark_choices(tl: Timeline, base: Timeline, ops: list[Op]) -> None:
+    """After a recompile: show what the creator turned off (so it can be turned back on) and mark what they took as
+    theirs. The iPhone app does the same (ios/PreProCore Revise.swift, checked against goldens of this)."""
+    rejected = {o.key for o in ops if o.op == "reject" and o.key}
+    accepted = {o.key for o in ops if o.op == "accept" and o.key}
     live = {s.payload.get("key") for s in tl.suggestions if s.payload.get("key")}
     n = len(tl.suggestions)
     for s in base.suggestions:
@@ -608,12 +619,6 @@ def recompile(root: str | Path, tl_id: str, rev: Revision | None = None, *, pa: 
             s.source = "user"
         if s.payload.get("key", "").startswith(("seg:", "shot:")) and s.payload["key"] in rejected and s.status != "rejected":
             s.status = "rejected"
-    tl.meta["revision"] = {"ops": len(rev.ops), "comments": len(rev.comments)}
-    findings = lint_timeline(tl, pa, d2, brief)
-    critic = rules_critic(tl, pa, d2, findings)
-    ps["tl"].write_text(tl.model_dump_json(indent=1), encoding="utf-8")
-    ps["rev"].write_text(rev.model_dump_json(indent=1), encoding="utf-8")
-    return tl, findings, critic
 
 
 def toggle(root: str | Path, tl_id: str, key: str, status: Literal["applied", "rejected"]) -> Revision:

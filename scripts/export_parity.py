@@ -505,17 +505,61 @@ def write_render_goldens() -> None:
     print(f"render mix: {mix['lufs_in']:.2f} LUFS in, gain {mix['gain_db']:+.2f} dB, {mix['lufs']} LUFS out, true peak {mix['true_peak']} dBTP")
 
 
+
+# ---------------------------------------------------------------- review: ✓/✕ on each decision
+def revise_golden(shoot: dict) -> dict:
+    """What the desktop makes of each ✓/✕ on the test shoot's reel (revise.apply_ops, compile, mark_choices — what
+    recompile does): every decision turned down (an optional one taken), with the story, polish and direction after it
+    and the timeline that comes out. The phone's review must cut the same."""
+    from prepro import revise as R
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.brief import CreatorBrief
+    from prepro.schema.plan import Direction, PolishPlan, StoryPlan
+    from prepro.schema.timeline import Timeline
+    from prepro.timeline.compiler import compile_timeline
+
+    pa = ProjectAnalysis.model_validate(shoot["analysis"])
+    pa.root = ""
+    brief = CreatorBrief.model_validate(shoot["brief"])
+    d = Direction.model_validate(shoot["direction"])
+    story, polish = StoryPlan.model_validate(shoot["story"]), PolishPlan.model_validate(shoot["polish"])
+    base = Timeline.model_validate(shoot["timeline"])
+    cases = []
+    for sg in base.suggestions:
+        key = sg.payload.get("key")
+        if not key:
+            continue
+        op = "accept" if sg.status == "optional" else "reject"
+        ops = [R.Op(op=op, key=key)]
+        s2, p2, d2 = R.apply_ops(ops, story, polish, d, pa, brief)
+        tl = compile_timeline(pa, d2, s2, p2, brief)
+        R.mark_choices(tl, base, ops)
+        cases.append({"op": op, "key": key, "story": s2.model_dump(mode="json"), "polish": p2.model_dump(mode="json"),
+                      "direction": d2.model_dump(mode="json"), "timeline": tl.model_dump(mode="json")})
+    return {"cases": cases}
+
+
+def write_revise_goldens() -> None:
+    shoot = json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))
+    g = revise_golden(shoot)
+    (OUT / "photos" / "revise.json").write_text(json.dumps(g, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("revise: " + ", ".join(f"{c['op']} {c['key']} -> {len(c['timeline']['items'])} items" for c in g["cases"]))
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
     ap.add_argument("--photos", action="store_true", help="only the photo goldens (photos/: measures, shoot, places, faces)")
     ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
+    ap.add_argument("--revise", action="store_true", help="only the review goldens (photos/revise.json: ✓/✕ on each decision)")
     args = ap.parse_args()
     if args.photos:
         write_photo_goldens()
         return 0
     if args.render:
         write_render_goldens()
+        return 0
+    if args.revise:
+        write_revise_goldens()
         return 0
     from prepro import knowledge as K
     from prepro.assist.music import brief_for, rank_tracks
@@ -580,6 +624,7 @@ def main() -> int:
         print(f"{name}: {tl.playbook}, {tl.duration:.2f} s, {len(tl.items)} items -> {out}")
     write_photo_goldens()                             # after photo_reel: its song goes into the test shoot
     write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
+    write_revise_goldens()
     return 0
 
 
