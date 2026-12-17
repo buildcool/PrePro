@@ -25,7 +25,18 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     copies assets/fonts into PreProCore's resources.
   - This work was first written in November and lost unpushed when that cloud container was replaced. It was rebuilt
     from the session's record. Lesson: push work in progress (a `wip/*` branch) after every step.
-  - Next: the app's live preview, export, Save to Photos and Share
+  - **The app, on top (2026-12-17):**
+    - `ios/PrePro/ReelPlayback.swift`: the live preview (TimelineView + ReelRenderer at 1/3 size, the mastered mix in
+      an AVAudioPlayer looping in step), the 1080×1920 export with progress, then Share and Save to Photos (add-only
+      permission).
+    - `ios/PrePro/PhotoReelCard.swift`: picked photos keep a 2560 px working copy while the reel is open. "Try it with
+      sample photos" (`SampleDay`) is the test day of Goa with EXIF times and GPS, plus a sample song.
+    - ✓/✕ on each decision: `PreProCore/Revise.swift` ports revise.py's `apply_ops` (photo-reel keys) and
+      `mark_choices`, against `Golden/photos/revise.json` (export_parity `--revise`, guard `test_revise_is_current`).
+      `ReelMaker.toggle` re-cuts the reel and rebuilds the preview.
+    - UI tests `ReelTests` / `ReviewTests` run the sample day: cut, play, export, a decision off and on.
+  - Next (M1 left): run it on the testers' phones (docs/IOS_INSTALL.md "M1") and fix what they find; then M2.
+  - Was: the app's live preview, export, Save to Photos and Share
     (`ios/PrePro/PhotoReelCard.swift`), then ✓/✕ on each decision.
 - **Vision (the user's, 2026-11-06): an autonomous pre-editor** — one action from a shoot folder to ~90 % of the edit,
   export-ready; choices are refinements, never gates. See `docs/VISION.md`; judge features by it.

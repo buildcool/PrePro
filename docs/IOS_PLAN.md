@@ -145,9 +145,10 @@ gets tested for real, on the Pro and the base chip and memory.
   - Done, checked on every build: the phone renders the reel as the desktop does. Photos are framed with the
     desktop's numbers to the digit, the words are drawn where and how the desktop's subtitle renderer draws them,
     and the sound is mixed and brought to the same loudness. The result is an .mp4.
-  - Next:
-    - the live preview, export, save and share in the app;
-    - ✓/✕ on each decision.
+  - In the app: the reel plays live with its song, becomes a 1080×1920 video, and can be shared or saved to Photos.
+    Each decision can be turned off or on (✓/✕), and the reel is cut again as the desktop would. A sample day lets
+    anyone try it without their own photos.
+  - Next: the testers' run on the iPhone 17 Pro and 17 (docs/IOS_INSTALL.md "M1"), and fixing what they find.
 
 ## M6 in detail: "for the full heavy lifting, connect your PC"
 **When the phone suggests it.** Never as a nag: one calm card on the review screen with the reason in plain words,

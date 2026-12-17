@@ -65,9 +65,12 @@ SideStore and tap **Refresh All**. A free Apple ID can have at most 3 apps insta
 4. **Make the video:** tap **Make the video (1080×1920)**. When it says **Ready**, tap **Save to Photos** (allow it once)
    and play the video in the Photos app. Check that the sound is as loud as other reels and doesn't crackle, and that
    the picture looks like the preview. **Share** sends the file anywhere, for example to Instagram.
-5. **No photos to hand?** Tap **Try it with sample photos**: a made-up day in Goa with a sample song, run through the
+5. **Change its mind:** under **What PrePro decided**, tap a decision to turn it off and tap again to undo. For example,
+   bring back a photo it left out, take another cover, or stop the photos moving. The reel is cut again in a moment;
+   play it to check.
+6. **No photos to hand?** Tap **Try it with sample photos**: a made-up day in Goa with a sample song, run through the
    same steps.
-6. **Send test report.** It lists the reel's decisions in words, and the video's length, size and how long it took to
+7. **Send test report.** It lists the reel's decisions in words, your choices, and the video's length, size and how long it took to
    make. It still contains no photos, videos or file names.
 
 ## If something goes wrong
