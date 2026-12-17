@@ -18,9 +18,9 @@ installer or package made from them (together, "the Software") — is the proper
    withdrawn, unless the written permission says otherwise.
 
 3. Third-party parts keep their own licences. The fonts in assets/fonts are under the SIL Open
-   Font License 1.1 (see the LICENSE-*.txt files there), and the open-source libraries and tools
-   the Software uses or ships with (for example FFmpeg) are under their own licences. Nothing in
-   this licence changes their terms.
+   Font License 1.1 (see the LICENSE-*.txt files there), place names come from GeoNames (CC BY
+   4.0), and the open-source libraries and tools the Software uses or ships with (for example
+   FFmpeg) are under their own licences. Nothing in this licence changes their terms.
 
 4. The Software is provided "as is", without warranty of any kind, express or implied. In no
    event shall the Owner be liable for any claim, damages or other liability arising from, out of
