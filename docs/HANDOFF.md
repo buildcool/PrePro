@@ -35,8 +35,9 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
       `mark_choices`, against `Golden/photos/revise.json` (export_parity `--revise`, guard `test_revise_is_current`).
       `ReelMaker.toggle` re-cuts the reel and rebuilds the preview.
     - UI tests `ReelTests` / `ReviewTests` run the sample day: cut, play, export, a decision off and on.
+    - Green on the Mac CI (2026-12-17, ec9f726): 56 PreProCore tests, both UI tests. Test build 28 is on
+      `ios-nightly`.
   - Next (M1 left): run it on the testers' phones (docs/IOS_INSTALL.md "M1") and fix what they find; then M2.
-  - Was: the app's live preview, export, Save to Photos and Share
     (`ios/PrePro/PhotoReelCard.swift`), then ✓/✕ on each decision.
 - **Vision (the user's, 2026-11-06): an autonomous pre-editor** — one action from a shoot folder to ~90 % of the edit,
   export-ready; choices are refinements, never gates. See `docs/VISION.md`; judge features by it.
