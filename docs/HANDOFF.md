@@ -6,7 +6,13 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
-- **On `dev`, not released (2026-12-17): the iPhone's reel render, written but not yet compiled on CI.**
+- **On `dev`, not released (2026-12-17): the iPhone renders the reel as the desktop does, green on the Mac CI**
+  (54 PreProCore tests). CI's public notices give the measurements:
+  - frames vs the desktop's OpenCV frames: mean 0.02–0.05 levels, max 2
+  - mix: −25.50 vs −25.52 LUFS in, −14.32 both out, −1.26 both dBTP
+  - exported file vs the frames drawn: mean 0.5 levels; 396 frames at 540×960 in 12 s (debug build)
+  - read exported frames with AVAssetReader: AVAssetImageGenerator colour-manages BT.709 for display, a ~8-level
+    shift
   - `ios/PreProCore/Sources/PreProCore/Render/`:
     - `PhotoFrame` (render.py's `photo_plan` / `photo_window` / `fit_canvas` / `photo_frames`)
     - `TextDraw` (write_ass + libass in Core Text: Windows-metric font sizes, lines one size apart, `\an`/`\pos`, edge,
@@ -19,7 +25,7 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     copies assets/fonts into PreProCore's resources.
   - This work was first written in November and lost unpushed when that cloud container was replaced. It was rebuilt
     from the session's record. Lesson: push work in progress (a `wip/*` branch) after every step.
-  - Next: get `swift test` green on the Mac CI, then the app's live preview, export, Save to Photos and Share
+  - Next: the app's live preview, export, Save to Photos and Share
     (`ios/PrePro/PhotoReelCard.swift`), then ✓/✕ on each decision.
 - **Vision (the user's, 2026-11-06): an autonomous pre-editor** — one action from a shoot folder to ~90 % of the edit,
   export-ready; choices are refinements, never gates. See `docs/VISION.md`; judge features by it.
