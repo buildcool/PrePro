@@ -6,6 +6,10 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **Session stopped at 9:10 IST on 2026-12-17, everything pushed.**
+  - The iPhone photo reel (M1) is code-complete and green on the Mac CI, and test build 28 is on `ios-nightly`.
+  - Desktop v0.12.4 (the Montserrat fix) is ready to release but not released.
+  - Start the next session with docs/NEXT_SESSION.md.
 - **On `dev`, not released (2026-12-17): the iPhone renders the reel as the desktop does, green on the Mac CI**
   (54 PreProCore tests). CI's public notices give the measurements:
   - frames vs the desktop's OpenCV frames: mean 0.02–0.05 levels, max 2
