@@ -348,18 +348,44 @@ final class RenderParityTests: XCTestCase {
         let a = try XCTUnwrap(audios.first)
         let span = try await a.load(.timeRange)
         XCTAssertEqual(span.duration.seconds, 13.2, accuracy: 0.06)
-        // a frame of the file is the frame the renderer drew (colours the right way round, the right way up)
-        let gen = AVAssetImageGenerator(asset: asset)
-        gen.requestedTimeToleranceBefore = .zero
-        gen.requestedTimeToleranceAfter = .zero
-        for k in [15, 200] {
-            let (got, _) = try await gen.image(at: CMTime(value: CMTimeValue(k), timescale: 30))
-            let drawn = try XCTUnwrap(r.image(frame: k, scale: 0.5))
-            let a1 = try XCTUnwrap(PhotoPixels(cgImage: got)), b1 = try XCTUnwrap(PhotoPixels(cgImage: drawn))
-            XCTAssertEqual(a1.width, b1.width)
-            let d = zip(Self.blocks(a1.pixels, a1.width, a1.height, 20), Self.blocks(b1.pixels, b1.width, b1.height, 20)).map { abs(Int($0) - Int($1)) }
-            XCTAssertLessThan(Double(d.reduce(0, +)) / Double(d.count), 4, "frame \(k) in the file isn't the frame drawn")
+        // the file holds every frame, and a frame of it is the frame the renderer drew (colours the right way round, the
+        // right way up) — read as the file holds it: AVAssetReader turns YUV into RGB by the file's own matrix, with no
+        // colour management for a display on top (AVAssetImageGenerator adds one: BT.709 video shown on an sRGB screen)
+        let vreader = try AVAssetReader(asset: asset)
+        let vout = AVAssetReaderTrackOutput(track: v, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+        vreader.add(vout)
+        XCTAssertTrue(vreader.startReading())
+        var count = 0, checked = 0
+        while let sb = vout.copyNextSampleBuffer() {
+            guard let pb = CMSampleBufferGetImageBuffer(sb) else { continue }
+            count += 1
+            let k = Int((CMSampleBufferGetPresentationTimeStamp(sb).seconds * 30).rounded())
+            guard k == 15 || k == 200 else { continue }
+            CVPixelBufferLockBaseAddress(pb, .readOnly)
+            let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb), row = CVPixelBufferGetBytesPerRow(pb)
+            let base = CVPixelBufferGetBaseAddress(pb)!.assumingMemoryBound(to: UInt8.self)
+            var rgb = [UInt8](repeating: 0, count: w * h * 3)
+            for y in 0..<h {
+                for x in 0..<w {
+                    let q = base + y * row + x * 4
+                    rgb[(y * w + x) * 3] = q[2]
+                    rgb[(y * w + x) * 3 + 1] = q[1]
+                    rgb[(y * w + x) * 3 + 2] = q[0]
+                }
+            }
+            CVPixelBufferUnlockBaseAddress(pb, .readOnly)
+            let drawn = try XCTUnwrap(PhotoPixels(cgImage: try XCTUnwrap(r.image(frame: k, scale: 0.5))))
+            XCTAssertEqual(w, drawn.width)
+            let mine = Self.blocks(rgb, w, h, 20), want = Self.blocks(drawn.pixels, drawn.width, drawn.height, 20)
+            let d = zip(mine, want).map { Int($0) - Int($1) }
+            let mean = Double(d.map(abs).reduce(0, +)) / Double(d.count)
+            let shift = (0..<3).map { c in Double(stride(from: c, to: d.count, by: 3).map { d[$0] }.reduce(0, +)) / Double(d.count / 3) }
+            print("EXPORT frame \(k): mean difference \(String(format: "%.2f", mean)), shift R G B \(shift.map { String(format: "%+.1f", $0) })")
+            XCTAssertLessThan(mean, 4, "frame \(k) in the file isn't the frame drawn")
+            checked += 1
         }
+        XCTAssertEqual(count, 396, "every frame is in the file")
+        XCTAssertEqual(checked, 2)
         // and it sounds as loud as the mix that went in
         let reader = try AVAssetReader(asset: asset)
         let out = AVAssetReaderTrackOutput(track: a, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32,
