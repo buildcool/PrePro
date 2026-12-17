@@ -553,4 +553,8 @@ goldens (real analyses of the fixture shoots) by swapping each beat-cut cut to i
   against the Inter fallback.
 - **The layout model the iPhone uses:** em = size × unitsPerEm / (winAscent + winDescent), lines one size apart,
   `\an5` centring the block. It lands within 2 px of libass's boxes for every anchor, single and multi-line.
+- **Reviewed on a render (2026-12-17):** the photo_dump reel's cover, "Calangute · Oct 2026", in Montserrat Bold.
+  - It sits in the sky above the face, never across it, with a soft shadow, and reads cleanly on a phone.
+  - It is smaller than the Inter fallback was, which suits a place-and-date line: understated, not shouty.
+  - Ready to release as v0.12.4.
 

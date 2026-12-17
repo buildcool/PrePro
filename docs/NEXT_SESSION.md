@@ -12,8 +12,8 @@ docs/QA.md, docs/PLAN.md, and for the iPhone docs/IOS_PLAN.md and docs/IOS_INSTA
 
 Where things stand:
 - Desktop: v0.12.3 is released. `dev` adds the Montserrat fix: words on videos are drawn in real Montserrat on every
-  PC. Before, libass silently used a fallback such as Inter Bold. See CHANGELOG [Unreleased]. Look at a rendered
-  reel's text before releasing it as v0.12.4: the text is a little smaller than the old fallback was.
+  PC. Before, libass silently used a fallback such as Inter Bold. See CHANGELOG [Unreleased]. It was reviewed on a
+  rendered reel (docs/QA.md) and reads well; release it as v0.12.4 when you're around to watch the release run.
 - iPhone (milestone M1, the photo reel): the reel renders on the phone as on the desktop. It plays live with its
   song, becomes a 1080×1920 video, and can be shared or saved to Photos. Each decision has ✓/✕, and there's a sample
   day for trying it. All of it is green on the Mac CI; test build 28 is on `ios-nightly`. Next: the testers' run on
