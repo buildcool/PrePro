@@ -55,12 +55,20 @@ SideStore and tap **Refresh All**. A free Apple ID can have at most 3 apps insta
    Music can't be read.
 2. **Make a photo reel:** tap **Choose photos** and pick 10–25 photos of one day or one trip, with a few near-identical
    shots, one blurry and one dark one if you have them. Tap **Choose a song** and pick the song. Tap **Make the reel**.
-   - It should finish within about a minute and show a cover with a title like "Goa · Oct 2026".
-   - The photos below the cover should be in the order you took them, after the cover.
+   - It should finish within about a minute.
+   - The photos in the strip should be in the order you took them, after the cover.
    - Under **What PrePro decided**: the near-identical shot, the blurry and the dark photo should be left out, each
      with its reason. Note any photo it left out that you'd have kept, or kept that you'd have cut.
-3. **Send test report.** It now also lists the reel's decisions in words (its title too); still no photos, videos or
-   file names.
+3. **Watch it:** tap the reel to play it with your song, and tap again to pause. It loops like a reel. Each cut should
+   land on the beat, the photos should glide (no jumps or shimmer), and the words should be readable, beside faces
+   and never across them. Drag the slider under it to move through the reel while it's paused.
+4. **Make the video:** tap **Make the video (1080×1920)**. When it says **Ready**, tap **Save to Photos** (allow it once)
+   and play the video in the Photos app. Check that the sound is as loud as other reels and doesn't crackle, and that
+   the picture looks like the preview. **Share** sends the file anywhere, for example to Instagram.
+5. **No photos to hand?** Tap **Try it with sample photos**: a made-up day in Goa with a sample song, run through the
+   same steps.
+6. **Send test report.** It lists the reel's decisions in words, and the video's length, size and how long it took to
+   make. It still contains no photos, videos or file names.
 
 ## If something goes wrong
 - **"Untrusted Developer" / it won't open:** trust the profile (step 1.5).
