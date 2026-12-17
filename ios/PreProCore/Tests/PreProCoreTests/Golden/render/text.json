@@ -1,0 +1,233 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 30.0,
+ "cases": [
+  {
+   "text": "Calangute · Oct 2026",
+   "style": "photo",
+   "position": "lower",
+   "text_y": 0.7079,
+   "text_scale": null,
+   "rec_in": 0.0,
+   "duration": 1.6,
+   "lines": [
+    "Calangute · Oct 2026"
+   ],
+   "full": {
+    "frame": 24,
+    "box": [
+     249,
+     1337,
+     832,
+     1388
+    ],
+    "ink": 9444.1
+   },
+   "fade": {
+    "frame": 3,
+    "box": [
+     249,
+     1337,
+     832,
+     1387
+    ],
+    "ink": 5254.3
+   }
+  },
+  {
+   "text": "3 days, 1 backpack, zero plans",
+   "style": "photo",
+   "position": "center",
+   "text_y": null,
+   "text_scale": null,
+   "rec_in": 2.0,
+   "duration": 1.6,
+   "lines": [
+    "3 days, 1 backpack, zero plans"
+   ],
+   "full": {
+    "frame": 84,
+    "box": [
+     123,
+     861,
+     956,
+     912
+    ],
+    "ink": 13014.9
+   },
+   "fade": {
+    "frame": 63,
+    "box": [
+     123,
+     861,
+     956,
+     911
+    ],
+    "ink": 7241.7
+   }
+  },
+  {
+   "text": "and it was everything",
+   "style": "photo",
+   "position": "upper",
+   "text_y": null,
+   "text_scale": null,
+   "rec_in": 4.0,
+   "duration": 1.6,
+   "lines": [
+    "and it was everything"
+   ],
+   "full": {
+    "frame": 144,
+    "box": [
+     237,
+     343,
+     841,
+     397
+    ],
+    "ink": 9615.6
+   },
+   "fade": {
+    "frame": 123,
+    "box": [
+     237,
+     344,
+     841,
+     396
+    ],
+    "ink": 5349.8
+   }
+  },
+  {
+   "text": "POV: you finally took the trip you kept postponing",
+   "style": "photo",
+   "position": "center",
+   "text_y": 0.3,
+   "text_scale": 0.84,
+   "rec_in": 6.0,
+   "duration": 1.6,
+   "lines": [
+    "POV: you finally took",
+    "the trip you kept postponing"
+   ],
+   "full": {
+    "frame": 204,
+    "box": [
+     202,
+     520,
+     875,
+     635
+    ],
+    "ink": 15611.7
+   },
+   "fade": {
+    "frame": 183,
+    "box": [
+     202,
+     521,
+     875,
+     634
+    ],
+    "ink": 8684.1
+   }
+  },
+  {
+   "text": "save this for your next slow weekend",
+   "style": "photo",
+   "position": null,
+   "text_y": null,
+   "text_scale": null,
+   "rec_in": 8.0,
+   "duration": 1.6,
+   "lines": [
+    "save this for your next",
+    "slow weekend"
+   ],
+   "full": {
+    "frame": 264,
+    "box": [
+     228,
+     1309,
+     852,
+     1436
+    ],
+    "ink": 15807.0
+   },
+   "fade": {
+    "frame": 243,
+    "box": [
+     229,
+     1310,
+     852,
+     1436
+    ],
+    "ink": 8795.1
+   }
+  },
+  {
+   "text": "6:42 am",
+   "style": "stamp",
+   "position": "upper",
+   "text_y": null,
+   "text_scale": null,
+   "rec_in": 10.0,
+   "duration": 1.6,
+   "lines": [
+    "6:42 am"
+   ],
+   "full": {
+    "frame": 324,
+    "box": [
+     466,
+     287,
+     613,
+     313
+    ],
+    "ink": 1615.4
+   },
+   "fade": {
+    "frame": 303,
+    "box": [
+     466,
+     287,
+     613,
+     313
+    ],
+    "ink": 1615.4
+   }
+  },
+  {
+   "text": "1:15 pm",
+   "style": "stamp",
+   "position": "lower",
+   "text_y": null,
+   "text_scale": null,
+   "rec_in": 12.0,
+   "duration": 1.6,
+   "lines": [
+    "1:15 pm"
+   ],
+   "full": {
+    "frame": 384,
+    "box": [
+     473,
+     1417,
+     604,
+     1450
+    ],
+    "ink": 1460.8
+   },
+   "fade": {
+    "frame": 363,
+    "box": [
+     473,
+     1417,
+     604,
+     1450
+    ],
+    "ink": 1460.8
+   }
+  }
+ ]
+}

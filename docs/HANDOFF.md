@@ -6,6 +6,21 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **On `dev`, not released (2026-12-17): the iPhone's reel render, written but not yet compiled on CI.**
+  - `ios/PreProCore/Sources/PreProCore/Render/`:
+    - `PhotoFrame` (render.py's `photo_plan` / `photo_window` / `fit_canvas` / `photo_frames`)
+    - `TextDraw` (write_ass + libass in Core Text: Windows-metric font sizes, lines one size apart, `\an`/`\pos`, edge,
+      shadow, fades)
+    - `Loudness` (pyloudnorm, `_limit`, `_true_peak`) and `AudioMix` (`mix_audio`)
+    - `ReelRenderer` / `ReelExport` (frames for the preview and the export; AVAssetWriter H.264 + AAC)
+  - Goldens: `Golden/render/{frames,text,mix}.json`, from `python scripts/export_parity.py --render`, guarded by
+    `test_render_framing_is_current` and `test_render_mix_is_current`. Tests: `RenderParityTests.swift`.
+  - Desktop: static Montserrat (assets/fonts README says how they're made), `LIBASS_WIDTH["Montserrat"]` 0.779. CI
+    copies assets/fonts into PreProCore's resources.
+  - This work was first written in November and lost unpushed when that cloud container was replaced. It was rebuilt
+    from the session's record. Lesson: push work in progress (a `wip/*` branch) after every step.
+  - Next: get `swift test` green on the Mac CI, then the app's live preview, export, Save to Photos and Share
+    (`ios/PrePro/PhotoReelCard.swift`), then ✓/✕ on each decision.
 - **Vision (the user's, 2026-11-06): an autonomous pre-editor** — one action from a shoot folder to ~90 % of the edit,
   export-ready; choices are refinements, never gates. See `docs/VISION.md`; judge features by it.
 - **v0.12.3 (2026-11-07) = v0.12.2 + the Windows installer.** v0.12.2's release run failed on Windows only: gyan.dev

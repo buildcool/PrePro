@@ -339,13 +339,183 @@ def write_text_metrics() -> None:
     print(f"text metrics: {len(fonts)} fonts -> {METRICS.name}; {len(blocks)} text blocks")
 
 
+# ---------------------------------------------------------------- render (the phone's export must look like the PC's)
+THUMB = 40                                          # frames boiled down to block means of THUMB×THUMB pixels (27×48)
+# words on a photo as the reel puts them, and the time stamps: (text, style, position, text_y, text_scale)
+RENDER_TEXTS = [
+    ("Calangute · Oct 2026", "photo", "lower", 0.7079, None),           # the test shoot's own cover line (beside a face)
+    ("3 days, 1 backpack, zero plans", "photo", "center", None, None),
+    ("and it was everything", "photo", "upper", None, None),
+    ("POV: you finally took the trip you kept postponing", "photo", "center", 0.3, 0.84),
+    ("save this for your next slow weekend", "photo", None, None, None),    # the style's own place: bottom, above the UI
+    ("6:42 am", "stamp", "upper", None, None),
+    ("1:15 pm", "stamp", "lower", None, None),
+]
+MIX_SONG = "happy_100"                              # the song the mix golden plays (made at 44.1 kHz, as a creator's file)
+
+
+def _thumb(rgb) -> str:
+    """Block means (THUMB×THUMB) of an RGB frame, rounded, as base64 bytes (rows top first, R G B)."""
+    import base64
+
+    import numpy as np
+
+    h, w = rgb.shape[:2]
+    m = rgb.astype(np.float64).reshape(h // THUMB, THUMB, w // THUMB, THUMB, 3).mean(axis=(1, 3))
+    return base64.b64encode(np.rint(m).astype(np.uint8).tobytes()).decode()
+
+
+def _ink(rgb) -> dict:
+    """Where the white words are on a black frame: the box of pixels brighter than half, and the ink (Σ luma / 255)."""
+    import numpy as np
+
+    y = rgb.astype(np.float64) @ np.array([0.299, 0.587, 0.114])
+    on = y > 128
+    if not on.any():
+        return {"box": None, "ink": 0.0}
+    rows, cols = np.where(on.any(axis=1))[0], np.where(on.any(axis=0))[0]
+    return {"box": [int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1], "ink": round(float(y.sum() / 255.0), 1)}
+
+
+def render_frames_golden(shoot: dict) -> dict:
+    """How the desktop frames each photo of the test shoot's reel (render.photo_plan / photo_window, the numbers to
+    the digit) and what the frames look like (render.photo_frames, as block means)."""
+    import cv2
+    from PIL import Image
+    from portable_picture import picture
+
+    from prepro.export.render import fit_canvas, photo_frames, photo_plan, photo_window
+    from prepro.schema.timeline import Item, Timeline, Transform, TransformKey
+
+    tl = Timeline.model_validate(shoot["timeline"])
+    W, H, fps = tl.width, tl.height, tl.fps
+    pics = {f"I{k + 1:02d}": p["picture"] for k, p in enumerate(shoot["photos"])}
+    # and a phone's portrait photo as the working copy keeps it (1920×2560): big enough to be shrunk once before the
+    # frames are drawn, which none of the test shoot's photos is
+    pics["P01"] = picture_spec(dict(w=1920, h=2560, seed=93, palette="sunset", faces=[[700, 900, 520]]))
+    extra = Item(id="p1", track="V1", kind="image", asset_id="P01", rec_in=0.0, duration=1.5, role="photo",
+                 transform=Transform(keys=[TransformKey(t=0.0, cx=0.45, cy=0.42, zoom=1.0), TransformKey(t=1.5, cx=0.45, cy=0.42, zoom=1.09)]))
+    out = []
+    with tempfile.TemporaryDirectory() as td:
+        for it in [*tl.track("V1"), extra]:
+            up = picture(**pics[it.asset_id])
+            png = Path(td) / f"{it.asset_id}.png"
+            Image.fromarray(up).save(png)
+            tf = it.transform or Transform()
+            img = fit_canvas(up, W, H) if tf.fit else up
+            sh, sw = img.shape[:2]
+            pre, cw, ch = photo_plan(sw, sh, W, H, tf)
+            if pre < 0.999:
+                sw, sh = max(2, int(round(sw * pre))), max(2, int(round(sh * pre)))
+                cw, ch = cw * pre, ch * pre
+            n = max(1, int(round(it.rec_out * fps)) - int(round(it.rec_in * fps)))
+            picks = sorted({0, n // 2, n - 1})
+            frames = list(photo_frames(png, it, W, H, fps, n))
+            out.append({"id": it.id, "asset_id": it.asset_id, "picture": pics[it.asset_id], "item": it.model_dump(mode="json"),
+                        "fit": tf.fit, "nframes": n, "size": [int(up.shape[1]), int(up.shape[0])],
+                        "pre": pre, "shrunk": [sw, sh], "cw": cw, "ch": ch,
+                        "windows": [[i, *photo_window(tf, i / fps, sw, sh, cw, ch)] for i in picks],
+                        "thumbs": {str(i): _thumb(cv2.cvtColor(frames[i], cv2.COLOR_BGR2RGB)) for i in picks}})
+    return {"width": W, "height": H, "fps": fps, "thumb": THUMB, "items": out}
+
+
+def render_text_golden() -> dict:
+    """The words as libass draws them on the desktop's render (the bundled fonts, the photo/stamp styles): on a black
+    frame, the box of the white letters and their ink, fully faded in and part way through the fade."""
+    import subprocess
+
+    import numpy as np
+
+    from prepro.config import assets_dir
+    from prepro.export.render import ff_escape
+    from prepro.schema.timeline import Item, Timeline
+    from prepro.timeline.captions import text_block, write_ass
+
+    W, H, fps, slot = 1080, 1920, 30.0, 2.0
+    items = [Item(id=f"t{k}", track="T1", kind="text", rec_in=k * slot, duration=1.6, text=text, style=style, position=pos,
+                  text_y=ty, text_scale=sc, role="text") for k, (text, style, pos, ty, sc) in enumerate(RENDER_TEXTS)]
+    tl = Timeline(id="text", name="text", direction_id="d", playbook="photo_reel", fps=fps, width=W, height=H, items=items)
+    cases = []
+    with tempfile.TemporaryDirectory() as td:
+        ass = write_ass(tl, Path(td) / "t.ass")
+        fonts = assets_dir() / "fonts"
+        for it in items:
+            shots = {}
+            for name, t in (("full", it.rec_in + 0.8), ("fade", it.rec_in + 0.1)):
+                n = int(round(t * fps))
+                vf = f"ass=filename='{ff_escape(ass)}':fontsdir='{ff_escape(fonts)}',select=eq(n\\,{n})"
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={W}x{H}:r={int(fps)}:d={t + 0.2:.3f}",
+                                      "-vf", vf, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                     capture_output=True, check=True).stdout
+                frame = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
+                shots[name] = {"frame": n, **_ink(frame)}
+            lines = text_block(it.text, it.style, W, H, it.text_scale or 1.0)[0] if it.style == "photo" else [it.text]
+            cases.append({"text": it.text, "style": it.style, "position": it.position, "text_y": it.text_y, "text_scale": it.text_scale,
+                          "rec_in": it.rec_in, "duration": it.duration, "lines": lines, **shots})
+    return {"width": W, "height": H, "fps": fps, "cases": cases}
+
+
+def render_mix_golden(shoot: dict) -> dict:
+    """The reel's sound as the desktop mixes it (render.mix_audio): the test shoot's music item on a portable song made
+    at 44.1 kHz, its loudness before and after, the gain, the true peak and the level every 100 ms."""
+    import numpy as np
+    import soundfile as sf
+    from portable_song import song
+
+    from prepro.export.render import SR, mix_audio
+    from prepro.project import Project
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.media import Asset, AssetKind, MediaInfo
+    from prepro.schema.timeline import Timeline
+
+    tl = Timeline.model_validate(shoot["timeline"])
+    music = next(i for i in tl.items if i.track == "A2")
+    params = SONGS[MIX_SONG]
+    y44, _ = song(**params, sr=44100)
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        sf.write(str(root / "song.wav"), np.stack([y44, y44], axis=1).astype(np.float32), 44100, subtype="FLOAT")
+        info = MediaInfo(path="song.wav", size=0, format_name="wav", duration=len(y44) / 44100, has_video=False, has_audio=True)
+        pa = ProjectAnalysis(version=1, root=str(root), assets=[Asset(id=music.asset_id, path="song.wav", hash="", kind=AssetKind.MUSIC,
+                                                                        kind_reason="music", info=info)])
+        got: dict = {}
+        lufs, tp, _sm = mix_audio(pa, Project(root), tl, root / "mix.wav", info=got)
+        y, sr = sf.read(str(root / "mix.wav"), dtype="float64")
+    hop = SR // 10
+    k = len(y) // hop
+    rms = np.sqrt((y[: k * hop].reshape(k, hop, 2) ** 2).mean(axis=(1, 2)))
+    return {"song": {**params, "sections": [list(x) for x in params["sections"]], "sr": 44100, "channels": 2, "samples": len(y44)},
+            "rate": SR, "item": music.model_dump(mode="json"), "duration": tl.duration, "samples": len(y),
+            "lufs_in": got["lufs_in"], "gain_db": float(20 * np.log10(got["gain"])), "lufs": lufs, "true_peak": tp,
+            "rms_db": [round(float(20 * np.log10(max(v, 1e-9))), 2) for v in rms]}
+
+
+def write_render_goldens() -> None:
+    out = OUT / "render"
+    out.mkdir(parents=True, exist_ok=True)
+    shoot = json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))
+    frames = render_frames_golden(shoot)
+    (out / "frames.json").write_text(json.dumps(frames, indent=1), encoding="utf-8")
+    print(f"render frames: {len(frames['items'])} photos, windows + {sum(len(i['thumbs']) for i in frames['items'])} frames")
+    text = render_text_golden()
+    (out / "text.json").write_text(json.dumps(text, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("render text: " + ", ".join(f"{c['style']}/{c['position']}: {c['full']['box']}" for c in text["cases"]))
+    mix = render_mix_golden(shoot)
+    (out / "mix.json").write_text(json.dumps(mix, indent=1), encoding="utf-8")
+    print(f"render mix: {mix['lufs_in']:.2f} LUFS in, gain {mix['gain_db']:+.2f} dB, {mix['lufs']} LUFS out, true peak {mix['true_peak']} dBTP")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
     ap.add_argument("--photos", action="store_true", help="only the photo goldens (photos/: measures, shoot, places, faces)")
+    ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
     args = ap.parse_args()
     if args.photos:
         write_photo_goldens()
+        return 0
+    if args.render:
+        write_render_goldens()
         return 0
     from prepro import knowledge as K
     from prepro.assist.music import brief_for, rank_tracks
@@ -409,6 +579,7 @@ def main() -> int:
         (out / "expect.json").write_text(json.dumps(expect, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"{name}: {tl.playbook}, {tl.duration:.2f} s, {len(tl.items)} items -> {out}")
     write_photo_goldens()                             # after photo_reel: its song goes into the test shoot
+    write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
     return 0
 
 

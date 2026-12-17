@@ -200,3 +200,44 @@ def test_song_analysis_is_current(name):
         assert (got["from_44k"]["samples"], f["bpm"], len(f["beats"])) == (want["from_44k"]["samples"], h["bpm"], len(h["beats"]))
         assert max(abs(a - b) for a, b in zip(f["beats"], h["beats"], strict=True)) < 0.024, f"{name} at 44.1 kHz: {STALE}"
         assert [s["label"] for s in f["sections"]] == [s["label"] for s in h["sections"]], f"{name} at 44.1 kHz: {STALE}"
+
+
+RENDER = GOLDEN / "render"
+
+
+@pytest.mark.skipif(not (RENDER / "frames.json").exists(), reason="no render goldens")
+def test_render_framing_is_current():
+    """The desktop still frames the test reel's photos the way the phone's golden says: the shrink, the window at every
+    checked frame to the digit (render.photo_plan / photo_window), and frames that look the same (block means)."""
+    import base64
+
+    import numpy as np
+
+    ep = _parity()
+    shoot = json.loads((PHOTOS / "shoot.json").read_text(encoding="utf-8"))
+    got, want = ep.render_frames_golden(shoot), json.loads((RENDER / "frames.json").read_text(encoding="utf-8"))
+    assert [i["id"] for i in got["items"]] == [i["id"] for i in want["items"]], STALE
+    for g, w in zip(got["items"], want["items"], strict=True):
+        assert (g["nframes"], g["size"], g["shrunk"], g["fit"]) == (w["nframes"], w["size"], w["shrunk"], w["fit"]), f"{w['id']}: {STALE}"
+        assert [x for row in g["windows"] for x in row] == pytest.approx([x for row in w["windows"] for x in row], abs=1e-9), \
+            f"{w['id']}: {STALE}"
+        for k, b in w["thumbs"].items():
+            a = np.frombuffer(base64.b64decode(g["thumbs"][k]), np.uint8).astype(int)
+            assert np.abs(a - np.frombuffer(base64.b64decode(b), np.uint8).astype(int)).max() <= 2, f"{w['id']} frame {k}: {STALE}"
+
+
+@pytest.mark.skipif(not (RENDER / "mix.json").exists(), reason="no render goldens")
+def test_render_mix_is_current():
+    """The desktop still mixes the reel's sound the way the phone's golden says: loudness in, the gain, loudness out,
+    the true peak and the level every 100 ms (fades and envelope)."""
+    import shutil
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    ep = _parity()
+    shoot = json.loads((PHOTOS / "shoot.json").read_text(encoding="utf-8"))
+    got, want = ep.render_mix_golden(shoot), json.loads((RENDER / "mix.json").read_text(encoding="utf-8"))
+    assert (got["song"], got["item"], got["samples"]) == (want["song"], want["item"], want["samples"]), STALE
+    for k, tol in (("lufs_in", 0.02), ("gain_db", 0.02), ("lufs", 0.02), ("true_peak", 0.02)):
+        assert abs(got[k] - want[k]) <= tol, f"mix {k}: {STALE}"
+    assert max(abs(a - b) for a, b in zip(got["rms_db"], want["rms_db"], strict=True)) <= 0.05, f"mix levels: {STALE}"

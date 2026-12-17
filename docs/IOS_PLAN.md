@@ -142,8 +142,11 @@ gets tested for real, on the Pro and the base chip and memory.
     - the day's bursts, out-of-focus and dark photos found, and the same reel cut from it.
   - Done: in the test build, pick photos and a song and see the reel PrePro cuts: the cover and its title, the order,
     and every decision with its reason (also in the test report, in words).
+  - Written, compiling on CI next: the phone renders the reel as the desktop does. Photos are framed with the
+    desktop's numbers to the digit, the words are drawn where and how the desktop's subtitle renderer draws them,
+    and the sound is mixed and brought to the same loudness. The result is an .mp4.
   - Next:
-    - live preview, render, save and share;
+    - the live preview, export, save and share in the app;
     - ✓/✕ on each decision.
 
 ## M6 in detail: "for the full heavy lifting, connect your PC"

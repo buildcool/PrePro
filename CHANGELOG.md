@@ -3,6 +3,15 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+### Fixed
+- **Words on your videos are drawn in Montserrat on every PC.** The bundled Montserrat was a variable font whose
+  default style is Thin, so the subtitle renderer (libass) never found a "Montserrat" to match the photo, stamp,
+  caption and small styles. It quietly used another font instead: Inter Bold on Linux, and whatever the PC had
+  elsewhere. Static Montserrat Regular and Bold now ship instead. Text in those styles is the intended Montserrat,
+  the same everywhere, and a little smaller than the Inter fallback was. Line breaks are measured with the real widths,
+  so a line like "3 days, 1 backpack, zero plans" now fits on one line, as it really does.
+### Added
+- **Licence:** PrePro is proprietary, all rights reserved (`LICENSE`).
 
 ## [0.12.3] — 2026-11-07
 ### Fixed

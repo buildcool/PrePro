@@ -100,6 +100,54 @@ def _crop_filter(it: Item, sw: int, sh: int, W: int, H: int, dur: float) -> str:
     return f"crop={cw2}:{ch2}:{x}:{y}"
 
 
+def fit_canvas(img: np.ndarray, W: int, H: int) -> np.ndarray:
+    """``fit``: the whole photo at the output size on a soft wash of its own colours (blurred hard, darker, a little
+    desaturated, so no shape in it competes with the photo), a little above the middle, with a soft shadow under it like
+    a print on a table. Channel order in = channel order out (the math is the same for each channel)."""
+    import cv2
+
+    sh, sw = img.shape[:2]
+    # the wash: the whole photo boiled down to a 2×4 grid of its colours, then spread smoothly over the frame — a
+    # gradient in the photo's own palette (as Instagram fills a Story), with no shapes left to compete
+    cells = cv2.resize(img, (2, 4), interpolation=cv2.INTER_AREA).astype(np.float32)
+    grey = cells.mean(axis=2, keepdims=True)
+    cells = (0.8 * cells + 0.2 * grey) * 0.6
+    small = cv2.resize(cells, (max(8, W // 20), max(8, H // 20)), interpolation=cv2.INTER_LINEAR)
+    small = cv2.GaussianBlur(small, (0, 0), sigmaX=small.shape[1] / 6)
+    bg = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
+    s_fit = min(W / sw, H / sh) * (0.94 if sw / sh > W / H else 1.0)     # a margin at the sides: a print, not a strip
+    fw, fh = max(2, int(round(sw * s_fit))), max(2, int(round(sh * s_fit)))
+    top = int(min(max((H - fh) * 0.45, 0), H - fh))
+    left = (W - fw) // 2
+    shadow = np.zeros((H, W), np.float32)
+    off = max(2, H // 120)
+    shadow[min(H, top + off):min(H, top + fh + off), left:left + fw] = 1.0
+    shadow = cv2.GaussianBlur(shadow, (0, 0), sigmaX=max(2.0, H / 70))
+    bg *= (1 - 0.55 * shadow)[:, :, None]
+    bg[top:top + fh, left:left + fw] = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_AREA)
+    return bg.clip(0, 255).astype(np.uint8)
+
+
+def photo_plan(sw: int, sh: int, W: int, H: int, tf: Transform) -> tuple[float, float, float]:
+    """(pre, cw, ch) for a sw×sh photo in a W×H frame: the frame-shaped window at zoom 1, and the shrink applied once
+    before the frames are drawn (area filter: no shimmer on fine detail; the window scales with it). The iPhone app
+    frames photos with the same numbers (ios/PreProCore Render/PhotoFrame.swift, checked against goldens of this)."""
+    keys = tf.keys or [TransformKey(t=0.0, cx=tf.cx, cy=tf.cy, zoom=tf.zoom)]
+    ar = W / H
+    cw, ch = (sh * ar, sh) if sw / sh > ar else (sw, sw / ar)
+    zmin = max(1.0, min(k.zoom for k in keys))
+    return min(1.0, 1.25 * W / (cw / zmin)), cw, ch
+
+
+def photo_window(tf: Transform, t: float, sw: int, sh: int, cw: float, ch: float) -> tuple[float, float, float, float]:
+    """(x0, y0, vw, vh): the part of the (shrunk) photo on screen at item time t — the window moved along the keys,
+    kept inside the photo."""
+    cx, cy, z = tf.at(t)
+    z = max(1.0, z)
+    vw, vh = cw / z, ch / z
+    return min(max(cx * sw - vw / 2, 0.0), sw - vw), min(max(cy * sh - vh / 2, 0.0), sh - vh), vw, vh
+
+
 def photo_frames(src: Path, it: Item, W: int, H: int, fps: float, nframes: int):
     """The frames of a photo on screen (BGR arrays): a frame-shaped window moved along the item's keys (pan and zoom)
     with sub-pixel precision, so a slow Ken Burns glides instead of stepping a whole pixel at a time. ``fit``: the
@@ -110,46 +158,16 @@ def photo_frames(src: Path, it: Item, W: int, H: int, fps: float, nframes: int):
     with Image.open(src) as im:
         img = cv2.cvtColor(np.asarray(ImageOps.exif_transpose(im).convert("RGB")), cv2.COLOR_RGB2BGR)
     tf = it.transform or Transform()
-    keys = tf.keys or [TransformKey(t=0.0, cx=tf.cx, cy=tf.cy, zoom=tf.zoom)]
     if tf.fit:
-        # compose once at the output size: a soft wash of the photo's own colours (blurred hard, darker, a little
-        # desaturated, so no shape in it competes with the photo), then the photo whole, a little above the middle,
-        # with a soft shadow under it like a print on a table
-        sh, sw = img.shape[:2]
-        # the wash: the whole photo boiled down to a 2×4 grid of its colours, then spread smoothly over the frame — a
-        # gradient in the photo's own palette (as Instagram fills a Story), with no shapes left to compete
-        cells = cv2.resize(img, (2, 4), interpolation=cv2.INTER_AREA).astype(np.float32)
-        grey = cells.mean(axis=2, keepdims=True)
-        cells = (0.8 * cells + 0.2 * grey) * 0.6
-        small = cv2.resize(cells, (max(8, W // 20), max(8, H // 20)), interpolation=cv2.INTER_LINEAR)
-        small = cv2.GaussianBlur(small, (0, 0), sigmaX=small.shape[1] / 6)
-        bg = cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
-        s_fit = min(W / sw, H / sh) * (0.94 if sw / sh > W / H else 1.0)     # a margin at the sides: a print, not a strip
-        fw, fh = max(2, int(round(sw * s_fit))), max(2, int(round(sh * s_fit)))
-        top = int(min(max((H - fh) * 0.45, 0), H - fh))
-        left = (W - fw) // 2
-        shadow = np.zeros((H, W), np.float32)
-        off = max(2, H // 120)
-        shadow[min(H, top + off):min(H, top + fh + off), left:left + fw] = 1.0
-        shadow = cv2.GaussianBlur(shadow, (0, 0), sigmaX=max(2.0, H / 70))
-        bg *= (1 - 0.55 * shadow)[:, :, None]
-        bg[top:top + fh, left:left + fw] = cv2.resize(img, (fw, fh), interpolation=cv2.INTER_AREA)
-        img = bg.clip(0, 255).astype(np.uint8)
+        img = fit_canvas(img, W, H)
     sh, sw = img.shape[:2]
-    ar = W / H
-    cw, ch = (sh * ar, sh) if sw / sh > ar else (sw, sw / ar)          # the frame-shaped window at zoom 1
-    zmin = max(1.0, min(k.zoom for k in keys))
-    pre = min(1.0, 1.25 * W / (cw / zmin))                              # shrink once (area filter): no shimmer on fine detail
+    pre, cw, ch = photo_plan(sw, sh, W, H, tf)
     if pre < 0.999:
         img = cv2.resize(img, (max(2, int(round(sw * pre))), max(2, int(round(sh * pre)))), interpolation=cv2.INTER_AREA)
         sh, sw = img.shape[:2]
         cw, ch = cw * pre, ch * pre
     for i in range(nframes):
-        cx, cy, z = tf.at(i / fps) if tf.keys else (keys[0].cx, keys[0].cy, keys[0].zoom)
-        z = max(1.0, z)
-        vw, vh = cw / z, ch / z
-        x0 = min(max(cx * sw - vw / 2, 0.0), sw - vw)
-        y0 = min(max(cy * sh - vh / 2, 0.0), sh - vh)
+        x0, y0, vw, vh = photo_window(tf, i / fps, sw, sh, cw, ch)
         s = W / vw
         m = np.float32([[s, 0, -x0 * s], [0, H / vh, -y0 * H / vh]])
         yield cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
@@ -336,7 +354,11 @@ def voice_polish_filter(pa: ProjectAnalysis, asset_id: str) -> str:
 
 
 def mix_audio(pa: ProjectAnalysis, proj: Project, tl: Timeline, out: Path, *, target_lufs: float = -14.0, true_peak: float = -1.0,
-              stems_dir: Path | None = None, polish_voice: bool = True, music: bool = True) -> tuple[float | None, float | None, float | None]:
+              stems_dir: Path | None = None, polish_voice: bool = True, music: bool = True,
+              info: dict | None = None) -> tuple[float | None, float | None, float | None]:
+    """The timeline's sound as a 16-bit WAV at ``target_lufs`` under a ``true_peak`` ceiling. Returns (LUFS, true peak
+    dBTP, speech-to-music dB while someone talks). ``info`` (optional) receives the loudness before the gain
+    (``lufs_in``) and the gain applied (``gain``), for the iPhone app's parity goldens."""
     total = tl.duration + 0.25
     n = int(total * SR) + SR
     stems = {k: np.zeros((n, 2), np.float32) for k in ("dialogue", "music", "sfx")}
@@ -399,6 +421,8 @@ def mix_audio(pa: ProjectAnalysis, proj: Project, tl: Timeline, out: Path, *, ta
         after = loud(mix)
     for k in stems:
         stems[k] *= gain
+    if info is not None:
+        info.update(lufs_in=lufs, gain=gain)
     tp = float(20 * np.log10(max(1e-9, _true_peak(mix))))
     out_lufs = round(after, 2) if after is not None else None
     # speech-to-music ratio while someone talks (only where someone does: the sounds of a place — steps, a pan, waves —

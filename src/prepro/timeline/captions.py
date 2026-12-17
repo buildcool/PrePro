@@ -180,13 +180,16 @@ def balance_lines(text: str, cap: float, measure=len) -> list[str]:
 
 # libass's drawn width ÷ Pillow's (default instance, basic layout, sized by line height) for the bundled fonts — measured by rendering one
 # line through ffmpeg's ass filter (QA log, v0.9); a property of the font files and libass's sizing, not of the machine
-LIBASS_WIDTH = {"Montserrat": 0.974, "Anton": 0.872, "Bebas Neue": 0.925, "Playfair Display": 0.952}
+# what libass draws ÷ Pillow's width at fs / line height: libass sizes a font by its Windows ascent + descent (VSFilter's
+# way), Pillow by its line height — measured on rendered frames (Montserrat: the static Bold/Regular, 0.779 both)
+LIBASS_WIDTH = {"Montserrat": 0.779, "Anton": 0.872, "Bebas Neue": 0.925, "Playfair Display": 0.952}
 
 
 @functools.cache
 def _font(name: str, bold: bool):
-    """The bundled font file for a style (its default instance, whatever the weight: see LIBASS_WIDTH), and its line
-    height at size 100 — ASS sizes a font by its line height, so widths are measured on that scale."""
+    """The bundled font file for a style (the first of its family's files: Montserrat's Bold, whatever the weight — the
+    Regular is a hair narrower, so lines break a little early, never late; see LIBASS_WIDTH), and its line height at
+    size 100: widths are measured on that scale and LIBASS_WIDTH turns them into what libass draws."""
     try:
         from PIL import ImageFont
 

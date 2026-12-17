@@ -540,3 +540,17 @@ goldens (real analyses of the fixture shoots) by swapping each beat-cut cut to i
    The zip's central directory (an exact byte-range read of its last 128 KB) lists
    `ffmpeg-n9.0-latest-win64-gpl-9.0/bin/ffmpeg.exe`, `bin/ffprobe.exe` and `LICENSE.txt`, which is what the step copies.
 3. v0.12.3 carries v0.12.2's changes to Windows; its release notes repeat them.
+
+### Unreleased: the text font, found while porting the render to the iPhone
+- **The photo, stamp, caption and small styles were never drawn in Montserrat.** The phone's render must draw text
+  where the desktop's libass does. Measuring libass on rendered frames showed that "Montserrat" drew exactly like a
+  font name that doesn't exist: fontconfig matched Inter Bold, a system font. The bundled variable font's default
+  instance is Thin, and libass 0.17 can't pick its Bold. Only "Montserrat Thin" matched.
+- **The fix:** static Montserrat Regular and Bold, made with fontTools' instancer (OFL, no Reserved Font Name). libass
+  then draws real Montserrat: 583 px wide for the test line where Inter was 714. Its sizing matches the other fonts'
+  `LIBASS_WIDTH`: an ASS font size is the font's Windows ascent + descent.
+- **Measured factor:** 0.779 for Montserrat Bold and Regular, over eight strings. The old 0.974 had been calibrated
+  against the Inter fallback.
+- **The layout model the iPhone uses:** em = size × unitsPerEm / (winAscent + winDescent), lines one size apart,
+  `\an5` centring the block. It lands within 2 px of libass's boxes for every anchor, single and multi-line.
+

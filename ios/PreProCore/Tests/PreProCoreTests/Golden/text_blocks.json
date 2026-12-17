@@ -6,11 +6,10 @@
   "height": 1920,
   "scale": 1.0,
   "lines": [
-   "POV: you finally",
-   "took the trip you",
-   "kept postponing"
+   "POV: you finally took",
+   "the trip you kept postponing"
   ],
-  "block": 0.16103999999999996
+  "block": 0.10735999999999998
  },
  {
   "text": "POV: you finally took the trip you kept postponing",
@@ -19,8 +18,8 @@
   "height": 1920,
   "scale": 0.92,
   "lines": [
-   "POV: you finally took the trip",
-   "you kept postponing"
+   "POV: you finally took",
+   "the trip you kept postponing"
   ],
   "block": 0.09877119999999999
  },
@@ -31,8 +30,8 @@
   "height": 1920,
   "scale": 0.84,
   "lines": [
-   "POV: you finally took the trip",
-   "you kept postponing"
+   "POV: you finally took",
+   "the trip you kept postponing"
   ],
   "block": 0.09018239999999998
  },
@@ -43,8 +42,8 @@
   "height": 1920,
   "scale": 0.76,
   "lines": [
-   "POV: you finally took the trip",
-   "you kept postponing"
+   "POV: you finally took",
+   "the trip you kept postponing"
   ],
   "block": 0.08159359999999999
  },
@@ -55,10 +54,9 @@
   "height": 1920,
   "scale": 1.0,
   "lines": [
-   "3 days, 1 backpack,",
-   "zero plans"
+   "3 days, 1 backpack, zero plans"
   ],
-  "block": 0.10735999999999998
+  "block": 0.05367999999999999
  },
  {
   "text": "and it was everything",
@@ -101,11 +99,10 @@
   "height": 1920,
   "scale": 1.0,
   "lines": [
-   "pov: you finally",
-   "learned to cook",
-   "and it's actually good"
+   "pov: you finally learned",
+   "to cook and it's actually good"
   ],
-  "block": 0.16103999999999996
+  "block": 0.10735999999999998
  },
  {
   "text": "save this for your next slow weekend",
@@ -114,10 +111,9 @@
   "height": 1920,
   "scale": 0.84,
   "lines": [
-   "save this for your next",
-   "slow weekend"
+   "save this for your next slow weekend"
   ],
-  "block": 0.09018239999999998
+  "block": 0.04509119999999999
  },
  {
   "text": "“the best things happen when you stop planning them” — me, probably",
@@ -211,9 +207,8 @@
   "height": 1920,
   "scale": 1.0,
   "lines": [
-   "emoji at the end",
-   "😀🎉 still counts"
+   "emoji at the end 😀🎉 still counts"
   ],
-  "block": 0.10735999999999998
+  "block": 0.05367999999999999
  }
 ]

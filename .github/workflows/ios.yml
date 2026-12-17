@@ -6,7 +6,7 @@ name: ios
 on:
   push:
     branches: [dev, main]
-    paths: ["ios/**", "src/prepro/knowledge/**", "scripts/export_places.py", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "src/prepro/knowledge/**", "assets/fonts/**", "scripts/export_places.py", ".github/workflows/ios.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,10 +22,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Toolchain (as a public notice)
         run: echo "::notice title=Xcode on macos-26::$(xcodebuild -version | tr '\n' ' ')"
-      - name: Knowledge from the desktop engine (one source of truth)
+      - name: Knowledge and fonts from the desktop engine (one source of truth)
         run: |
-          mkdir -p ios/PreProCore/Sources/PreProCore/Resources/knowledge
+          mkdir -p ios/PreProCore/Sources/PreProCore/Resources/knowledge ios/PreProCore/Sources/PreProCore/Resources/fonts
           cp src/prepro/knowledge/*.yaml ios/PreProCore/Sources/PreProCore/Resources/knowledge/
+          cp assets/fonts/*.ttf assets/fonts/LICENSE-*.txt ios/PreProCore/Sources/PreProCore/Resources/fonts/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
