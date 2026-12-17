@@ -381,7 +381,7 @@ final class RenderParityTests: XCTestCase {
             let mean = Double(d.map(abs).reduce(0, +)) / Double(d.count)
             let shift = (0..<3).map { c in Double(stride(from: c, to: d.count, by: 3).map { d[$0] }.reduce(0, +)) / Double(d.count / 3) }
             print("EXPORT frame \(k): mean difference \(String(format: "%.2f", mean)), shift R G B \(shift.map { String(format: "%+.1f", $0) })")
-            XCTAssertLessThan(mean, 4, "frame \(k) in the file isn't the frame drawn")
+            XCTAssertLessThan(mean, 4, "frame \(k) in the file isn't the frame drawn (shift R G B \(shift.map { String(format: "%+.1f", $0) }))")
             checked += 1
         }
         XCTAssertEqual(count, 396, "every frame is in the file")
