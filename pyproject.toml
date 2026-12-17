@@ -5,6 +5,7 @@ description = "PrePro: AI pre-edit engine for creators — turns a shoot folder 
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { text = "Proprietary" }
+classifiers = ["License :: Other/Proprietary License", "Private :: Do Not Upload"]   # PyPI refuses "Do Not Upload"
 authors = [{ name = "buildcool" }]
 dependencies = [
   "numpy>=1.26",

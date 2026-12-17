@@ -1,0 +1,29 @@
+PrePro — Proprietary Licence
+
+Copyright (c) 2026 buildcool. All rights reserved.
+
+PrePro, and everything in this repository — the source code, the desktop and iPhone apps, the
+editing knowledge (playbooks, rules and prompts), tests, documentation, designs, and every build,
+installer or package made from them (together, "the Software") — is the property of buildcool
+(the "Owner").
+
+1. No rights are granted. No one may use, run, copy, modify, merge, publish, distribute,
+   sublicense, sell, host or offer as a service, or make derivative works from, the Software or
+   any part of it, except with the Owner's prior written permission and only within its terms.
+   Being able to see this repository, download from it, or fork it on GitHub does not grant any
+   of these rights.
+
+2. Only the Owner, and the people and organisations the Owner authorises in writing, may use the
+   Software. Any such permission is personal, non-exclusive and non-transferable, and may be
+   withdrawn, unless the written permission says otherwise.
+
+3. Third-party parts keep their own licences. The fonts in assets/fonts are under the SIL Open
+   Font License 1.1 (see the LICENSE-*.txt files there), place names come from GeoNames (CC BY
+   4.0), and the open-source libraries and tools the Software uses or ships with (for example
+   FFmpeg) are under their own licences. Nothing in this licence changes their terms.
+
+4. The Software is provided "as is", without warranty of any kind, express or implied. In no
+   event shall the Owner be liable for any claim, damages or other liability arising from, out of
+   or in connection with the Software or its use.
+
+To ask for permission, contact the Owner through https://github.com/buildcool.
