@@ -17,6 +17,21 @@ public enum PictureSynth {
         public var blur: Int
         public var dim: [Int]?
         public var faces: [[Int]]                  // (x, y, width) in thousandths of the picture
+
+        public init(w: Int, h: Int, seed: Int, palette: String = "beach", shapes: Int = 7, noise: Int = 8, dx: Int = 0, dy: Int = 0,
+                    blur: Int = 0, dim: [Int]? = nil, faces: [[Int]] = []) {
+            self.w = w
+            self.h = h
+            self.seed = seed
+            self.palette = palette
+            self.shapes = shapes
+            self.noise = noise
+            self.dx = dx
+            self.dy = dy
+            self.blur = blur
+            self.dim = dim
+            self.faces = faces
+        }
     }
 
     static let golden: UInt64 = 0x9E37_79B9_7F4A_7C15

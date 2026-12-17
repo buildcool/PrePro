@@ -64,19 +64,36 @@ public final class ReelRenderer: @unchecked Sendable {
     public func piece(at k: Int) -> Piece? { pieces.first { k >= $0.first && k < $0.first + $0.frames } }
 
     /// The photo of a piece as its frames are drawn from: the print on its wash for `fit`, shrunk once when it is much
-    /// bigger than the frame needs. The last two are kept (a reel draws one photo after the other).
+    /// bigger than the frame needs. The last three are kept (the one on screen, the next, one more). The lock is not held
+    /// while a photo is prepared, so drawing never waits on a prefetch.
     func source(_ p: Piece) -> (image: CGImage, plan: PhotoFrame.Plan)? {
         lock.lock()
-        defer { lock.unlock() }
-        if let hit = prepared.first(where: { $0.id == p.item.id }) { return (image: hit.image, plan: hit.plan) }
+        if let hit = prepared.first(where: { $0.id == p.item.id }) {
+            lock.unlock()
+            return (image: hit.image, plan: hit.plan)
+        }
+        lock.unlock()
         guard let id = p.item.assetId, var img = photo(id) else { return nil }
         let tf = p.item.transform ?? Transform(fit: true)       // a still with no move of its own: whole, on its wash
         if tf.fit, let px = PhotoPixels(cgImage: img), let fitted = PhotoFrame.image(PhotoFrame.fitCanvas(px, W: W, H: H)) { img = fitted }
         let plan = PhotoFrame.plan(width: img.width, height: img.height, W: W, H: H, transform: tf)
         if plan.pre < 0.999, let small = Self.resized(img, plan.width, plan.height) { img = small }
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = prepared.first(where: { $0.id == p.item.id }) { return (image: hit.image, plan: hit.plan) }
         prepared.append((id: p.item.id, image: img, plan: plan))
-        if prepared.count > 2 { prepared.removeFirst() }
+        if prepared.count > 3 { prepared.removeFirst() }
         return (image: img, plan: plan)
+    }
+
+    /// Gets the photo of the piece at frame `k` ready in the background (the live preview asks a little ahead of a cut).
+    public func prefetch(frame k: Int) {
+        guard let p = piece(at: k), p.item.kind == "image" else { return }
+        lock.lock()
+        let have = prepared.contains { $0.id == p.item.id }
+        lock.unlock()
+        guard !have else { return }
+        DispatchQueue.global(qos: .userInitiated).async { _ = self.source(p) }
     }
 
     /// Frame `k` into `ctx`, whose device pixels are the frame × `scale` (1 for the export, smaller for a preview).
