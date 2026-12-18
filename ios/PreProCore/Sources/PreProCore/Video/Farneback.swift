@@ -32,8 +32,8 @@ enum Farneback {
                 for i in flow.indices { flow[i] *= up }
             } else {
                 flow = [Float](repeating: 0, count: W * H * 2)
-                if let (dx, dy) = initial {
-                    let fx = dx * Float(s), fy = dy * Float(s)
+                if let start = initial {
+                    let fx = start.0 * Float(s), fy = start.1 * Float(s)
                     for i in 0..<(W * H) {
                         flow[2 * i] = fx
                         flow[2 * i + 1] = fy

@@ -621,6 +621,54 @@ def write_video_goldens() -> None:
         print(f"video {c['name']}: " + "; ".join(f"{s['t0']:.2f}-{s['t1']:.2f} {s['camera_move']} {s['flags']} peaks {s['action_peaks']}"
                                                   for s in c["shots"]))
 
+
+# the desktop's own frames for a few clips, with what it measures in each: the phone's analysis is checked on exactly
+# these (to the digit), apart from how its decoder makes them
+FRAME_CLIPS = ["pan_right_city", "shaky_market", "cut_two_scenes", "action_ball"]
+
+
+def video_frames_golden() -> dict:
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    from prepro.analyze import visual as V
+    from prepro.media.probe import probe
+    from prepro.media.proxy import iter_frames
+
+    out = OUT / "videos" / "frames"
+    out.mkdir(parents=True, exist_ok=True)
+    clips = []
+    for name in FRAME_CLIPS:
+        src = OUT / "videos" / f"{name}.mp4"
+        info = probe(src)
+        frames = [(t, rgb) for t, rgb in iter_frames(src, fps=V.FPS, width=V.WIDTH)]
+        Image.fromarray(np.concatenate([rgb for _, rgb in frames], axis=0)).save(out / f"{name}.png", optimize=True)
+        per, prev = [], None
+        for i, (t, rgb) in enumerate(frames):
+            fs = V._stats(t, rgb)
+            gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+            if prev is not None:
+                dt = V.source_time(i, info.fps) - V.source_time(i - 1, info.fps)
+                V._flow(prev, gray, fs, dt if dt > 0 else 1 / V.FPS)
+            prev = gray
+            per.append({"t": t, "source": V.source_time(i, info.fps), "sharp": fs.sharp, "bright": fs.bright, "contrast": fs.contrast,
+                        "sat": fs.sat, "rgb": list(fs.rgb), "hist": [float(x) for x in fs.hist], "dx": fs.dx, "dy": fs.dy,
+                        "div": fs.div, "mag": fs.mag, "local": fs.local, "diff": fs.diff, "change": fs.change, "dt": fs.dt,
+                        "cx": fs.cx, "cy": fs.cy})
+        with tempfile.TemporaryDirectory() as td:
+            shots, _ = V.analyse_video("C01", src, Path(td), duration=info.duration, fps=info.fps, faces=False)
+        clips.append({"name": name, "duration": info.duration, "fps": info.fps, "height": int(frames[0][1].shape[0]),
+                      "frames": per, "shots": [s.model_dump(mode="json", exclude={"phash"}) for s in shots]})
+    return {"clips": clips}
+
+
+def write_video_frames_goldens() -> None:
+    g = video_frames_golden()
+    (OUT / "videos" / "frames.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
+    for c in g["clips"]:
+        print(f"frames {c['name']}: {len(c['frames'])} frames, shots " + "; ".join(f"{s['camera_move']} {s['flags']}" for s in c["shots"]))
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
@@ -640,6 +688,7 @@ def main() -> int:
         return 0
     if args.video:
         write_video_goldens()
+        write_video_frames_goldens()
         return 0
     from prepro import knowledge as K
     from prepro.assist.music import brief_for, rank_tracks
@@ -706,6 +755,7 @@ def main() -> int:
     write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
     write_revise_goldens()
     write_video_goldens()
+    write_video_frames_goldens()
     return 0
 
 

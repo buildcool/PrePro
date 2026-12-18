@@ -257,10 +257,14 @@ def test_revise_is_current():
 
 
 VIDEOS = GOLDEN / "videos"
+# what decides an edit: these must match exactly, wherever the clip is decoded
+VERDICT = ("t0", "t1", "camera_move", "flags", "whip_in", "whip_out", "action_peaks")
+# measurements, which a different decoder (another ffmpeg, the phone's) moves a little
+NEAR = {"brightness": 0.01, "contrast": 0.01, "saturation": 0.01, "shake": 0.1, "quality": 0.05}
 
 
 def _close(a, b, path=""):
-    """The same JSON, numbers to 1e-6 (the clips are decoded by this machine's ffmpeg either way)."""
+    """The same JSON, numbers to 1e-6."""
     if isinstance(a, float) or isinstance(b, float):
         assert a == pytest.approx(b, abs=1e-6), f"{path}: {STALE}"
     elif isinstance(a, dict):
@@ -275,10 +279,28 @@ def _close(a, b, path=""):
         assert a == b, f"{path}: {STALE}"
 
 
+def _same_verdicts(got: dict, want: dict) -> None:
+    """The same shots with the same verdicts and best windows; measurements near; hashes a few bits apart at most."""
+    name = want["name"]
+    assert len(got["shots"]) == len(want["shots"]), f"{name}: {STALE}"
+    for i, (g, w) in enumerate(zip(got["shots"], want["shots"], strict=True)):
+        at = f"{name} shot {i}"
+        for k in VERDICT:
+            assert g[k] == w[k], f"{at} {k}: {g[k]} vs {w[k]}: {STALE}"
+        assert [(b["t0"], b["t1"]) for b in g["best"]] == [(b["t0"], b["t1"]) for b in w["best"]], f"{at} best: {STALE}"
+        for k, tol in NEAR.items():
+            assert abs(g[k] - w[k]) <= tol, f"{at} {k}: {g[k]} vs {w[k]}: {STALE}"
+        assert g["sharpness"] == pytest.approx(w["sharpness"], rel=0.05), f"{at} sharpness: {STALE}"
+        assert abs(g["motion"] - w["motion"]) <= 0.01 + 0.1 * w["motion"], f"{at} motion: {STALE}"
+        if g.get("phash") and w.get("phash"):
+            assert bin(int(g["phash"], 16) ^ int(w["phash"], 16)).count("1") <= 8, f"{at} phash: {STALE}"
+
+
 @pytest.mark.skipif(not (VIDEOS / "seen.json").exists(), reason="no video goldens")
 def test_video_analysis_is_current():
-    """The desktop still sees in each test clip what the phone's golden says (analyse_video): the shots, camera moves,
-    shake, flags, action peaks, subject path, best windows and hashes."""
+    """The desktop still sees in each test clip what the phone's golden says (analyse_video): the same shots, camera
+    moves, flags, whips, action peaks and best windows. This machine's ffmpeg decodes the clips, so measurements are
+    near, not to the digit (test_video_frames_are_current checks the analysis itself to the digit)."""
     import shutil
 
     if not shutil.which("ffmpeg"):
@@ -287,4 +309,31 @@ def test_video_analysis_is_current():
     want = json.loads((VIDEOS / "seen.json").read_text(encoding="utf-8"))
     assert [c["name"] for c in got["clips"]] == [c["name"] for c in want["clips"]], STALE
     for g, w in zip(got["clips"], want["clips"], strict=True):
-        _close(g, w, w["name"])
+        _same_verdicts(g, w)
+
+
+@pytest.mark.skipif(not (VIDEOS / "frames.json").exists(), reason="no video frame goldens")
+def test_video_frames_are_current(monkeypatch):
+    """On the desktop's own frames (stored as pictures, so no decoder is involved) the analysis measures every frame and
+    decides every shot exactly as the phone's golden says."""
+    import shutil
+
+    import numpy as np
+    from PIL import Image
+
+    from prepro.analyze import visual as V
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    want = json.loads((VIDEOS / "frames.json").read_text(encoding="utf-8"))
+    for c in want["clips"]:
+        sprite = np.asarray(Image.open(VIDEOS / "frames" / f"{c['name']}.png").convert("RGB"))
+        h = c["height"]
+        frames = [(f["t"], sprite[i * h:(i + 1) * h]) for i, f in enumerate(c["frames"])]
+        monkeypatch.setattr(V, "iter_frames", lambda src, fps, width, frames=frames: iter(frames))
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            shots, _ = V.analyse_video("C01", VIDEOS / f"{c['name']}.mp4", Path(td), duration=c["duration"], fps=c["fps"], faces=False)
+        got = [s.model_dump(mode="json", exclude={"phash"}) for s in shots]
+        _close(got, c["shots"], c["name"])

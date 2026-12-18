@@ -58,6 +58,7 @@ jobs:
           grep -E "^FACES " "$RUNNER_TEMP/core.log" | head -5 | while IFS= read -r l; do echo "::notice title=Faces::${l:0:900}"; done || true
           # how close the phone's render is to the desktop's (frames, words, sound, the exported file), for tuning
           grep -E "^(FRAMES|TEXT|MIX|EXPORT) " "$RUNNER_TEMP/core.log" | head -8 | while IFS= read -r l; do echo "::notice title=Render::${l:0:900}"; done || true
+          grep -E "^VIDEO " "$RUNNER_TEMP/core.log" | head -6 | while IFS= read -r l; do echo "::notice title=Video::${l:0:900}"; done || true
           grep -E "Test Case .*(skipped)" "$RUNNER_TEMP/core.log" | head -5 | while IFS= read -r l; do echo "::warning title=Skipped::${l:0:900}"; done || true
       - name: Generate the Xcode project
         run: |

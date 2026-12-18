@@ -113,7 +113,7 @@ public enum VideoFrames {
                 let pts = CMSampleBufferGetPresentationTimeStamp(sb)
                 let start = first ?? pts.seconds
                 first = start
-                let t = CMTimeGetSeconds(CMTimeSubtract(pts, CMTime(seconds: start, preferredTimescale: pts.timescale)))
+                let t = pts.seconds - start
                 // ffmpeg's fps filter (round=near): a frame belongs to slot round(t × fps); each slot takes the last of its
                 // frames, or repeats the one before when it has none
                 while let p = prev, frames.count < slots, t * fps >= Double(frames.count) + 0.5 { emit(p) }
