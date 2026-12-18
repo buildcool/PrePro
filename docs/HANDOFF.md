@@ -6,9 +6,14 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **v0.12.4 released (2026-12-18):** words on videos drawn in real Montserrat on every PC (static Regular/Bold), and
+  a day in my life with no song no longer crashes (brief_for got its pace). Installers and update files are attached.
+- **iPhone M2 started (2026-12-18):** `Brain/DayInLife.swift` and `Brain/TextReel.swift` port the day-in-life and
+  words-on-video brains. The compiler lays out video moments (beats inside the clip, `frameFor`/`reframePath`, the
+  static push-in, natural sound at −5 / −14 / −9 dB, the day's left-out moments). Brain and compiler parity tests now
+  cover `day_in_life` and `text_reel`. Next: video analysis on the phone (Vision), then the app.
 - **Session stopped at 9:10 IST on 2026-12-17, everything pushed.**
   - The iPhone photo reel (M1) is code-complete and green on the Mac CI, and test build 28 is on `ios-nightly`.
-  - Desktop v0.12.4 (the Montserrat fix) is ready to release but not released.
   - Start the next session with docs/NEXT_SESSION.md.
 - **On `dev`, not released (2026-12-17): the iPhone renders the reel as the desktop does, green on the Mac CI**
   (54 PreProCore tests). CI's public notices give the measurements:
