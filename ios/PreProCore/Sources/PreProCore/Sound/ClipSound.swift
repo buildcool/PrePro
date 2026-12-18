@@ -230,22 +230,22 @@ enum Spectrum {
                 bi[m - k] = -wi[k]
             }
         }
-        func fft(_ re: inout [Double], _ im: inout [Double], _ dir: Int32) {
+        func fft(_ re: inout [Double], _ im: inout [Double], _ dir: FFTDirection) {
             re.withUnsafeMutableBufferPointer { rp in
                 im.withUnsafeMutableBufferPointer { ip in
                     var s = DSPDoubleSplitComplex(realp: rp.baseAddress!, imagp: ip.baseAddress!)
-                    vDSP_fft_zipD(setup, &s, 1, log2m, FFTDirection(dir))
+                    vDSP_fft_zipD(setup, &s, 1, log2m, dir)
                 }
             }
         }
-        fft(&ar, &ai, FFT_FORWARD)
-        fft(&br, &bi, FFT_FORWARD)
+        fft(&ar, &ai, FFTDirection(FFT_FORWARD))
+        fft(&br, &bi, FFTDirection(FFT_FORWARD))
         for k in 0..<m {
             let r = ar[k] * br[k] - ai[k] * bi[k], i = ar[k] * bi[k] + ai[k] * br[k]
             ar[k] = r
             ai[k] = i
         }
-        fft(&ar, &ai, FFT_INVERSE)
+        fft(&ar, &ai, FFTDirection(FFT_INVERSE))
         let scale = 1.0 / Double(m)
         return (0...(n / 2)).map { k in
             let cr = ar[k] * scale, ci = ai[k] * scale

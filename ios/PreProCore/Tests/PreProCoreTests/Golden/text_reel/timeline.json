@@ -8,6 +8,37 @@
  "height": 1920,
  "items": [
   {
+   "id": "a2",
+   "ref": "C01.k0",
+   "track": "A1",
+   "kind": "audio",
+   "asset_id": "C01",
+   "src_in": 0.0,
+   "src_out": 3.158,
+   "rec_in": 0.0,
+   "speed": 1.0,
+   "link": "v1",
+   "transform": null,
+   "place": null,
+   "gain_db": -14.0,
+   "envelope": [],
+   "fade_in": 0.08,
+   "fade_out": 0.08,
+   "transition_in": "cut",
+   "transition_dur": 0.0,
+   "text": null,
+   "style": null,
+   "position": null,
+   "text_y": null,
+   "text_scale": null,
+   "duration": null,
+   "role": "natural",
+   "section": "words",
+   "look": null,
+   "suggestion_ids": [],
+   "note": ""
+  },
+  {
    "id": "m12",
    "ref": null,
    "track": "A2",
@@ -76,10 +107,10 @@
   },
   {
    "id": "v1",
-   "ref": "C05.k0",
+   "ref": "C01.k0",
    "track": "V1",
    "kind": "video",
-   "asset_id": "C05",
+   "asset_id": "C01",
    "src_in": 0.0,
    "src_out": 3.158,
    "rec_in": 0.0,
@@ -100,37 +131,6 @@
    "text_scale": null,
    "duration": null,
    "role": "hook",
-   "section": "words",
-   "look": null,
-   "suggestion_ids": [],
-   "note": ""
-  },
-  {
-   "id": "a3",
-   "ref": "C01.k0",
-   "track": "A1",
-   "kind": "audio",
-   "asset_id": "C01",
-   "src_in": 0.0,
-   "src_out": 2.368,
-   "rec_in": 3.158,
-   "speed": 1.0,
-   "link": "v2",
-   "transform": null,
-   "place": null,
-   "gain_db": -14.0,
-   "envelope": [],
-   "fade_in": 0.08,
-   "fade_out": 0.08,
-   "transition_in": "cut",
-   "transition_dur": 0.0,
-   "text": null,
-   "style": null,
-   "position": null,
-   "text_y": null,
-   "text_scale": null,
-   "duration": null,
-   "role": "natural",
    "section": "words",
    "look": null,
    "suggestion_ids": [],
@@ -168,13 +168,13 @@
    "note": ""
   },
   {
-   "id": "v2",
-   "ref": "C01.k0",
+   "id": "v3",
+   "ref": "C02.k0",
    "track": "V1",
    "kind": "video",
-   "asset_id": "C01",
-   "src_in": 0.0,
-   "src_out": 2.368,
+   "asset_id": "C02",
+   "src_in": 0.567,
+   "src_out": 2.9349999999999996,
    "rec_in": 3.158,
    "speed": 1.0,
    "link": null,
@@ -231,16 +231,53 @@
   },
   {
    "id": "v4",
-   "ref": "C02.k0",
+   "ref": "C04.k0",
    "track": "V1",
    "kind": "video",
-   "asset_id": "C02",
+   "asset_id": "C04",
    "src_in": 0.0,
    "src_out": 3.158,
    "rec_in": 5.526,
    "speed": 1.0,
    "link": null,
-   "transform": null,
+   "transform": {
+    "cx": 0.209,
+    "cy": 0.5,
+    "zoom": 1.0,
+    "keys": [
+     {
+      "t": 0.0,
+      "cx": 0.209,
+      "cy": 0.5,
+      "zoom": 1.0
+     },
+     {
+      "t": 1.5,
+      "cx": 0.209,
+      "cy": 0.5,
+      "zoom": 1.0
+     },
+     {
+      "t": 2.2,
+      "cx": 0.3492,
+      "cy": 0.5,
+      "zoom": 1.0
+     },
+     {
+      "t": 2.7,
+      "cx": 0.4632,
+      "cy": 0.5,
+      "zoom": 1.0
+     },
+     {
+      "t": 3.158,
+      "cx": 0.6931562499999999,
+      "cy": 0.5,
+      "zoom": 1.0
+     }
+    ],
+    "fit": false
+   },
    "place": null,
    "gain_db": 0.0,
    "envelope": [],
@@ -293,53 +330,16 @@
   },
   {
    "id": "v5",
-   "ref": "C04.k0",
+   "ref": "C05.k0",
    "track": "V1",
    "kind": "video",
-   "asset_id": "C04",
+   "asset_id": "C05",
    "src_in": 0.0,
    "src_out": 2.367,
    "rec_in": 8.684,
    "speed": 1.0,
    "link": null,
-   "transform": {
-    "cx": 0.209,
-    "cy": 0.5,
-    "zoom": 1.0,
-    "keys": [
-     {
-      "t": 0.0,
-      "cx": 0.209,
-      "cy": 0.5,
-      "zoom": 1.0
-     },
-     {
-      "t": 1.5,
-      "cx": 0.209,
-      "cy": 0.5,
-      "zoom": 1.0
-     },
-     {
-      "t": 2.2,
-      "cx": 0.3502,
-      "cy": 0.5,
-      "zoom": 1.0
-     },
-     {
-      "t": 2.367,
-      "cx": 0.4632,
-      "cy": 0.5,
-      "zoom": 1.0
-     },
-     {
-      "t": 2.5,
-      "cx": 0.59115625,
-      "cy": 0.5,
-      "zoom": 1.0
-     }
-    ],
-    "fit": false
-   },
+   "transform": null,
    "place": null,
    "gain_db": 0.0,
    "envelope": [],
@@ -498,7 +498,7 @@
    ],
    "payload": {
     "key": "hook",
-    "ref": "C05.k0"
+    "ref": "C01.k0"
    },
    "alternatives": [],
    "lint": []
@@ -607,7 +607,7 @@
    "id": "h0",
    "kind": "visual_spectacle",
    "refs": [
-    "C05.k0"
+    "C01.k0"
    ],
    "text_hook": "pov: you finally learned to cook",
    "why": "your first line on your most striking clip, from the first frame",

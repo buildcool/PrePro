@@ -12,7 +12,7 @@
    "id": "h0",
    "kind": "visual_spectacle",
    "refs": [
-    "C05.k0"
+    "C01.k0"
    ],
    "text_hook": "pov: you finally learned to cook",
    "why": "your first line on your most striking clip, from the first frame",
@@ -20,7 +20,7 @@
   }
  ],
  "outline": [
-  "Hook (visual spectacle): shot C05.k0",
+  "Hook (visual spectacle): shot C01.k0",
   "Main: 0 talking beats, 5 shots",
   "Structure: hook_line → line_by_line → last_line_holds"
  ],
