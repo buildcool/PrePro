@@ -3,6 +3,8 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+
+## [0.12.4] — 2026-12-18
 ### Fixed
 - **Words on your videos are drawn in Montserrat on every PC.** The bundled Montserrat was a variable font whose
   default style is Thin, so the subtitle renderer (libass) never found a "Montserrat" to match the photo, stamp,
