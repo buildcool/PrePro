@@ -644,17 +644,17 @@ def video_frames_golden() -> dict:
         info = probe(src)
         frames = [(t, rgb) for t, rgb in iter_frames(src, fps=V.FPS, width=V.WIDTH)]
         Image.fromarray(np.concatenate([rgb for _, rgb in frames], axis=0)).save(out / f"{name}.png", optimize=True)
-        per, prev = [], None
+        per, prev, last = [], None, (0, 0)
         for i, (t, rgb) in enumerate(frames):
             fs = V._stats(t, rgb)
             gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
             if prev is not None:
                 dt = V.source_time(i, info.fps) - V.source_time(i - 1, info.fps)
-                V._flow(prev, gray, fs, dt if dt > 0 else 1 / V.FPS)
-            prev = gray
+                V._flow(prev, gray, fs, dt if dt > 0 else 1 / V.FPS, last)
+            prev, last = gray, fs.shift
             per.append({"t": t, "source": V.source_time(i, info.fps), "sharp": fs.sharp, "bright": fs.bright, "contrast": fs.contrast,
                         "sat": fs.sat, "rgb": list(fs.rgb), "hist": [float(x) for x in fs.hist], "dx": fs.dx, "dy": fs.dy,
-                        "div": fs.div, "mag": fs.mag, "local": fs.local, "diff": fs.diff, "change": fs.change, "dt": fs.dt,
+                        "div": fs.div, "mag": fs.mag, "local": fs.local, "diff": fs.diff, "change": fs.change, "dt": fs.dt, "shift": list(fs.shift),
                         "cx": fs.cx, "cy": fs.cy})
         with tempfile.TemporaryDirectory() as td:
             shots, _ = V.analyse_video("C01", src, Path(td), duration=info.duration, fps=info.fps, faces=False)

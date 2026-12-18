@@ -29,6 +29,7 @@ public enum VideoAnalysis {
         public var hist: [Float] = []
         public var dx = 0.0, dy = 0.0, div = 0.0, mag = 0.0, local = 0.0, diff = 0.0, change = 0.0
         public var dt = 1 / VideoAnalysis.fps
+        public var shift = (x: 0, y: 0)     // the whole picture's move since the previous frame, in 2-px blocks
         public var cx: Double? = nil, cy: Double? = nil
         public var faces: [FaceBox] = []
     }
@@ -54,7 +55,8 @@ public enum VideoAnalysis {
             let grey = Self.grey(f.rgb)
             if let pg = prevGrey {
                 let dt = f.source - prevSource
-                flow(pg, grey, width: f.rgb.width, height: f.rgb.height, into: &fs, dt: dt > 0 ? dt : 1 / fps)
+                flow(pg, grey, width: f.rgb.width, height: f.rgb.height, into: &fs, dt: dt > 0 ? dt : 1 / fps,
+                     last: stats.last?.shift ?? (0, 0))
                 var still = [Bool](repeating: false, count: grey.count)
                 for j in grey.indices { still[j] = abs(Int(grey[j]) - Int(pg[j])) < 3 }
                 if let a = acc { for j in still.indices { still[j] = still[j] && a[j] } }
@@ -218,6 +220,7 @@ public enum VideoAnalysis {
     // MARK: motion
 
     static let shiftX = 12, shiftY = 6, shiftClear = 0.9
+    static let shiftKeep = 0.003      // a near-tie goes to the shift nearest the last one (a plain wall matches anywhere)
 
     static func blocks(_ g: [UInt8], _ W: Int, _ H: Int, _ n: Int) -> (v: [Int], w: Int, h: Int) {
         let w = W / n, h = H / n
@@ -239,13 +242,17 @@ public enum VideoAnalysis {
     }
 
     /// _global_shift: how far the whole picture moved, in px (sub-pixel), with the whole 2-px block shift; nil when no
-    /// shift matches clearly better than none.
-    static func globalShift(_ a: [UInt8], _ b: [UInt8], _ W: Int, _ H: Int) -> (dx: Double, dy: Double, bx: Int, by: Int)? {
+    /// shift matches clearly better than none. `last`: the previous frame's shift in 2-px blocks, which wins near-ties.
+    static func globalShift(_ a: [UInt8], _ b: [UInt8], _ W: Int, _ H: Int,
+                            last: (x: Int, y: Int) = (0, 0)) -> (dx: Double, dy: Double, bx: Int, by: Int)? {
+        let lx = last.x, ly = last.y
         let A4 = blocks(a, W, H, 4), B4 = blocks(b, W, H, 4)
-        var best = matchCost(A4, B4, 0, 0), cx = 0, cy = 0
+        let c04 = matchCost(A4, B4, 0, 0)
+        let keep4 = shiftKeep * c04
+        var best = c04 + keep4 * Double(abs(lx) + abs(ly)), cx = 0, cy = 0
         for sy in -shiftY...shiftY {
             for sx in -shiftX...shiftX {
-                let c = matchCost(A4, B4, sx, sy)
+                let c = matchCost(A4, B4, sx, sy) + keep4 * Double(abs(2 * sx - lx) + abs(2 * sy - ly))
                 if c < best { best = c; cx = sx; cy = sy }
             }
         }
@@ -259,16 +266,18 @@ public enum VideoAnalysis {
             return c
         }
         let c0 = cost(0, 0)
-        best = c0
+        let keep = shiftKeep * c0
+        best = c0 + keep * Double(abs(lx) + abs(ly))
         var fx = 0, fy = 0
         for sy in (2 * cy - 2)...(2 * cy + 2) {
             for sx in (2 * cx - 2)...(2 * cx + 2) {
                 if abs(sx) > 2 * shiftX || abs(sy) > 2 * shiftY { continue }
-                let c = cost(sx, sy)
+                let c = cost(sx, sy) + keep * Double(abs(sx - lx) + abs(sy - ly))
                 if c < best { best = c; fx = sx; fy = sy }
             }
         }
-        if (fx == 0 && fy == 0) || !(best < shiftClear * c0) { return nil }
+        if (fx == 0 && fy == 0) || !(cost(fx, fy) < shiftClear * c0) { return nil }
+        best = cost(fx, fy)
         func vertex(_ cm: Double, _ c: Double, _ cp: Double) -> Double {
             let d = cm - 2 * c + cp
             return d > 0 ? 0.5 * (cm - cp) / d : 0.0
@@ -279,10 +288,12 @@ public enum VideoAnalysis {
     }
 
     /// _flow: the camera's motion, the subject's motion, zoom, frame change and where the moving subject is.
-    static func flow(_ prev: [UInt8], _ cur: [UInt8], width W: Int, height H: Int, into fs: inout Stats, dt: Double) {
+    static func flow(_ prev: [UInt8], _ cur: [UInt8], width W: Int, height H: Int, into fs: inout Stats, dt: Double,
+                     last: (x: Int, y: Int) = (0, 0)) {
         let a = halve(prev, W, H), b = halve(cur, W, H)
         let w = W / 2, h = H / 2, n = w * h
-        let shift = globalShift(a, b, w, h)
+        let shift = globalShift(a, b, w, h, last: last)
+        fs.shift = shift.map { ($0.bx, $0.by) } ?? (0, 0)
         let f = Farneback.flow(a, b, width: w, height: h, initial: shift.map { (Float(2 * $0.bx), Float(2 * $0.by)) })
         var fx = [Float](repeating: 0, count: n), fy = fx
         for i in 0..<n { fx[i] = f[2 * i]; fy[i] = f[2 * i + 1] }
@@ -309,6 +320,14 @@ public enum VideoAnalysis {
         fs.dy = cdy * k
         fs.div = div * k
         fs.mag = max(Double(DSP.pairwiseSum(mag[...]) / Float(n) * Float(k)), (cdx * cdx + cdy * cdy).squareRoot() * k)
+        if let s = shift {      // what slid into view has nothing to match: subject motion only where both frames overlap
+            let ox = 2 * s.bx, oy = 2 * s.by
+            let x0 = max(0, ox), x1 = w + min(0, ox), y0 = max(0, oy), y1 = h + min(0, oy)
+            var kept: [Float] = []
+            kept.reserveCapacity(max(0, (x1 - x0) * (y1 - y0)))
+            for y in y0..<max(y0, y1) { for x in x0..<max(x0, x1) { kept.append(resid[y * w + x]) } }
+            resid = kept
+        }
         fs.local = Double(DSP.percentile(resid, 99.5) * Float(k))
         var ad = [Float](repeating: 0, count: n)
         for i in 0..<n { ad[i] = abs(Float(b[i]) - Float(a[i])) / Float(255) }

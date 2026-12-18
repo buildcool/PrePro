@@ -12,6 +12,7 @@ final class VideoAnalysisTests: XCTestCase {
             let t: Double, source: Double, sharp: Double, bright: Double, contrast: Double, sat: Double
             let rgb: [Double], hist: [Double]
             let dx: Double, dy: Double, div: Double, mag: Double, local: Double, diff: Double, change: Double, dt: Double
+            let shift: [Int]
             let cx: Double?, cy: Double?
         }
 
@@ -109,6 +110,7 @@ final class VideoAnalysisTests: XCTestCase {
         for clip in try Self.framesGolden().clips {
             let frames = try Self.desktopFrames(clip)
             var prev: [UInt8]? = nil
+            var last = (x: 0, y: 0)
             for (i, f) in frames.enumerated() {
                 var s = VideoAnalysis.measure(f.t, f.rgb)
                 let want = clip.frames[i]
@@ -122,7 +124,9 @@ final class VideoAnalysisTests: XCTestCase {
                 for (a, b) in zip(s.hist, want.hist) { near(Double(a), b, 1e-6, "\(at) histogram") }
                 let grey = VideoAnalysis.grey(f.rgb)
                 if let p = prev {
-                    VideoAnalysis.flow(p, grey, width: f.rgb.width, height: f.rgb.height, into: &s, dt: want.dt)
+                    VideoAnalysis.flow(p, grey, width: f.rgb.width, height: f.rgb.height, into: &s, dt: want.dt, last: last)
+                    XCTAssertEqual([s.shift.x, s.shift.y], want.shift, "\(at) picture shift")
+                    last = s.shift
                     for (k, a, b) in [("dx", s.dx, want.dx), ("dy", s.dy, want.dy), ("div", s.div, want.div), ("mag", s.mag, want.mag),
                                       ("local", s.local, want.local), ("diff", s.diff, want.diff), ("change", s.change, want.change)] {
                         note(k, abs(a - b))
@@ -191,7 +195,7 @@ final class VideoAnalysisTests: XCTestCase {
         print("VIDEO decoded pixels vs the desktop's frames: " + pixelNotes.joined(separator: "; "))
         var notes: [String] = []
         for clip in golden.clips {
-            let url = Self.dir.appendingPathComponent(clip.file)
+            let url = try Self.dir.appendingPathComponent(clip.file)
             let r = try await VideoFrames.analyse(url, assetId: "C01")
             XCTAssertEqual(r.shots.count, clip.shots.count, "\(clip.name): shots")
             for (i, (g, w)) in zip(r.shots, clip.shots).enumerated() {

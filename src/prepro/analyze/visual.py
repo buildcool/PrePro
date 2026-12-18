@@ -35,6 +35,7 @@ class FrameStats:
     diff: float = 0.0        # mean abs frame difference (0..1)
     change: float = 0.0      # how much the most-changed bit of the picture changed (99.5th percentile, 0..1)
     dt: float = 1 / FPS      # seconds since the previous analysis frame's source frame
+    shift: tuple[int, int] = (0, 0)   # the whole picture's move since the previous frame, in 2-px blocks (0, 0: none found)
     cx: float | None = None  # centroid of local change (moving subject), normalised
     cy: float | None = None
     faces: list[FaceBox] = field(default_factory=list)
@@ -104,6 +105,7 @@ def _stats(t: float, rgb: np.ndarray) -> FrameStats:
 
 SHIFT_X, SHIFT_Y = 12, 6   # the coarse global-shift search, in 4-px blocks of the 160-px flow frame: ±0.3 of it a step
 SHIFT_CLEAR = 0.9          # a shift is taken when its blocks match clearly better than no shift (mean difference ratio)
+SHIFT_KEEP = 0.003         # a near-tie goes to the shift nearest the last one: this much of the no-shift cost per 2-px block
 
 
 def _blocks(g: np.ndarray, n: int) -> np.ndarray:
@@ -120,18 +122,24 @@ def _match_cost(A: np.ndarray, B: np.ndarray, sx: int, sy: int) -> float:
     return int(d.sum()) / d.size
 
 
-def _global_shift(a: np.ndarray, b: np.ndarray) -> tuple[float, float, int, int] | None:
+def _global_shift(a: np.ndarray, b: np.ndarray, last: tuple[int, int] = (0, 0)) -> tuple[float, float, int, int] | None:
     """How far the whole picture moved from ``a`` to ``b`` in pixels (sub-pixel), with the whole 2-px block shift; None
     when no shift matches clearly better than none (a still camera, or too little to tell).
 
     Optical flow follows only a few pixels of motion and undershoots big ones; a normal pan moves the picture 15 px or
     more between two analysis frames. Blocks are matched coarse (4 px, ±0.3 of the frame) then fine (2 px), and the
-    best is refined with a parabola through its neighbours. Whole-number sums and plain divisions: the same anywhere."""
+    best is refined with a parabola through its neighbours. Whole-number sums and plain divisions: the same anywhere.
+
+    A plain wall matches about equally well at many shifts; a camera doesn't change speed in a quarter of a second,
+    so a near-tie goes to the shift nearest ``last`` (the previous frame's, in 2-px blocks), as a tracker would."""
+    lx, ly = last
     A4, B4 = _blocks(a, 4), _blocks(b, 4)
-    best, cx, cy = _match_cost(A4, B4, 0, 0), 0, 0
+    c0 = _match_cost(A4, B4, 0, 0)
+    keep = SHIFT_KEEP * c0
+    best, cx, cy = c0 + keep * (abs(lx) + abs(ly)), 0, 0
     for sy in range(-SHIFT_Y, SHIFT_Y + 1):
         for sx in range(-SHIFT_X, SHIFT_X + 1):
-            c = _match_cost(A4, B4, sx, sy)
+            c = _match_cost(A4, B4, sx, sy) + keep * (abs(2 * sx - lx) + abs(2 * sy - ly))
             if c < best:
                 best, cx, cy = c, sx, sy
     A2, B2 = _blocks(a, 2), _blocks(b, 2)
@@ -143,16 +151,18 @@ def _global_shift(a: np.ndarray, b: np.ndarray) -> tuple[float, float, int, int]
         return costs[(sx, sy)]
 
     c0 = cost(0, 0)
-    best, fx, fy = c0, 0, 0
+    keep = SHIFT_KEEP * c0
+    best, fx, fy = c0 + keep * (abs(lx) + abs(ly)), 0, 0
     for sy in range(2 * cy - 2, 2 * cy + 3):
         for sx in range(2 * cx - 2, 2 * cx + 3):
             if abs(sx) > 2 * SHIFT_X or abs(sy) > 2 * SHIFT_Y:
                 continue
-            c = cost(sx, sy)
+            c = cost(sx, sy) + keep * (abs(sx - lx) + abs(sy - ly))
             if c < best:
                 best, fx, fy = c, sx, sy
-    if (fx, fy) == (0, 0) or not best < SHIFT_CLEAR * c0:
+    if (fx, fy) == (0, 0) or not cost(fx, fy) < SHIFT_CLEAR * c0:
         return None
+    best = cost(fx, fy)
 
     def vertex(cm: float, c: float, cp: float) -> float:
         d = cm - 2 * c + cp
@@ -163,12 +173,14 @@ def _global_shift(a: np.ndarray, b: np.ndarray) -> tuple[float, float, int, int]
     return 2 * (fx + ox), 2 * (fy + oy), fx, fy
 
 
-def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats, dt: float = 1 / FPS) -> None:
+def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats, dt: float = 1 / FPS, last: tuple[int, int] = (0, 0)) -> None:
     """Motion from ``prev`` to ``cur``, ``dt`` seconds apart (the real gap between the two source frames: 4 a second
-    from 30 fps footage are 8, 7, 8, 7 … frames apart, and a smooth pan must not read as a shaking one)."""
+    from 30 fps footage are 8, 7, 8, 7 … frames apart, and a smooth pan must not read as a shaking one); ``last`` is
+    the previous frame's ``shift``."""
     a = cv2.resize(prev, (160, int(160 * prev.shape[0] / prev.shape[1])), interpolation=cv2.INTER_AREA)
     b = cv2.resize(cur, (160, a.shape[0]), interpolation=cv2.INTER_AREA)
-    shift = _global_shift(a, b)
+    shift = _global_shift(a, b, last)
+    fs.shift = (shift[2], shift[3]) if shift is not None else (0, 0)
     init, flags = None, 0
     if shift is not None:                   # the flow starts from the shift (whole blocks) and refines it
         init = np.empty(a.shape + (2,), np.float32)
@@ -186,6 +198,9 @@ def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats, dt: float = 1 / FPS
     div = float(np.mean((fx * rx + fy * ry) / rn))
     mag = np.sqrt(fx**2 + fy**2)
     resid = np.sqrt((fx - gdx) ** 2 + (fy - gdy) ** 2)
+    if shift is not None:   # what slid into view has nothing to match: subject motion is measured where both frames overlap
+        ox, oy = 2 * shift[2], 2 * shift[3]
+        resid = resid[max(0, oy):hh + min(0, oy), max(0, ox):ww + min(0, ox)]
     k = 1.0 / (dt * w)  # px per step → fraction of the width per second
     fs.dt = dt
     fs.dx, fs.dy, fs.div = cdx * k, cdy * k, div * k
@@ -507,7 +522,7 @@ def analyse_video(asset_id: str, src: Path, frames_dir: Path, *, duration: float
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         if prev_gray is not None:
             dt = source_time(i, fps) - source_time(i - 1, fps)
-            _flow(prev_gray, gray, fs, dt if dt > 0 else 1 / FPS)
+            _flow(prev_gray, gray, fs, dt if dt > 0 else 1 / FPS, stats[-1].shift)
             diff = (np.abs(gray.astype(np.int16) - prev_gray.astype(np.int16)) < 3)
             acc_static = diff if acc_static is None else (acc_static & diff)
             if det is not None:
