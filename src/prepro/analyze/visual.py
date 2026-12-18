@@ -32,6 +32,7 @@ class FrameStats:
     mag: float = 0.0         # mean flow magnitude (fraction of width per second)
     local: float = 0.0       # residual (subject) motion
     diff: float = 0.0        # mean abs frame difference (0..1)
+    change: float = 0.0      # how much the most-changed bit of the picture changed (99.5th percentile, 0..1)
     cx: float | None = None  # centroid of local change (moving subject), normalised
     cy: float | None = None
     faces: list[FaceBox] = field(default_factory=list)
@@ -118,13 +119,14 @@ def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats) -> None:
     fs.mag, fs.local = float(mag.mean() * k), float(np.percentile(resid, 99.5) * k)
     ad = np.abs(b.astype(np.float32) - a.astype(np.float32)) / 255.0
     fs.diff = float(ad.mean())
+    fs.change = float(np.percentile(ad, 99.5))
     if fs.diff < 0.06:   # steady camera: locate the moving subject
         thr = max(0.08, float(np.percentile(ad, 99)) * 0.5)
         ys, xs = np.nonzero(ad > thr)
         if xs.size > 6:
             fs.cx, fs.cy = float(xs.mean() / ad.shape[1]), float(ys.mean() / ad.shape[0])
     # small fast subjects (a jump, a splash) defeat optical flow: use the localized change too
-    fs.local = max(fs.local, float(np.percentile(ad, 99.5)) * 2.0 if fs.diff < 0.06 else 0.0)
+    fs.local = max(fs.local, fs.change * 2.0 if fs.diff < 0.06 else 0.0)
 
 
 def _cuts(stats: list[FrameStats], thr: float = 0.55) -> list[int]:
@@ -208,18 +210,30 @@ def _best_windows(fr: list[FrameStats], t0: float, t1: float, med_sharp: float) 
     return picked or [Window(t0=t0, t1=t1, score=0.5, why="whole shot")]
 
 
-def _peaks(fr: list[FrameStats]) -> list[float]:
-    """Moments of strongest subject motion (slow-mo / punch-in candidates)."""
+PEAK_CHANGE = 0.03   # a peak needs part of the picture to visibly change (8 grey levels): flow in a still, flat picture is noise
+
+
+def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
+    """Moments of strongest subject motion (slow-mo / punch-in candidates).
+
+    Only real bursts count, never noise: something in the picture visibly changes, and while the camera itself moves
+    (a pan, tilt or push) the burst stands out from the frames before and after it, since a camera move raises the
+    level for a whole stretch. Sustained action without one standout moment counts only with a still camera."""
     if len(fr) < 5:
         return []
     loc = np.array([f.local for f in fr])
     glob = float(np.median([f.mag for f in fr]))
     med = float(np.median(loc))
+    moving = move not in ("static", "handheld")
     out = []
     for i in range(1, len(loc) - 1):
-        if loc[i] >= loc[i - 1] and loc[i] >= loc[i + 1] and loc[i] > max(1.4 * med, 0.15):
-            out.append((loc[i], fr[i].t))
-    if not out and med > 0.3 and glob < 0.1:
+        if not (loc[i] >= loc[i - 1] and loc[i] >= loc[i + 1] and loc[i] > max(1.4 * med, 0.15) and fr[i].change >= PEAK_CHANGE):
+            continue
+        before, after = loc[max(1, i - 2):i], loc[i + 1:i + 3]          # (the first frame has no motion measured)
+        if moving and ((before.size and loc[i] <= 1.4 * float(before.mean())) or loc[i] <= 1.4 * float(after.mean())):
+            continue
+        out.append((loc[i], fr[i].t))
+    if not out and move == "static" and med > 0.3 and glob < 0.1:
         # sustained subject action with a steady camera: take the strongest moment in the middle 80 %
         a, b = int(len(loc) * 0.1), max(int(len(loc) * 0.9), int(len(loc) * 0.1) + 1)
         j = a + int(np.argmax(loc[a:b]))
@@ -456,7 +470,7 @@ def analyse_video(asset_id: str, src: Path, frames_dir: Path, *, duration: float
             contrast=round(contrast, 3), saturation=round(sat, 3), shake=shake, motion=round(mag, 4), camera_move=move,
             whip_in=win, whip_out=wout, faces=[b for f in face_frames for b in f.faces][:24], face_ratio=round(face_ratio, 3),
             flags=flags, quality=round(max(0.0, q), 3), color=rgb,
-            best=_best_windows(fr, t0, t1, med_sharp), action_peaks=_peaks(fr),
+            best=_best_windows(fr, t0, t1, med_sharp), action_peaks=_peaks(fr, move),
             static_ratio=round(static_ratio, 3), hud=round(hud, 3), track=_track(fr),
             seats=seats if move == "static" else [], mouth=_mouth_series(fr, seats) if seats and move == "static" else [],
         ))

@@ -144,10 +144,7 @@
       }
      ],
      "phash": "827f70856a113ee7",
-     "action_peaks": [
-      2.75,
-      3.25
-     ],
+     "action_peaks": [],
      "track": [
       [
        3.0,
@@ -195,9 +192,7 @@
       }
      ],
      "phash": "cfd2302ccd3371d4",
-     "action_peaks": [
-      2.75
-     ],
+     "action_peaks": [],
      "track": [
       [
        0.5,
@@ -270,9 +265,7 @@
       }
      ],
      "phash": "97f868071378669b",
-     "action_peaks": [
-      3.5
-     ],
+     "action_peaks": [],
      "track": [
       [
        0.5,
@@ -347,9 +340,7 @@
       }
      ],
      "phash": "97973ec0e8ead08a",
-     "action_peaks": [
-      0.5
-     ],
+     "action_peaks": [],
      "track": [
       [
        0.5,
@@ -412,9 +403,7 @@
       }
      ],
      "phash": "b397ec4ed331112a",
-     "action_peaks": [
-      0.25
-     ],
+     "action_peaks": [],
      "track": [
       [
        0.5,
@@ -590,9 +579,7 @@
       }
      ],
      "phash": "89f5368cc9638dd8",
-     "action_peaks": [
-      1.5
-     ],
+     "action_peaks": [],
      "track": []
     }
    ]

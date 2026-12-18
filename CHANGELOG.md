@@ -3,6 +3,13 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+### Fixed
+- **Action moments are real moments.** A clip's "action peaks" decide which shot answers "the jump" or "slow-mo" in a
+  brief, which shot opens the reel, and where a speed ramp or punch-in centres. Before, pans, tilts, push-ins, shaky
+  handheld shots and even a still sunset could get one from noise: optical flow in a flat picture, a pan's steady
+  motion, or the strongest of near-equal moments. Now a peak needs part of the picture to visibly change; while the
+  camera itself moves it must be a short burst above the moments around it; and sustained action without a standout
+  moment counts only with a still camera. Real action (a subject jumping in a still shot) is found as before.
 
 ## [0.12.4] — 2026-12-18
 ### Fixed
