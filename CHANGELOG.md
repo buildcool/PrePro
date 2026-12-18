@@ -11,7 +11,8 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   tracker refines from there: every test pan up to half the width a second reads as a pan, with no shake. Real shake
   is still caught, also during a pan. Footage whose analysed frames are unevenly spaced (4 a second from 30 fps) no
   longer looks jittery, and a whip at the end of a shot (now detected where it was missed) counts as a transition,
-  not shake.
+  not shake. When a pan crosses a plain wall, where any shift matches about as well, the camera keeps the speed it
+  had a moment before, as a real tracker would, instead of seeming to jolt.
 - **Action moments are real moments.** A clip's "action peaks" decide which shot answers "the jump" or "slow-mo" in a
   brief, which shot opens the reel, and where a speed ramp or punch-in centres. Before, pans, tilts, push-ins, shaky
   handheld shots and even a still sunset could get one from noise: optical flow in a flat picture, a pan's steady
