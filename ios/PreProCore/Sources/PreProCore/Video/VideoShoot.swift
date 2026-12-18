@@ -5,7 +5,8 @@ import Foundation
 /// clip's details, shots and sound; then kinds, softer-than-its-siblings blur, retakes, bursts, days and places on the
 /// creator's clock, and the genre guess.
 ///
-/// Not on the phone yet: transcripts (M4), faces in videos (Vision, next), screen-recording webcams.
+/// Faces are found by Vision (the desktop has its own detector: the same faces, boxes a little apart). Not on the
+/// phone yet: transcripts (M4), screen-recording webcams.
 public enum VideoShoot {
     static let screenWords = try! NSRegularExpression(
         pattern: "screen|gameplay|obs|record|capture|match|stream|valorant|bgmi|pubg|minecraft|fortnite|freefire", options: .caseInsensitive)
@@ -17,6 +18,15 @@ public enum VideoShoot {
 
     static func found(_ re: NSRegularExpression, _ s: String) -> Bool {
         re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+    }
+
+    /// Faces in a video frame, found by Vision as in photos, stamped with the frame's time.
+    public static let visionFaces: @Sendable (PhotoPixels, Double) -> [FaceBox] = { img, t in
+        Faces.find(in: img).map { f in
+            var b = f
+            b.t = t
+            return b
+        }
     }
 
     // MARK: a clip's details
@@ -106,7 +116,7 @@ public enum VideoShoot {
     /// heard). `note(done, total, what)` says how far it is.
     public static func analyse(videos: [Video], photos: [PhotoInput] = [], music: [(asset: Asset, clip: ClipAnalysis)] = [],
                                deviceZone: TimeZone = .current, now: Date = Date(),
-                               faces: ((PhotoPixels, Double) -> [FaceBox])? = nil,
+                               faces: ((PhotoPixels, Double) -> [FaceBox])? = VideoShoot.visionFaces,
                                note: (@Sendable (Int, Int, String) -> Void)? = nil) async throws -> ProjectAnalysis {
         let started = Date()
         var pa = ProjectAnalysis(version: PhotoShoot.analysisVersion, root: "", assets: [], clips: [:], genres: [], speechLanguage: nil,

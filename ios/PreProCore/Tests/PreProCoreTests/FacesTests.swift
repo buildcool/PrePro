@@ -23,6 +23,40 @@ final class FacesTests: XCTestCase {
         XCTAssertEqual(Faces.find(in: pic), [])
     }
 
+    /// The video analysis with Vision finding the faces: a face in as many frames as the desktop saw one, and the
+    /// face's path over time where the desktop's was (Golden/videos/face_video.json).
+    func testVisionFollowsTheFaceInAVideoAsTheDesktopDoes() async throws {
+        guard let path = ProcessInfo.processInfo.environment["PREPRO_FACE_VIDEO"], FileManager.default.fileExists(atPath: path) else {
+            throw XCTSkip("the face video isn't here (the CI downloads it; set PREPRO_FACE_VIDEO to run this locally)")
+        }
+        struct Want: Decodable {
+            struct Shot: Decodable {
+                let t0: Double, t1: Double, camera_move: String, flags: [String], face_ratio: Double
+                let track: [[Double]]
+            }
+            let shots: [Shot]
+        }
+        let dir = try XCTUnwrap(Bundle.module.url(forResource: "Golden", withExtension: nil))
+        let want = try JSONDecoder().decode(Want.self, from: Data(contentsOf: dir.appendingPathComponent("videos/face_video.json")))
+        let r = try await VideoFrames.analyse(URL(fileURLWithPath: path), assetId: "C01", faces: VideoShoot.visionFaces)
+        XCTAssertEqual(r.shots.count, want.shots.count, "shots")
+        for (s, w) in zip(r.shots, want.shots) {
+            XCTAssertEqual(s.cameraMove, w.camera_move, "camera move")
+            XCTAssertEqual(s.flags, w.flags, "flags")
+            XCTAssertEqual(s.faceRatio, w.face_ratio, accuracy: 0.1, "frames with a face")
+            var matched = 0, worst = 0.0
+            for p in w.track {
+                guard let q = s.track.first(where: { abs($0[0] - p[0]) < 0.01 }) else { continue }
+                matched += 1
+                worst = max(worst, abs(q[1] - p[1]), abs(q[2] - p[2]))
+                XCTAssertEqual(q[1], p[1], accuracy: 0.08, "face x at \(p[0]) s")
+                XCTAssertEqual(q[2], p[2], accuracy: 0.1, "face y at \(p[0]) s")
+            }
+            XCTAssertGreaterThanOrEqual(Double(matched), 0.8 * Double(w.track.count), "the face's path: \(matched) of \(w.track.count) points")
+            print("FACES video: faces in \(s.faceRatio) of frames (desktop \(w.face_ratio)), path \(matched)/\(w.track.count) points, worst \(Py.round(worst, 3))")
+        }
+    }
+
     func testVisionFindsTheFaceTheDesktopFinds() async throws {
         guard let path = ProcessInfo.processInfo.environment["PREPRO_FACE_VIDEO"], FileManager.default.fileExists(atPath: path) else {
             throw XCTSkip("the face video isn't here (the CI downloads it; set PREPRO_FACE_VIDEO to run this locally)")

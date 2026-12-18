@@ -251,6 +251,26 @@ FACE_VIDEO = ("head-pose-face-detection-female.mp4",
 FACE_TIMES = (5.0, 40.0, 90.0)
 
 
+def face_video_golden() -> dict | None:
+    """The desktop's video analysis of the real face video (faces sampled once a second): how often there is a face, and
+    where it is over time. The phone runs the same analysis with Vision finding the faces."""
+    import tempfile as tf
+
+    from prepro.analyze.visual import analyse_video
+    from prepro.fixtures.realmedia import cache_dir
+    from prepro.media.probe import probe
+
+    video = cache_dir() / "face" / FACE_VIDEO[0]
+    if not video.exists():
+        return None
+    info = probe(video)
+    with tf.TemporaryDirectory() as td:
+        shots, _ = analyse_video("C01", video, Path(td), duration=info.duration, fps=info.fps, faces=True)
+    return {"video": FACE_VIDEO[0], "url": FACE_VIDEO[1], "duration": info.duration,
+            "shots": [{"t0": s.t0, "t1": s.t1, "camera_move": s.camera_move, "flags": s.flags, "face_ratio": s.face_ratio,
+                       "track": [list(p) for p in s.track]} for s in shots]}
+
+
 def faces_golden() -> dict | None:
     """Where the desktop's face detector finds a real face (Intel's sample video, CC BY 4.0) on frames of it, measured
     like a photo (the 480 px thumbnail): the phone's Vision boxes must land on the same face, the same way up."""
@@ -664,6 +684,12 @@ def video_frames_golden() -> dict:
 
 
 def write_video_frames_goldens() -> None:
+    fv = face_video_golden()
+    if fv:
+        (OUT / "videos" / "face_video.json").write_text(json.dumps(fv, indent=1), encoding="utf-8")
+        print(f"face video: {len(fv['shots'])} shot(s), faces in {[s['face_ratio'] for s in fv['shots']]}")
+    else:
+        print("face video: not downloaded (prepro testmedia fetch): face_video.json left as it is")
     g = video_frames_golden()
     (OUT / "videos" / "frames.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
     for c in g["clips"]:
