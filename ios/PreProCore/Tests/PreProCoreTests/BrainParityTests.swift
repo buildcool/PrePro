@@ -98,8 +98,8 @@ final class BrainParityTests: XCTestCase {
         }
     }
 
-    func testPhotoReelsAreCutTheSame() throws {
-        for name in ["photo_reel", "photo_single"] {
+    func testPhotoReelsAndADayInMyLifeAreCutTheSame() throws {
+        for name in ["photo_reel", "photo_single", "day_in_life"] {
             let pa = try golden(ProjectAnalysis.self, name, "analysis.json")
             let brief = try golden(CreatorBrief.self, name, "brief.json")
             let d = try golden(Direction.self, name, "direction.json")

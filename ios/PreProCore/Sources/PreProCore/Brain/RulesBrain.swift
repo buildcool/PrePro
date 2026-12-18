@@ -37,6 +37,8 @@ public final class RulesBrain {
         case "photo_reel":
             guard let sp = try storyPhotoReel(d) else { throw BrainError.notOnPhoneYet("story_vlog") }   // no photos
             return sp
+        case "day_in_life":
+            return try storyDayInLife(d)
         default:
             throw BrainError.notOnPhoneYet(d.playbook)
         }
@@ -48,6 +50,9 @@ public final class RulesBrain {
         switch d.playbook {
         case "photo_reel":                         // the photos, the song's beat and your words — nothing else
             try polishPhotoReel(d, story: story, &pp)
+            return pp
+        case "day_in_life":                        // the song on the day's beat grid, the title, your lines, the time stamps
+            try polishDayInLife(d, story: story, &pp)
             return pp
         default:
             throw BrainError.notOnPhoneYet(d.playbook)
