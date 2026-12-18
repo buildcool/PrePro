@@ -1528,7 +1528,7 @@ class BasicBrain:
             elif story.sections:
                 pb = K.playbook("day_in_life")
                 pp.music.append(MusicCue(section=story.sections[0].name, mode="front", track_id=None,
-                                         brief=brief_for("front", pb, self.brief.prefs.music_mood, need_secs=float(d.knobs.target_length or 30)),
+                                         brief=brief_for("front", pb, self.brief.prefs.music_mood, need_secs=float(d.knobs.target_length or 30), pace=d.knobs.pace),
                                          why="a light, warm song would carry the day"))
         if "text" in self.no or not story.items:
             return
