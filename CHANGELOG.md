@@ -12,6 +12,8 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   elsewhere. Static Montserrat Regular and Bold now ship instead. Text in those styles is the intended Montserrat,
   the same everywhere, and a little smaller than the Inter fallback was. Line breaks are measured with the real widths,
   so a line like "3 days, 1 backpack, zero plans" now fits on one line, as it really does.
+- **A "day in my life" with no song in the music folder no longer crashes.** It is cut on a steady beat, with a note
+  on the kind of song that would carry it.
 ### Added
 - **Licence:** PrePro is proprietary, all rights reserved (`LICENSE`).
 
