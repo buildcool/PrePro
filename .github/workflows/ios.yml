@@ -46,7 +46,8 @@ jobs:
         working-directory: ios/PreProCore
         run: |
           set -o pipefail
-          swift test 2>&1 | tee "$RUNNER_TEMP/core.log" || {
+          # optimised, as the app ships (the video analysis runs optical flow in Swift: a debug build takes many times longer)
+          swift test -c release -Xswiftc -enable-testing 2>&1 | tee "$RUNNER_TEMP/core.log" || {
             # logs need a GitHub sign-in, annotations don't: say what broke
             grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/core.log" | head -30 | while IFS= read -r l; do echo "::error title=PreProCore::${l:0:900}"; done
             exit 1
