@@ -6,6 +6,29 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **On `dev`, not released (2026-12-18): video analysis fixed on the desktop and ported to the iPhone.**
+  - Desktop fixes (CHANGELOG "Unreleased"):
+    - **Pans:** camera motion is now found by matching the whole picture first (`_global_shift`: 4-px then 2-px block
+      sums, sub-pixel parabola), and Farneback starts from that shift. Before, pans of 0.14 width/s and faster read
+      as shaky handheld or as still shots (16 of 28 test pans). Motion per second uses the real gap between the
+      source frames (`source_time`: ffmpeg's fps filter takes 8, 7, 8 … frames apart from 30 fps). Shake is the
+      smaller of the jitter with real and with nominal gaps (footage that repeats frames), and a whip at either end
+      is left out. Test: `tests/unit/test_camera_motion.py` (4 of its 6 fail on the old code).
+    - **Action peaks:** a peak needs a visible change (99.5th-percentile frame change ≥ 0.03). While the camera pans,
+      tilts or pushes, it must stand 1.4× above the moments around it, and the sustained-action fallback needs a
+      still camera. Pans, push-ins, shaky shots and a still sunset had fake peaks.
+    - All unit tests and the 13 e2e files pass (the pocketsphinx tests need the `asr` extra).
+  - iPhone `ios/PreProCore/Sources/PreProCore/Video/`:
+    - `Farneback` (OpenCV's flow, float/double as OpenCV; a plain re-implementation matched cv2 to 1e-4 px first)
+    - `VideoAnalysis` (analyse_video: measures, shift, cuts, move and shake, whips, best windows, peaks, track, flags,
+      keyframe hash; no faces yet, no hud/seats/mouth)
+    - `VideoFrames` (the decoder's own Y/CbCr planes, ffmpeg's frame picks, area shrink, swscale's BT.601 as fitted:
+      0.3 levels mean from ffmpeg's frames, 70% exact; the desktop's analysis on frames made this way gives the
+      same verdicts on all 13 clips).
+  - Goldens: `Golden/videos/` (13 clips, `seen.json`, `frames/*.png` = the desktop's frames of 4 clips,
+    `frames.json` = every frame's measurements), from `python scripts/export_parity.py --video`. Desktop guards:
+    `test_video_frames_are_current` (exact, on the stored frames) and `test_video_analysis_is_current` (verdicts;
+    CI's ffmpeg 8/9 differ from 6 in a hash bit or two). Swift: `VideoAnalysisTests.swift`.
 - **v0.12.4 released (2026-12-18):** words on videos drawn in real Montserrat on every PC (static Regular/Bold), and
   a day in my life with no song no longer crashes (brief_for got its pace). Installers and update files are attached.
 - **iPhone M2 started (2026-12-18):** `Brain/DayInLife.swift` and `Brain/TextReel.swift` port the day-in-life and
