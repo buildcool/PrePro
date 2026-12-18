@@ -32,7 +32,22 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     - `VideoFrames` (the decoder's own Y/CbCr planes, ffmpeg's frame picks, area shrink, swscale's BT.601 as fitted:
       0.3 levels mean from ffmpeg's frames, 70% exact; the desktop's analysis on frames made this way gives the
       same verdicts on all 13 clips).
-  - Goldens: `Golden/videos/` (13 clips, `seen.json`, `frames/*.png` = the desktop's frames of 4 clips,
+  - iPhone, also new (2026-12-18):
+    - `Sound/ClipSound` reads a clip's sound at 16 kHz as the desktop's ffmpeg wav reads back, finds speech as
+      `energy_vad` does (the phone has no Silero runtime), and ports `audio_report` (hum and wind need numpy's
+      any-length FFT: `Spectrum`, Bluestein on vDSP). Goldens `Golden/sounds/` (`--sound`), guard
+      `test_clip_sounds_are_current`.
+    - `Video/VideoShoot` analyses a shoot of videos: each clip's details from AVFoundation (the same tag names the
+      clock reads), shots, sound, then refine_kind, relative_blur, retakes, bursts, days/places and the full
+      guess_genres. `VideoShootTests` runs it on the day-in-life footage (`Golden/dayshoot/`, `--shoot`) against
+      the desktop's analysis and cuts the day from the phone's own analysis. Faces in videos (Vision) still to do.
+    - Decoded planes are cropped to the stored size (H.264 codes 360 px as 368; the extra columns changed per frame
+      and gave a still vertical clip a fake action moment). CI now runs the Swift tests optimised (`-c release`).
+  - **Regenerating goldens:** `rm -rf /tmp/prepro-parity` first (the brain cases cache their shoots' analysis there:
+    the day-in-life and words-on-video goldens had been built from an analysis older than the pan fixes), and have
+    `faster-whisper` installed (the desktop as shipped finds speech with Silero; without it the songs get "speech").
+    Song goldens can differ in the last float bits between runs: restore them with git if nothing else changed.
+  - Goldens: `Golden/videos/` (13 clips, `seen.json`, `frames/*.png` = the desktop's frames of 5 clips,
     `frames.json` = every frame's measurements), from `python scripts/export_parity.py --video`. Desktop guards:
     `test_video_frames_are_current` (exact, on the stored frames) and `test_video_analysis_is_current` (verdicts;
     CI's ffmpeg 8/9 differ from 6 in a hash bit or two). Swift: `VideoAnalysisTests.swift`.
