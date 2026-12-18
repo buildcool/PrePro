@@ -3,6 +3,7 @@ action peaks, best windows, keyframes + perceptual hash."""
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,6 +34,7 @@ class FrameStats:
     local: float = 0.0       # residual (subject) motion
     diff: float = 0.0        # mean abs frame difference (0..1)
     change: float = 0.0      # how much the most-changed bit of the picture changed (99.5th percentile, 0..1)
+    dt: float = 1 / FPS      # seconds since the previous analysis frame's source frame
     cx: float | None = None  # centroid of local change (moving subject), normalised
     cy: float | None = None
     faces: list[FaceBox] = field(default_factory=list)
@@ -100,13 +102,83 @@ def _stats(t: float, rgb: np.ndarray) -> FrameStats:
     )
 
 
-def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats) -> None:
+SHIFT_X, SHIFT_Y = 12, 6   # the coarse global-shift search, in 4-px blocks of the 160-px flow frame: ±0.3 of it a step
+SHIFT_CLEAR = 0.9          # a shift is taken when its blocks match clearly better than no shift (mean difference ratio)
+
+
+def _blocks(g: np.ndarray, n: int) -> np.ndarray:
+    """n×n block sums of a grey frame (rows and columns past the last whole block dropped): whole numbers."""
+    h, w = g.shape[0] // n, g.shape[1] // n
+    return g[:n * h, :n * w].astype(np.int64).reshape(h, n, w, n).sum(axis=(1, 3))
+
+
+def _match_cost(A: np.ndarray, B: np.ndarray, sx: int, sy: int) -> float:
+    """Mean absolute difference of the overlapping blocks when ``B`` is shifted by (sx, sy) blocks."""
+    h, w = A.shape
+    x0, x1, y0, y1 = max(0, -sx), min(w, w - sx), max(0, -sy), min(h, h - sy)
+    d = np.abs(A[y0:y1, x0:x1] - B[y0 + sy:y1 + sy, x0 + sx:x1 + sx])
+    return int(d.sum()) / d.size
+
+
+def _global_shift(a: np.ndarray, b: np.ndarray) -> tuple[float, float, int, int] | None:
+    """How far the whole picture moved from ``a`` to ``b`` in pixels (sub-pixel), with the whole 2-px block shift; None
+    when no shift matches clearly better than none (a still camera, or too little to tell).
+
+    Optical flow follows only a few pixels of motion and undershoots big ones; a normal pan moves the picture 15 px or
+    more between two analysis frames. Blocks are matched coarse (4 px, ±0.3 of the frame) then fine (2 px), and the
+    best is refined with a parabola through its neighbours. Whole-number sums and plain divisions: the same anywhere."""
+    A4, B4 = _blocks(a, 4), _blocks(b, 4)
+    best, cx, cy = _match_cost(A4, B4, 0, 0), 0, 0
+    for sy in range(-SHIFT_Y, SHIFT_Y + 1):
+        for sx in range(-SHIFT_X, SHIFT_X + 1):
+            c = _match_cost(A4, B4, sx, sy)
+            if c < best:
+                best, cx, cy = c, sx, sy
+    A2, B2 = _blocks(a, 2), _blocks(b, 2)
+    costs: dict[tuple[int, int], float] = {}
+
+    def cost(sx: int, sy: int) -> float:
+        if (sx, sy) not in costs:
+            costs[(sx, sy)] = _match_cost(A2, B2, sx, sy)
+        return costs[(sx, sy)]
+
+    c0 = cost(0, 0)
+    best, fx, fy = c0, 0, 0
+    for sy in range(2 * cy - 2, 2 * cy + 3):
+        for sx in range(2 * cx - 2, 2 * cx + 3):
+            if abs(sx) > 2 * SHIFT_X or abs(sy) > 2 * SHIFT_Y:
+                continue
+            c = cost(sx, sy)
+            if c < best:
+                best, fx, fy = c, sx, sy
+    if (fx, fy) == (0, 0) or not best < SHIFT_CLEAR * c0:
+        return None
+
+    def vertex(cm: float, c: float, cp: float) -> float:
+        d = cm - 2 * c + cp
+        return 0.5 * (cm - cp) / d if d > 0 else 0.0
+
+    ox = vertex(cost(fx - 1, fy), best, cost(fx + 1, fy))
+    oy = vertex(cost(fx, fy - 1), best, cost(fx, fy + 1))
+    return 2 * (fx + ox), 2 * (fy + oy), fx, fy
+
+
+def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats, dt: float = 1 / FPS) -> None:
+    """Motion from ``prev`` to ``cur``, ``dt`` seconds apart (the real gap between the two source frames: 4 a second
+    from 30 fps footage are 8, 7, 8, 7 … frames apart, and a smooth pan must not read as a shaking one)."""
     a = cv2.resize(prev, (160, int(160 * prev.shape[0] / prev.shape[1])), interpolation=cv2.INTER_AREA)
     b = cv2.resize(cur, (160, a.shape[0]), interpolation=cv2.INTER_AREA)
-    flow = cv2.calcOpticalFlowFarneback(a, b, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+    shift = _global_shift(a, b)
+    init, flags = None, 0
+    if shift is not None:                   # the flow starts from the shift (whole blocks) and refines it
+        init = np.empty(a.shape + (2,), np.float32)
+        init[..., 0], init[..., 1] = 2 * shift[2], 2 * shift[3]
+        flags = cv2.OPTFLOW_USE_INITIAL_FLOW
+    flow = cv2.calcOpticalFlowFarneback(a, b, init, 0.5, 3, 15, 3, 5, 1.2, flags)
     fx, fy = flow[..., 0], flow[..., 1]
     w = a.shape[1]
-    gdx, gdy = float(np.median(fx)), float(np.median(fy))
+    gdx, gdy = float(np.median(fx)), float(np.median(fy))    # the flow's own dominant motion: subject motion is measured from it
+    cdx, cdy = (shift[0], shift[1]) if shift is not None else (gdx, gdy)   # the camera's motion
     hh, ww = a.shape
     ys, xs = np.mgrid[0:hh, 0:ww]
     rx, ry = xs - ww / 2, ys - hh / 2
@@ -114,9 +186,10 @@ def _flow(prev: np.ndarray, cur: np.ndarray, fs: FrameStats) -> None:
     div = float(np.mean((fx * rx + fy * ry) / rn))
     mag = np.sqrt(fx**2 + fy**2)
     resid = np.sqrt((fx - gdx) ** 2 + (fy - gdy) ** 2)
-    k = FPS / w  # px/frame-step → fraction of width per second
-    fs.dx, fs.dy, fs.div = gdx * k, gdy * k, div * k
-    fs.mag, fs.local = float(mag.mean() * k), float(np.percentile(resid, 99.5) * k)
+    k = 1.0 / (dt * w)  # px per step → fraction of the width per second
+    fs.dt = dt
+    fs.dx, fs.dy, fs.div = cdx * k, cdy * k, div * k
+    fs.mag, fs.local = max(float(mag.mean() * k), math.hypot(cdx, cdy) * k), float(np.percentile(resid, 99.5) * k)
     ad = np.abs(b.astype(np.float32) - a.astype(np.float32)) / 255.0
     fs.diff = float(ad.mean())
     fs.change = float(np.percentile(ad, 99.5))
@@ -139,14 +212,26 @@ def _cuts(stats: list[FrameStats], thr: float = 0.55) -> list[int]:
     return cuts
 
 
-def _camera_move(fr: list[FrameStats]) -> tuple[str, float]:
+def _jitter(dx: np.ndarray, dy: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(np.diff(dx) ** 2 + np.diff(dy) ** 2))) if len(dx) > 2 else 0.0
+
+
+def _camera_move(fr: list[FrameStats], head: int = 0, tail: int = 0) -> tuple[str, float]:
+    """The camera's move and how much it shakes, leaving out ``head`` / ``tail`` frames (a whip at either end is a
+    transition that gets cut, not shake)."""
+    if len(fr) - head - tail < 4:
+        head = tail = 0
     if len(fr) < 3:
         return "static", 0.0
+    fr = fr[head:len(fr) - tail]
     dx = np.array([f.dx for f in fr[1:]])
     dy = np.array([f.dy for f in fr[1:]])
     dv = np.array([f.div for f in fr[1:]])
-    # jitter: high-frequency part of the global motion
-    jitter = float(np.sqrt(np.mean(np.diff(dx) ** 2 + np.diff(dy) ** 2))) if len(dx) > 2 else 0.0
+    # jitter: the high-frequency part of the camera's motion. Analysis frames of 30 fps footage are 8, 7, 8 … frames
+    # apart: motion per second uses the real gaps, and per step the nominal ones (footage that repeats frames, like a
+    # 25 fps video in a 30 fps file, moves evenly per step instead). A smooth move is smooth under one; shake under both.
+    nominal = np.array([f.dt * FPS for f in fr[1:]])
+    jitter = min(_jitter(dx, dy), _jitter(dx * nominal, dy * nominal))
     shake = min(1.0, jitter / 0.08)
     mdx, mdy, mdv = float(np.median(dx)), float(np.median(dy)), float(np.median(dv))
     sustained = lambda v, s: np.mean(np.sign(v) == np.sign(s)) > 0.7  # noqa: E731
@@ -404,6 +489,14 @@ def find_facecam(src: Path, duration: float, *, samples: int = 12, width: int = 
     return [round(v, 4) for v in box]
 
 
+def source_time(k: int, fps: float | None) -> float:
+    """When analysis frame ``k`` really was: ffmpeg's fps filter takes, for each 1/FPS slot, the last source frame
+    before the slot's middle (from 30 fps footage: frames 3, 11, 18, 26 …)."""
+    if not fps or fps <= 0:
+        return k / FPS
+    return max(0, math.ceil((k + 0.5) * fps / FPS) - 1) / fps
+
+
 def analyse_video(asset_id: str, src: Path, frames_dir: Path, *, duration: float, fps: float | None, faces: bool = True) -> tuple[list[Shot], dict]:
     stats: list[FrameStats] = []
     prev_gray = None
@@ -413,7 +506,8 @@ def analyse_video(asset_id: str, src: Path, frames_dir: Path, *, duration: float
         fs = _stats(t, rgb)
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         if prev_gray is not None:
-            _flow(prev_gray, gray, fs)
+            dt = source_time(i, fps) - source_time(i - 1, fps)
+            _flow(prev_gray, gray, fs, dt if dt > 0 else 1 / FPS)
             diff = (np.abs(gray.astype(np.int16) - prev_gray.astype(np.int16)) < 3)
             acc_static = diff if acc_static is None else (acc_static & diff)
             if det is not None:
@@ -442,8 +536,9 @@ def analyse_video(asset_id: str, src: Path, frames_dir: Path, *, duration: float
         if t1 - t0 < 0.3:
             continue
         sid = f"{asset_id}.k{len(shots)}"
-        move, shake = _camera_move(fr)
         win, wout = _whips(fr)
+        whip = max(2, int(0.6 * FPS))
+        move, shake = _camera_move(fr, whip if win else 0, whip if wout else 0)
         sharp = float(np.median([f.sharp for f in fr]))
         bright = float(np.mean([f.bright for f in fr]))
         contrast = float(np.mean([f.contrast for f in fr]))

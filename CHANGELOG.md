@@ -4,6 +4,14 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 
 ## [Unreleased]
 ### Fixed
+- **Pans are read as pans, at the speeds people really pan.** A phone pan moves the picture a fifth to half of its
+  width a second, more than the motion tracker followed between two analysis frames. Such pans were read as shaky
+  handheld shots (losing quality, so good pans were left out) or as still shots (so the edit could punch into them);
+  16 of 28 test pans were misread. The camera's motion is now found by matching the whole picture first, and the
+  tracker refines from there: every test pan up to half the width a second reads as a pan, with no shake. Real shake
+  is still caught, also during a pan. Footage whose analysed frames are unevenly spaced (4 a second from 30 fps) no
+  longer looks jittery, and a whip at the end of a shot (now detected where it was missed) counts as a transition,
+  not shake.
 - **Action moments are real moments.** A clip's "action peaks" decide which shot answers "the jump" or "slow-mo" in a
   brief, which shot opens the reel, and where a speed ramp or punch-in centres. Before, pans, tilts, push-ins, shaky
   handheld shots and even a still sunset could get one from noise: optical flow in a flat picture, a pan's steady
