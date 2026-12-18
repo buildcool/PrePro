@@ -337,3 +337,22 @@ def test_video_frames_are_current(monkeypatch):
             shots, _ = V.analyse_video("C01", VIDEOS / f"{c['name']}.mp4", Path(td), duration=c["duration"], fps=c["fps"], faces=False)
         got = [s.model_dump(mode="json", exclude={"phash"}) for s in shots]
         _close(got, c["shots"], c["name"])
+
+
+SOUNDS = GOLDEN / "sounds"
+
+
+@pytest.mark.skipif(not (SOUNDS / "sounds.json").exists(), reason="no clip sound goldens")
+def test_clip_sounds_are_current():
+    """The speech found and the sound report on the stored 16 kHz samples: the phone is checked against these."""
+    from prepro.analyze.asr import energy_vad, invert, load_wav16
+    from prepro.analyze.sound import audio_report
+
+    g = json.loads((SOUNDS / "sounds.json").read_text(encoding="utf-8"))
+    for c in g["clips"]:
+        y = load_wav16(SOUNDS / f"{c['name']}.16k.wav")
+        assert len(y) == c["samples"], c["name"]
+        speech = energy_vad(y)
+        assert [iv.model_dump() for iv in speech] == c["speech"], c["name"]
+        assert [iv.model_dump() for iv in invert(speech, len(y) / 16000, min_len=0.3)] == c["silences"], c["name"]
+        assert audio_report(y, 16000, speech).model_dump(mode="json") == c["report"], c["name"]

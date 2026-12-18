@@ -669,6 +669,99 @@ def write_video_frames_goldens() -> None:
     for c in g["clips"]:
         print(f"frames {c['name']}: {len(c['frames'])} frames, shots " + "; ".join(f"{s['camera_move']} {s['flags']}" for s in c["shots"]))
 
+SOUND_CLIPS = ["voice", "voice_in_wind", "hum", "clipped", "clicks", "waves", "room"]
+
+
+def _sound(name: str) -> "np.ndarray":
+    """The sound of one test clip, at the fixtures' 48 kHz: voice-like syllables (a buzzing 140 Hz voice, shaped like
+    speech: 0.15–0.4 s bursts with pauses), mains hum, wind, clipping, the day's sounds, or only the room."""
+    import numpy as np
+
+    from prepro.fixtures import audio as A
+
+    sr, dur = A.SR, 4.0
+    n = int(sr * dur)
+    rng = np.random.default_rng(len(name))
+    y = A.room_tone(n, level_db=-56.0, seed=3).astype(np.float64)
+
+    def voice(level: float) -> "np.ndarray":
+        out = np.zeros(n)
+        t, k = 0.35, 0
+        while t < dur - 0.45:
+            ln = 0.15 + 0.25 * rng.random()
+            i0, i1 = int(t * sr), int((t + ln) * sr)
+            tt = np.arange(i1 - i0) / sr
+            f0 = 140 * (1 + 0.08 * np.sin(2 * np.pi * 3 * tt + k))
+            ph = 2 * np.pi * np.cumsum(f0) / sr
+            v = sum(np.sin(h * ph) / h for h in range(1, 9))
+            out[i0:i1] += level * v * np.sin(np.pi * tt / ln) ** 0.6
+            t += ln + (0.12 if k % 3 else 0.45) + 0.1 * rng.random()
+            k += 1
+        return out
+
+    if name == "voice":
+        y += voice(0.12)
+    elif name == "voice_in_wind":
+        box = np.ones(800) / 800                       # rumble: noise through two box filters (under ~60 Hz)
+        w = np.convolve(np.convolve(rng.standard_normal(n), box, mode="same"), box, mode="same")
+        y += voice(0.3) + 0.06 * w / max(1e-9, np.abs(w).max())
+    elif name == "hum":
+        tt = np.arange(n) / sr
+        y += 0.02 * np.sin(2 * np.pi * 50 * tt) + 0.006 * np.sin(2 * np.pi * 150 * tt)
+    elif name == "clipped":
+        y = np.clip(y + voice(3.0), -1.0, 1.0)
+    elif name in ("clicks", "waves"):
+        one = A.sfx("click" if name == "clicks" else "waves", seed=7).astype(np.float64)
+        gap = np.zeros(int(sr * (0.18 if name == "clicks" else 0.6)))
+        rep = np.concatenate([np.concatenate([one, gap])] * 40)[:n]
+        y[: len(rep)] += rep
+    return y.astype(np.float32)
+
+
+def sound_golden() -> dict:
+    """Clips with sound, and what the desktop hears in each: the 16 kHz mono samples it analyses (ffmpeg's), the
+    energy voice finder's speech, and the sound report (loudness, peak, noise floor, voice clarity, clipping, hum,
+    wind, the issues). The phone has no Silero model: it finds speech the way the desktop does without one."""
+    import subprocess
+
+    from prepro.analyze.asr import energy_vad, invert, load_wav16
+    from prepro.analyze.sound import audio_report
+    from prepro.fixtures import audio as A
+    from prepro.media.proxy import extract_audio
+
+    out = OUT / "sounds"
+    out.mkdir(parents=True, exist_ok=True)
+    clips = []
+    with tempfile.TemporaryDirectory() as td:
+        for name in SOUND_CLIPS:
+            mp4, wav16 = out / f"{name}.mp4", out / f"{name}.16k.wav"
+            if not mp4.exists():
+                src = Path(td) / f"{name}.wav"
+                A.write_wav(src, _sound(name))
+                subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x406080:s=160x90:r=30:d=4", "-i", str(src),
+                                "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-pix_fmt", "yuv420p",
+                                "-c:a", "aac", "-b:a", "128k", "-shortest", "-y", str(mp4)], check=True)
+            if not wav16.exists():
+                extract_audio(mp4, wav16, sr=16000)
+            y = load_wav16(wav16)
+            speech = energy_vad(y)
+            rep = audio_report(y, 16000, speech)
+            clips.append({"name": name, "file": mp4.name, "samples": int(len(y)),
+                          "speech": [iv.model_dump() for iv in speech],
+                          "silences": [iv.model_dump() for iv in invert(speech, len(y) / 16000, min_len=0.3)],
+                          "report": rep.model_dump(mode="json")})
+    return {"rate": 16000, "clips": clips}
+
+
+def write_sound_goldens() -> None:
+    g = sound_golden()
+    (OUT / "sounds" / "sounds.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
+    for c in g["clips"]:
+        r = c["report"]
+        print(f"sound {c['name']}: {len(c['speech'])} speech spans, speech {r['speech_ratio']}, lufs {r['lufs']}, "
+              f"floor {r['noise_floor_db']}, snr {r['snr_db']}, hum {r['hum_hz']}, wind {r['wind']}, {r['issues']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
@@ -676,7 +769,11 @@ def main() -> int:
     ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
     ap.add_argument("--revise", action="store_true", help="only the review goldens (photos/revise.json: ✓/✕ on each decision)")
     ap.add_argument("--video", action="store_true", help="only the video analysis goldens (videos/: clips and what the PC sees in them)")
+    ap.add_argument("--sound", action="store_true", help="only the clip sound goldens (sounds/: speech found, the sound report)")
     args = ap.parse_args()
+    if args.sound:
+        write_sound_goldens()
+        return 0
     if args.photos:
         write_photo_goldens()
         return 0
@@ -756,6 +853,7 @@ def main() -> int:
     write_revise_goldens()
     write_video_goldens()
     write_video_frames_goldens()
+    write_sound_goldens()
     return 0
 
 

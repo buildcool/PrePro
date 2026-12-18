@@ -1,0 +1,257 @@
+{
+ "rate": 16000,
+ "clips": [
+  {
+   "name": "voice",
+   "file": "voice.mp4",
+   "samples": 64171,
+   "speech": [
+    {
+     "t0": 0.34,
+     "t1": 0.7000000000000001
+    },
+    {
+     "t0": 1.22,
+     "t1": 2.24
+    },
+    {
+     "t0": 2.68,
+     "t1": 3.7800000000000002
+    }
+   ],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 0.34
+    },
+    {
+     "t0": 0.7000000000000001,
+     "t1": 1.22
+    },
+    {
+     "t0": 2.24,
+     "t1": 2.68
+    }
+   ],
+   "report": {
+    "lufs": -25.49,
+    "peak_db": -13.82,
+    "noise_floor_db": -56.86,
+    "snr_db": 33.75,
+    "clipping_ratio": 0.0,
+    "hum_hz": null,
+    "wind": 0.115,
+    "echo": 0.0,
+    "speech_ratio": 0.618,
+    "issues": []
+   }
+  },
+  {
+   "name": "voice_in_wind",
+   "file": "voice_in_wind.mp4",
+   "samples": 64171,
+   "speech": [
+    {
+     "t0": 0.36,
+     "t1": 0.72
+    },
+    {
+     "t0": 1.24,
+     "t1": 2.4
+    },
+    {
+     "t0": 2.9,
+     "t1": 3.54
+    }
+   ],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 0.36
+    },
+    {
+     "t0": 0.72,
+     "t1": 1.24
+    },
+    {
+     "t0": 2.4,
+     "t1": 2.9
+    },
+    {
+     "t0": 3.54,
+     "t1": 4.0106875
+    }
+   ],
+   "report": {
+    "lufs": -17.36,
+    "peak_db": -5.23,
+    "noise_floor_db": -37.88,
+    "snr_db": 23.11,
+    "clipping_ratio": 0.0,
+    "hum_hz": null,
+    "wind": 0.215,
+    "echo": 0.0,
+    "speech_ratio": 0.539,
+    "issues": [
+     "noisy background (-38 dBFS floor)"
+    ]
+   }
+  },
+  {
+   "name": "hum",
+   "file": "hum.mp4",
+   "samples": 64171,
+   "speech": [],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 4.0106875
+    }
+   ],
+   "report": {
+    "lufs": -40.71,
+    "peak_db": -28.73,
+    "noise_floor_db": -36.63,
+    "snr_db": null,
+    "clipping_ratio": 0.0,
+    "hum_hz": 50.0,
+    "wind": 0.156,
+    "echo": 0.0,
+    "speech_ratio": 0.0,
+    "issues": [
+     "50 Hz hum"
+    ]
+   }
+  },
+  {
+   "name": "clipped",
+   "file": "clipped.mp4",
+   "samples": 64171,
+   "speech": [
+    {
+     "t0": 0.34,
+     "t1": 0.66
+    },
+    {
+     "t0": 1.18,
+     "t1": 2.2800000000000002
+    },
+    {
+     "t0": 2.7800000000000002,
+     "t1": 3.54
+    }
+   ],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 0.34
+    },
+    {
+     "t0": 0.66,
+     "t1": 1.18
+    },
+    {
+     "t0": 2.2800000000000002,
+     "t1": 2.7800000000000002
+    },
+    {
+     "t0": 3.54,
+     "t1": 4.0106875
+    }
+   ],
+   "report": {
+    "lufs": -6.18,
+    "peak_db": 0.0,
+    "noise_floor_db": -56.78,
+    "snr_db": 54.75,
+    "clipping_ratio": 0.01002,
+    "hum_hz": null,
+    "wind": 0.24,
+    "echo": 0.0,
+    "speech_ratio": 0.544,
+    "issues": [
+     "clipping (1.00% samples)"
+    ]
+   }
+  },
+  {
+   "name": "clicks",
+   "file": "clicks.mp4",
+   "samples": 64171,
+   "speech": [
+    {
+     "t0": 3.98,
+     "t1": 4.0
+    }
+   ],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 3.98
+    }
+   ],
+   "report": {
+    "lufs": -31.82,
+    "peak_db": -7.37,
+    "noise_floor_db": -56.65,
+    "snr_db": null,
+    "clipping_ratio": 0.0,
+    "hum_hz": 60.0,
+    "wind": 0.024,
+    "echo": 0.0,
+    "speech_ratio": 0.005,
+    "issues": [
+     "60 Hz hum"
+    ]
+   }
+  },
+  {
+   "name": "waves",
+   "file": "waves.mp4",
+   "samples": 64171,
+   "speech": [],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 4.0106875
+    }
+   ],
+   "report": {
+    "lufs": -17.62,
+    "peak_db": -0.7,
+    "noise_floor_db": -21.11,
+    "snr_db": null,
+    "clipping_ratio": 0.0,
+    "hum_hz": null,
+    "wind": 0.166,
+    "echo": 0.0,
+    "speech_ratio": 0.0,
+    "issues": []
+   }
+  },
+  {
+   "name": "room",
+   "file": "room.mp4",
+   "samples": 64171,
+   "speech": [],
+   "silences": [
+    {
+     "t0": 0.0,
+     "t1": 4.0106875
+    }
+   ],
+   "report": {
+    "lufs": -55.11,
+    "peak_db": -44.33,
+    "noise_floor_db": -56.81,
+    "snr_db": null,
+    "clipping_ratio": 0.0,
+    "hum_hz": null,
+    "wind": 0.034,
+    "echo": 0.0,
+    "speech_ratio": 0.0,
+    "issues": []
+   }
+  }
+ ]
+}
