@@ -10,12 +10,13 @@ public enum Compiler {
 
     public static func compile(_ pa: ProjectAnalysis, direction d: Direction, story: StoryPlan, polish: PolishPlan,
                                brief: CreatorBrief = .empty, fps: Double = 30) throws -> Timeline {
-        guard d.playbook == "photo_reel" || d.playbook == "day_in_life" else { throw BrainError.notOnPhoneYet(d.playbook) }
+        guard ["photo_reel", "day_in_life", "text_reel"].contains(d.playbook) else { throw BrainError.notOnPhoneYet(d.playbook) }
         let size = sizes[d.aspect] ?? (1920, 1080)
         let ctx = CompileContext(pa: pa, d: d, story: story, polish: polish, brief: brief, W: size.w, H: size.h, fps: fps)
         let no = Set(brief.rules.filter { $0.kind == "no_effect" }.map(\.target))
         let pb = try Knowledge.playbook(d.playbook)
         let zoomOk = !no.contains("zoom") && pb.budget("zoom") > 0
+        let musicFront = Set(polish.music.filter { $0.mode == "front" }.map(\.section))
         let brollLen = Py.number(d.knobs.shotLen) ?? Py.mean(pb.pacing.brollShot)
         let used = Set(story.items.map(\.ref))
 
@@ -85,7 +86,7 @@ public enum Compiler {
             }
             guard let asset = pa.asset(shot.assetId) else { continue }
             let picture = asset.kind == "image" || asset.info.isImage || asset.kind == "meme_image"
-            if !picture && d.playbook != "day_in_life" { throw BrainError.notOnPhoneYet("video clips") }
+            if !picture && d.playbook != "day_in_life" && d.playbook != "text_reel" { throw BrainError.notOnPhoneYet("video clips") }
             var a = it.t0 ?? shot.t0
             var b = it.t1 ?? min(shot.t1, a + brollLen)
             if (it.beats ?? 0) != 0 && asset.kind == "image" {
@@ -112,7 +113,7 @@ public enum Compiler {
                 }
                 ctx.items.append(v)
                 if asset.info.hasAudio {                              // the sounds of the place: kept under the song in a day
-                    let gain = d.playbook == "aesthetic" ? 0.0 : d.playbook == "day_in_life" ? -5.0 : -9.0
+                    let gain = d.playbook == "aesthetic" ? 0.0 : d.playbook == "day_in_life" ? -5.0 : (musicFront.contains(sec) ? -14.0 : -9.0)
                     ctx.items.append(Item(id: ctx.iid("a"), ref: it.ref, track: "A1", kind: "audio", assetId: asset.id, srcIn: a, srcOut: b,
                                           recIn: t, link: v.id, gainDb: gain, fadeIn: 0.08, fadeOut: 0.08, role: "natural", section: sec))
                 }

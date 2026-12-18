@@ -21,6 +21,7 @@ public final class RulesBrain {
     let included: Set<String>                  // "keep this"
     let no: Set<String>                        // "no music", "no text", "no loop" …
     var reel: ReelGrid?                        // what a reel's story decided, for its polish
+    var words: [(line: String, first: Int, dur: Double)] = []   // your words on video: each line, its first clip, how long it's up
 
     public init(_ pa: ProjectAnalysis, brief: CreatorBrief = .empty) {
         self.pa = pa
@@ -39,6 +40,8 @@ public final class RulesBrain {
             return sp
         case "day_in_life":
             return try storyDayInLife(d)
+        case "text_reel":
+            return try storyTextReel(d)
         default:
             throw BrainError.notOnPhoneYet(d.playbook)
         }
@@ -53,6 +56,9 @@ public final class RulesBrain {
             return pp
         case "day_in_life":                        // the song on the day's beat grid, the title, your lines, the time stamps
             try polishDayInLife(d, story: story, &pp)
+            return pp
+        case "text_reel":                          // your words, your clips, the beat
+            try polishTextReel(d, story: story, &pp)
             return pp
         default:
             throw BrainError.notOnPhoneYet(d.playbook)

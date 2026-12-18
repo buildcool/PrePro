@@ -90,7 +90,7 @@ final class CompilerParityTests: XCTestCase {
     }
 
     func testPhotoReelsAndADayInMyLifeAreLaidOutTheSame() throws {
-        for name in ["photo_reel", "photo_single", "day_in_life"] {
+        for name in ["photo_reel", "photo_single", "day_in_life", "text_reel"] {
             let pa = try golden(ProjectAnalysis.self, name, "analysis.json")
             let brief = try golden(CreatorBrief.self, name, "brief.json")
             let d = try golden(Direction.self, name, "direction.json")
