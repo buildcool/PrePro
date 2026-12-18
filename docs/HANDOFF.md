@@ -17,7 +17,14 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     - **Action peaks:** a peak needs a visible change (99.5th-percentile frame change ≥ 0.03). While the camera pans,
       tilts or pushes, it must stand 1.4× above the moments around it, and the sustained-action fallback needs a
       still camera. Pans, push-ins, shaky shots and a still sunset had fake peaks.
-    - All unit tests and the 13 e2e files pass (the pocketsphinx tests need the `asr` extra).
+    - **Plain walls:** on a textureless stretch every shift matched about equally and the search took the smallest,
+      so the day-in-life pan VID_0005 read as shaky and was left out (CI failed on Ubuntu and Windows; it passed here
+      only because the e2e shoot cache in /tmp/prepro-test-shoots still held the old analysis — **delete that cache
+      after any analysis change**). A near-tie now goes to the previous frame's shift (`SHIFT_KEEP`, `FrameStats.shift`),
+      and flow residuals on the strip that slid into view no longer count as subject motion. Both ported to Swift.
+    - Known, older than this work (same in v0.10), not fixed yet: the day-in-life action clip VID_0010 peaks at 0.25 s
+      (take-off speed), not at the jump's apex; the cafe push-in VID_0002 reads as static with a peak at 3.75 s; the city
+      pan VID_0014 has a fake peak at 2.0 s.
   - iPhone `ios/PreProCore/Sources/PreProCore/Video/`:
     - `Farneback` (OpenCV's flow, float/double as OpenCV; a plain re-implementation matched cv2 to 1e-4 px first)
     - `VideoAnalysis` (analyse_video: measures, shift, cuts, move and shake, whips, best windows, peaks, track, flags,
