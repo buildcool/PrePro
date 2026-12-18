@@ -89,8 +89,8 @@ final class CompilerParityTests: XCTestCase {
         XCTAssertEqual(got.note, exp.note, "\(at) note")
     }
 
-    func testPhotoReelsAreLaidOutTheSame() throws {
-        for name in ["photo_reel", "photo_single"] {
+    func testPhotoReelsAndADayInMyLifeAreLaidOutTheSame() throws {
+        for name in ["photo_reel", "photo_single", "day_in_life"] {
             let pa = try golden(ProjectAnalysis.self, name, "analysis.json")
             let brief = try golden(CreatorBrief.self, name, "brief.json")
             let d = try golden(Direction.self, name, "direction.json")

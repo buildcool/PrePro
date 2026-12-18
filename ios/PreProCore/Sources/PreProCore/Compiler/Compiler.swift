@@ -10,11 +10,12 @@ public enum Compiler {
 
     public static func compile(_ pa: ProjectAnalysis, direction d: Direction, story: StoryPlan, polish: PolishPlan,
                                brief: CreatorBrief = .empty, fps: Double = 30) throws -> Timeline {
-        guard d.playbook == "photo_reel" else { throw BrainError.notOnPhoneYet(d.playbook) }
+        guard d.playbook == "photo_reel" || d.playbook == "day_in_life" else { throw BrainError.notOnPhoneYet(d.playbook) }
         let size = sizes[d.aspect] ?? (1920, 1080)
         let ctx = CompileContext(pa: pa, d: d, story: story, polish: polish, brief: brief, W: size.w, H: size.h, fps: fps)
         let no = Set(brief.rules.filter { $0.kind == "no_effect" }.map(\.target))
         let pb = try Knowledge.playbook(d.playbook)
+        let zoomOk = !no.contains("zoom") && pb.budget("zoom") > 0
         let brollLen = Py.number(d.knobs.shotLen) ?? Py.mean(pb.pacing.brollShot)
         let used = Set(story.items.map(\.ref))
 
@@ -39,6 +40,22 @@ public enum Compiler {
                     : "to keep the reel tight — the least striking photos go first")
             ctx.suggest("cut", "Left out \(a.name) — \(why)", conf: 0.75,
                         payload: ["asset": .string(a.id), "shot": .string(sh.id), "key": .string("shot:\(sh.id)")])
+        }
+
+        if d.playbook == "day_in_life" && story.items.contains(where: { ($0.beats ?? 0) != 0 }) {   // every moment left out can come back
+            let onDay = Set(RulesBrain(pa, brief: brief).dayMoments().map(\.id))
+            let secs = Py.fixed(Py.number(d.knobs.targetLength) ?? 30, 0)
+            for a in pa.assets where a.kind == "broll" {
+                guard let clip = pa.clips[a.id] else { continue }
+                for sh in clip.shots {
+                    if used.contains(sh.id) || !Set(sh.flags).intersection(["dark", "blurry", "shaky", "pocket"]).isEmpty
+                        || (Py.text(sh.dupGroup) != nil && sh.dupRank > 0) { continue }      // those already say why
+                    let why = onDay.contains(sh.id) ? "the day is kept to about \(secs) s, with the best moment of each stretch of it"
+                        : "shot on another day (or the clip has no capture time)"
+                    ctx.suggest("cut", "Left out \(a.name) — \(why)", conf: 0.7,
+                                payload: ["asset": .string(a.id), "shot": .string(sh.id), "key": .string("shot:\(sh.id)")])
+                }
+            }
         }
 
         // ---- each photo holds whole beats of the song (the story says how many), laid on the song's beat grid here, so
@@ -66,16 +83,52 @@ public enum Compiler {
                 }
                 continue
             }
-            guard let asset = pa.asset(shot.assetId), asset.kind == "image" || asset.info.isImage || asset.kind == "meme_image" else {
-                throw BrainError.notOnPhoneYet("video clips")
-            }
-            let a = it.t0 ?? shot.t0
+            guard let asset = pa.asset(shot.assetId) else { continue }
+            let picture = asset.kind == "image" || asset.info.isImage || asset.kind == "meme_image"
+            if !picture && d.playbook != "day_in_life" { throw BrainError.notOnPhoneYet("video clips") }
+            var a = it.t0 ?? shot.t0
             var b = it.t1 ?? min(shot.t1, a + brollLen)
             if (it.beats ?? 0) != 0 && asset.kind == "image" {
                 let line = it.role != "loop" ? lineOn[nReel] : nil
                 let need = line.map { 0.75 + Double(Py.words($0).count) / 3.0 } ?? 0.0
                 b = a + beatLength(reelBeats, at: t, beats: it.beats ?? 0, need: need, fallback: max(b - a, 0.6))
                 if it.role != "loop" { nReel += 1 }
+            } else if (it.beats ?? 0) != 0, reelBeats != nil, !asset.info.isImage {
+                // a moment of a day in my life: whole beats of the song from where it starts, inside its own clip
+                let want = beatLength(reelBeats, at: t, beats: it.beats ?? 0, need: 0.0, fallback: b - a)
+                if a + want > shot.t1 { a = max(shot.t0, shot.t1 - want) }
+                b = min(shot.t1, a + want)
+            }
+            if !picture {                                             // a video clip: framed for the output, its own sound under
+                var v = Item(id: ctx.iid("v"), ref: it.ref, track: "V1", kind: "video", assetId: asset.id, srcIn: a, srcOut: b, recIn: t,
+                             role: it.role, section: sec)
+                let tf = frameFor(ctx, asset, a, b)
+                v.transform = tf.isIdentity ? nil : tf
+                if (d.playbook == "aesthetic" || d.playbook == "day_in_life") && shot.cameraMove == "static" && zoomOk {
+                    var tr = v.transform ?? Transform()
+                    tr.keys = [TransformKey(t: 0, cx: tr.cx, cy: tr.cy, zoom: 1.0),
+                               TransformKey(t: v.recDur, cx: tr.cx, cy: tr.cy, zoom: d.playbook == "aesthetic" ? 1.06 : 1.04)]
+                    v.transform = tr
+                }
+                ctx.items.append(v)
+                if asset.info.hasAudio {                              // the sounds of the place: kept under the song in a day
+                    let gain = d.playbook == "aesthetic" ? 0.0 : d.playbook == "day_in_life" ? -5.0 : -9.0
+                    ctx.items.append(Item(id: ctx.iid("a"), ref: it.ref, track: "A1", kind: "audio", assetId: asset.id, srcIn: a, srcOut: b,
+                                          recIn: t, link: v.id, gainDb: gain, fadeIn: 0.08, fadeOut: 0.08, role: "natural", section: sec))
+                }
+                ctx.spans[it.ref, default: []].append((t, t + v.recDur))
+                t += v.recDur
+                if it.role == "loop" {
+                    ctx.suggest("loop", Py.text(it.note) ?? "loop ending", conf: 0.75, t: v.recIn, items: [v.id],
+                                payload: ["key": .string("loop:\(it.ref)"), "ref": .string(it.ref)])
+                }
+                if it.role == "hook" || it.role == "establishing" {
+                    let key = it.role == "hook" ? "hook" : "item:\(it.ref)"
+                    ctx.suggest(it.role == "hook" ? "hook" : "broll", Py.text(it.note) ?? it.role, conf: 0.85, t: v.recIn, items: [v.id],
+                                payload: ["key": .string(key), "ref": .string(it.ref)])
+                }
+                ctx.sectionT[sec]?[1] = t
+                continue
             }
             var v = Item(id: ctx.iid("v"), ref: it.ref, track: "V1", kind: "image", assetId: asset.id, recIn: t, duration: b - a,
                          role: it.role, section: sec)
@@ -94,7 +147,7 @@ public enum Compiler {
             }
             if it.role == "hook" || it.role == "establishing" {
                 // a photo reel's cover: rejecting it opens on the next best photo instead
-                let key = it.role == "hook" ? ((it.beats ?? 0) != 0 ? "cover:\(it.ref)" : "hook") : "item:\(it.ref)"
+                let key = it.role == "hook" ? ((it.beats ?? 0) != 0 && d.playbook == "photo_reel" ? "cover:\(it.ref)" : "hook") : "item:\(it.ref)"
                 ctx.suggest(it.role == "hook" ? "hook" : "broll", Py.text(it.note) ?? it.role, conf: 0.85, t: v.recIn, items: [v.id],
                             payload: ["key": .string(key), "ref": .string(it.ref)])
             }
@@ -209,6 +262,55 @@ public enum Compiler {
     /// onto its subject; otherwise a slow push-in (or pull-out, alternating so it never feels mechanical) on the face or
     /// the centre. Holds under 0.7 s stay still — motion that fast reads as jitter. A group photo whose faces don't all
     /// fit a filled frame (or a panorama) is shown whole on a blurred copy of itself: never cut a person out of a group.
+    /// `frame_for`: where to crop a clip for the output's shape — follow the main face or moving subject like a camera
+    /// operator (vertical footage in a vertical cut needs no crop).
+    static func frameFor(_ ctx: CompileContext, _ a: Asset, _ t0: Double, _ t1: Double) -> Transform {
+        var tf = Transform()
+        let ds = a.info.displaySize ?? (w: ctx.W, h: ctx.H)
+        let srcAr = Double(ds.w) / Double(ds.h), outAr = Double(ctx.W) / Double(ctx.H)
+        if abs(srcAr - outAr) < 0.02 { return tf }
+        let pts = (ctx.pa.clips[a.id]?.shots ?? []).flatMap(\.track).filter { $0.count >= 3 }
+        let win = pts.filter { t0 - 0.6 <= $0[0] && $0[0] <= t1 + 0.6 }
+        if win.isEmpty { return tf }
+        if outAr > srcAr {                                           // vertical source, horizontal output: only the height
+            tf.cy = Py.median(win.map { $0[2] }) - 0.05
+            return tf
+        }
+        let path = reframePath(win, t0, t1, outAr / srcAr)
+        tf.cx = path.first?.1 ?? Py.median(win.map { $0[1] })
+        if Set(path.map { Py.round($0.1, 3) }).count > 1 {
+            tf.keys = path.map { TransformKey(t: $0.0, cx: $0.1, cy: 0.5, zoom: 1.0) }
+        }
+        return tf
+    }
+
+    /// `reframe_path`: hold steady; re-centre smoothly only when the subject nears the edge of the crop.
+    static func reframePath(_ all: [[Double]], _ t0: Double, _ t1: Double, _ cropW: Double) -> [(Double, Double)] {
+        let pts = all.filter { t0 - 0.3 <= $0[0] && $0[0] <= t1 + 0.3 }.sorted { $0.lexicographicallyPrecedes($1) }
+        guard let p0 = pts.first else { return [] }
+        let early = pts.filter { $0[0] <= t0 + 1.0 }.map { $0[1] }
+        var c = Py.median(early.isEmpty ? [p0[1]] : early)
+        let zone = cropW * 0.22
+        var keys: [(Double, Double)] = [(0.0, c)]
+        for p in pts where abs(p[1] - c) > zone {
+            let tt = max(0.0, p[0] - t0)
+            let target = p[1] - (p[1] > c ? 1.0 : -1.0) * zone * 0.4
+            if tt - keys[keys.count - 1].0 > 0.05 { keys.append((tt, c)) }      // hold until the move starts
+            c = target
+            keys.append((min(t1 - t0, tt + 0.7), c))                           // ease to the new framing over 0.7 s
+        }
+        keys.append((t1 - t0, c))
+        var out: [(Double, Double)] = []
+        for k in keys {
+            if let last = out.last, k.0 - last.0 < 0.04 {
+                out[out.count - 1] = (last.0, k.1)
+            } else {
+                out.append((Py.round(k.0, 3), Py.round(k.1, 4)))
+            }
+        }
+        return out
+    }
+
     static func photoMotion(_ ctx: CompileContext, _ shot: Shot, dur: Double, index idx: Int) -> Transform? {
         let ds = ctx.pa.asset(shot.assetId)?.info.displaySize ?? (ctx.W, ctx.H)
         let srcAr = Double(ds.w) / Double(ds.h), outAr = Double(ctx.W) / Double(ctx.H)
