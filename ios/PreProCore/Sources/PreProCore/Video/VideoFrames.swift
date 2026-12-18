@@ -145,8 +145,11 @@ public enum VideoFrames {
             let (tw, th) = rotation % 2 == 1 ? (h, w) : (w, h)           // the size before turning it upright
             CVPixelBufferLockBaseAddress(buffer, .readOnly)
             defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
-            let W = CVPixelBufferGetWidthOfPlane(buffer, 0), H = CVPixelBufferGetHeightOfPlane(buffer, 0)
-            let cw = CVPixelBufferGetWidthOfPlane(buffer, 1), ch = CVPixelBufferGetHeightOfPlane(buffer, 1)
+            // the picture as stored, not as coded: H.264 codes in 16-px blocks (360 wide is coded 368) and the decoder may
+            // hand back the extra columns, which hold whatever the encoder left there and change from frame to frame
+            let W = min(CVPixelBufferGetWidthOfPlane(buffer, 0), stored.w), H = min(CVPixelBufferGetHeightOfPlane(buffer, 0), stored.h)
+            let cw = min(CVPixelBufferGetWidthOfPlane(buffer, 1), (stored.w + 1) / 2)
+            let ch = min(CVPixelBufferGetHeightOfPlane(buffer, 1), (stored.h + 1) / 2)
             var Y = [Double](repeating: 0, count: W * H), U = [Double](repeating: 0, count: cw * ch), V = U
             if let p = CVPixelBufferGetBaseAddressOfPlane(buffer, 0)?.assumingMemoryBound(to: UInt8.self) {
                 let stride = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)

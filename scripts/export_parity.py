@@ -624,7 +624,7 @@ def write_video_goldens() -> None:
 
 # the desktop's own frames for a few clips, with what it measures in each: the phone's analysis is checked on exactly
 # these (to the digit), apart from how its decoder makes them
-FRAME_CLIPS = ["pan_right_city", "shaky_market", "cut_two_scenes", "action_ball"]
+FRAME_CLIPS = ["pan_right_city", "shaky_market", "cut_two_scenes", "action_ball", "vertical_sunset"]
 
 
 def video_frames_golden() -> dict:
@@ -762,6 +762,44 @@ def write_sound_goldens() -> None:
               f"floor {r['noise_floor_db']}, snr {r['snr_db']}, hum {r['hum_hz']}, wind {r['wind']}, {r['issues']}")
 
 
+def video_shoot_golden() -> dict:
+    """A whole shoot of videos as the desktop analyses it, for the phone's VideoShoot: the day-in-life fixture's
+    footage (copied next to it) and the desktop's analysis, with speech found the phone's way (the energy finder; the
+    phone has no Silero model). The songs' analysis is kept as the desktop's: the phone hears songs on its own tests."""
+    import shutil
+
+    from prepro.analyze import asr, pipeline
+    from prepro.config import Settings
+    from prepro.fixtures import shoots
+
+    out = OUT / "dayshoot"
+    (out / "footage").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        shoots.build("day_in_life", Path(td), sidecars=True, quick=True)
+        root = Path(td) / "day_in_life"
+        for f in sorted((root / "footage").glob("*.mp4")):
+            shutil.copy2(f, out / "footage" / f.name)
+        keep = pipeline.vad
+        pipeline.vad = asr.energy_vad
+        try:
+            pa = pipeline.analyse_project(root, settings=Settings.load(), force=True)
+        finally:
+            pipeline.vad = keep
+    pa.root = ""
+    g = pa.model_dump(mode="json")
+    g["stats"].pop("analysis_seconds", None)
+    return g
+
+
+def write_video_shoot_goldens() -> None:
+    g = video_shoot_golden()
+    (OUT / "dayshoot" / "seen.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
+    kinds = {}
+    for a in g["assets"]:
+        kinds[a["kind"]] = kinds.get(a["kind"], 0) + 1
+    print(f"shoot: {len(g['assets'])} assets {kinds}, genres {[x['playbook'] for x in g['genres']]}, stats {g['stats']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
@@ -769,10 +807,14 @@ def main() -> int:
     ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
     ap.add_argument("--revise", action="store_true", help="only the review goldens (photos/revise.json: ✓/✕ on each decision)")
     ap.add_argument("--video", action="store_true", help="only the video analysis goldens (videos/: clips and what the PC sees in them)")
+    ap.add_argument("--shoot", action="store_true", help="only the video shoot golden (dayshoot/: footage and the whole analysis)")
     ap.add_argument("--sound", action="store_true", help="only the clip sound goldens (sounds/: speech found, the sound report)")
     args = ap.parse_args()
     if args.sound:
         write_sound_goldens()
+        return 0
+    if args.shoot:
+        write_video_shoot_goldens()
         return 0
     if args.photos:
         write_photo_goldens()
@@ -854,6 +896,7 @@ def main() -> int:
     write_video_goldens()
     write_video_frames_goldens()
     write_sound_goldens()
+    write_video_shoot_goldens()
     return 0
 
 
