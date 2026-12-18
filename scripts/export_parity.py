@@ -545,12 +545,89 @@ def write_revise_goldens() -> None:
     (OUT / "photos" / "revise.json").write_text(json.dumps(g, indent=1, ensure_ascii=False), encoding="utf-8")
     print("revise: " + ", ".join(f"{c['op']} {c['key']} -> {len(c['timeline']['items'])} items" for c in g["cases"]))
 
+
+# ---------------------------------------------------------------- video analysis: the phone looks at clips as the PC does
+# clips with known properties (prepro.fixtures.visual), small: (name, scenery, seed, move, options)
+VIDEO_CLIPS = [
+    ("static_beach", "beach", 1, "static", {}),
+    ("pan_left_forest", "forest", 2, "pan_left", {"dur": 4.0}),
+    ("pan_right_city", "city", 3, "pan_right", {"dur": 4.0}),
+    ("tilt_up_mountain", "mountain", 4, "tilt_up", {"dur": 4.0}),
+    ("push_in_sunset", "sunset", 5, "push_in", {"dur": 4.0}),
+    ("shaky_market", "market", 6, "shaky", {"dur": 4.0}),
+    ("whip_out_beach", "beach", 7, "whip_out", {}),
+    ("dark_cafe", "cafe", 8, "static", {"dark": True}),
+    ("blurry_food", "food", 9, "static", {"blur": 6.0}),
+    ("overexposed_beach", "beach", 10, "static", {"overexposed": True}),
+    ("vertical_sunset", "sunset", 12, "static", {"vertical": True}),
+]
+VIDEO_SIZE = (640, 360)
+
+
+def video_golden() -> dict:
+    """The clips the phone's video analysis is checked on, and what the desktop's analyse_video finds in each: shots
+    (cuts), camera moves, shake, flags, motion, action peaks, the subject's path, best windows and the mid frame's hash."""
+    import shutil
+    import subprocess
+
+    from prepro.analyze.visual import analyse_video
+    from prepro.fixtures import visual as V
+    from prepro.media.probe import probe
+
+    out = OUT / "videos"
+    out.mkdir(parents=True, exist_ok=True)
+    made: list[tuple[str, Path]] = []
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        for name, kind, seed, move, opts in VIDEO_CLIPS:
+            dst = out / f"{name}.mp4"
+            if not dst.exists():
+                V.still_clip(V.scenery(kind, seed=seed), dst, dur=opts.get("dur", 3.0), move=move, size=VIDEO_SIZE,
+                             blur=opts.get("blur", 0.0), dark=opts.get("dark", False), overexposed=opts.get("overexposed", False),
+                             vertical=opts.get("vertical", False))
+            made.append((name, dst))
+        dst = out / "action_ball.mp4"                      # a subject jumping across a still scene: an action peak
+        if not dst.exists():
+            V.action_clip(V.scenery("forest", seed=11), dst, dur=4.0, fps=30, size=VIDEO_SIZE)
+        made.append(("action_ball", dst))
+        dst = out / "cut_two_scenes.mp4"                   # one file, two scenes: a cut at 2.5 s
+        if not dst.exists():
+            a, b = tmp / "a.mp4", tmp / "b.mp4"
+            V.still_clip(V.scenery("city", seed=13), a, dur=2.5, size=VIDEO_SIZE)
+            V.still_clip(V.scenery("beach", seed=14), b, dur=2.5, size=VIDEO_SIZE)
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(a), "-i", str(b), "-filter_complex", "[0:v][1:v]concat=n=2:v=1[v]",
+                            "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-y", str(dst)], check=True)
+        made.append(("cut_two_scenes", dst))
+        clips = []
+        for name, path in made:
+            info = probe(path)
+            frames = tmp / "frames" / name
+            frames.mkdir(parents=True, exist_ok=True)
+            shots, meta = analyse_video("C01", path, frames, duration=info.duration, fps=info.fps, faces=False)
+            clips.append({"name": name, "file": path.name, "duration": info.duration, "fps": info.fps,
+                          "width": info.width, "height": info.height, "frames": meta.get("frames"),
+                          "shots": [{k: v for k, v in s.model_dump(mode="json").items()
+                                     if k in ("t0", "t1", "camera_move", "shake", "flags", "action_peaks", "track", "motion", "sharpness",
+                                              "brightness", "contrast", "saturation", "quality", "best", "phash", "whip_in", "whip_out")}
+                                    for s in shots]})
+        shutil.rmtree(tmp / "frames", ignore_errors=True)
+    return {"fps": 4.0, "width": 320, "clips": clips}
+
+
+def write_video_goldens() -> None:
+    g = video_golden()
+    (OUT / "videos" / "seen.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
+    for c in g["clips"]:
+        print(f"video {c['name']}: " + "; ".join(f"{s['t0']:.2f}-{s['t1']:.2f} {s['camera_move']} {s['flags']} peaks {s['action_peaks']}"
+                                                  for s in c["shots"]))
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
     ap.add_argument("--photos", action="store_true", help="only the photo goldens (photos/: measures, shoot, places, faces)")
     ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
     ap.add_argument("--revise", action="store_true", help="only the review goldens (photos/revise.json: ✓/✕ on each decision)")
+    ap.add_argument("--video", action="store_true", help="only the video analysis goldens (videos/: clips and what the PC sees in them)")
     args = ap.parse_args()
     if args.photos:
         write_photo_goldens()
@@ -560,6 +637,9 @@ def main() -> int:
         return 0
     if args.revise:
         write_revise_goldens()
+        return 0
+    if args.video:
+        write_video_goldens()
         return 0
     from prepro import knowledge as K
     from prepro.assist.music import brief_for, rank_tracks
@@ -625,6 +705,7 @@ def main() -> int:
     write_photo_goldens()                             # after photo_reel: its song goes into the test shoot
     write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
     write_revise_goldens()
+    write_video_goldens()
     return 0
 
 

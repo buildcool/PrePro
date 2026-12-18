@@ -254,3 +254,37 @@ def test_revise_is_current():
     for g, w in zip(got["cases"], want["cases"], strict=True):
         for k in ("story", "polish", "direction", "timeline"):
             assert g[k] == w[k], f"{w['op']} {w['key']} {k}: {STALE}"
+
+
+VIDEOS = GOLDEN / "videos"
+
+
+def _close(a, b, path=""):
+    """The same JSON, numbers to 1e-6 (the clips are decoded by this machine's ffmpeg either way)."""
+    if isinstance(a, float) or isinstance(b, float):
+        assert a == pytest.approx(b, abs=1e-6), f"{path}: {STALE}"
+    elif isinstance(a, dict):
+        assert sorted(a) == sorted(b), f"{path}: {STALE}"
+        for k in a:
+            _close(a[k], b[k], f"{path}.{k}")
+    elif isinstance(a, list):
+        assert len(a) == len(b), f"{path}: {STALE}"
+        for i, (x, y) in enumerate(zip(a, b, strict=True)):
+            _close(x, y, f"{path}[{i}]")
+    else:
+        assert a == b, f"{path}: {STALE}"
+
+
+@pytest.mark.skipif(not (VIDEOS / "seen.json").exists(), reason="no video goldens")
+def test_video_analysis_is_current():
+    """The desktop still sees in each test clip what the phone's golden says (analyse_video): the shots, camera moves,
+    shake, flags, action peaks, subject path, best windows and hashes."""
+    import shutil
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    got = _parity().video_golden()
+    want = json.loads((VIDEOS / "seen.json").read_text(encoding="utf-8"))
+    assert [c["name"] for c in got["clips"]] == [c["name"] for c in want["clips"]], STALE
+    for g, w in zip(got["clips"], want["clips"], strict=True):
+        _close(g, w, w["name"])

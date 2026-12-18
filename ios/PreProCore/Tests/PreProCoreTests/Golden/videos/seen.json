@@ -1,0 +1,739 @@
+{
+ "fps": 4.0,
+ "width": 320,
+ "clips": [
+  {
+   "name": "static_beach",
+   "file": "static_beach.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 521.31,
+     "brightness": 0.637,
+     "contrast": 0.175,
+     "saturation": 0.503,
+     "shake": 0.0,
+     "motion": 0.0001,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.552,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "afaba020ab2f2f26",
+     "action_peaks": [],
+     "track": []
+    }
+   ]
+  },
+  {
+   "name": "pan_left_forest",
+   "file": "pan_left_forest.mp4",
+   "duration": 4.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 4.0,
+     "sharpness": 120.47,
+     "brightness": 0.424,
+     "contrast": 0.192,
+     "saturation": 0.552,
+     "shake": 0.159,
+     "motion": 0.0961,
+     "camera_move": "pan_left",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.944,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.5,
+       "t1": 3.5,
+       "score": 0.727,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "9cd6f360ec9a1326",
+     "action_peaks": [],
+     "track": [
+      [
+       0.5,
+       0.473,
+       0.34
+      ],
+      [
+       1.0,
+       0.485,
+       0.336
+      ],
+      [
+       1.5,
+       0.486,
+       0.328
+      ],
+      [
+       2.0,
+       0.532,
+       0.326
+      ],
+      [
+       2.5,
+       0.558,
+       0.337
+      ],
+      [
+       3.0,
+       0.585,
+       0.348
+      ],
+      [
+       3.5,
+       0.582,
+       0.366
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pan_right_city",
+   "file": "pan_right_city.mp4",
+   "duration": 4.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 4.0,
+     "sharpness": 2304.45,
+     "brightness": 0.221,
+     "contrast": 0.132,
+     "saturation": 0.507,
+     "shake": 0.002,
+     "motion": 0.0894,
+     "camera_move": "pan_right",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.999,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.25,
+       "t1": 3.25,
+       "score": 0.624,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "827f70856a113ee7",
+     "action_peaks": [
+      2.75,
+      3.25
+     ],
+     "track": [
+      [
+       3.0,
+       0.5,
+       0.751
+      ],
+      [
+       3.5,
+       0.503,
+       0.753
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tilt_up_mountain",
+   "file": "tilt_up_mountain.mp4",
+   "duration": 4.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 4.0,
+     "sharpness": 92.61,
+     "brightness": 0.489,
+     "contrast": 0.182,
+     "saturation": 0.338,
+     "shake": 0.161,
+     "motion": 0.0373,
+     "camera_move": "tilt_up",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.944,
+     "flags": [],
+     "best": [
+      {
+       "t0": 1.0,
+       "t1": 4.0,
+       "score": 0.828,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "cfd2302ccd3371d4",
+     "action_peaks": [
+      2.75
+     ],
+     "track": [
+      [
+       0.5,
+       0.459,
+       0.325
+      ],
+      [
+       1.0,
+       0.51,
+       0.351
+      ],
+      [
+       1.5,
+       0.535,
+       0.402
+      ],
+      [
+       2.0,
+       0.534,
+       0.48
+      ],
+      [
+       2.5,
+       0.528,
+       0.556
+      ],
+      [
+       3.0,
+       0.525,
+       0.632
+      ],
+      [
+       3.5,
+       0.533,
+       0.703
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "push_in_sunset",
+   "file": "push_in_sunset.mp4",
+   "duration": 4.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 4.0,
+     "sharpness": 352.49,
+     "brightness": 0.214,
+     "contrast": 0.117,
+     "saturation": 0.421,
+     "shake": 0.004,
+     "motion": 0.0734,
+     "camera_move": "push_in",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.999,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.25,
+       "t1": 3.25,
+       "score": 0.591,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "97f868071378669b",
+     "action_peaks": [
+      3.5
+     ],
+     "track": [
+      [
+       0.5,
+       0.699,
+       0.708
+      ],
+      [
+       1.0,
+       0.683,
+       0.696
+      ],
+      [
+       1.5,
+       0.717,
+       0.696
+      ],
+      [
+       2.0,
+       0.619,
+       0.709
+      ],
+      [
+       2.5,
+       0.683,
+       0.702
+      ],
+      [
+       3.0,
+       0.739,
+       0.717
+      ],
+      [
+       3.5,
+       0.751,
+       0.718
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shaky_market",
+   "file": "shaky_market.mp4",
+   "duration": 4.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 4.0,
+     "sharpness": 140.7,
+     "brightness": 0.711,
+     "contrast": 0.087,
+     "saturation": 0.291,
+     "shake": 1.0,
+     "motion": 0.0812,
+     "camera_move": "handheld",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.65,
+     "flags": [
+      "shaky"
+     ],
+     "best": [
+      {
+       "t0": 0.75,
+       "t1": 3.75,
+       "score": 0.739,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "97973ec0e8ead08a",
+     "action_peaks": [
+      0.5
+     ],
+     "track": [
+      [
+       0.5,
+       0.428,
+       0.541
+      ],
+      [
+       2.0,
+       0.439,
+       0.525
+      ],
+      [
+       2.5,
+       0.451,
+       0.656
+      ],
+      [
+       3.0,
+       0.439,
+       0.501
+      ],
+      [
+       3.5,
+       0.45,
+       0.575
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "whip_out_beach",
+   "file": "whip_out_beach.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 542.79,
+     "brightness": 0.63,
+     "contrast": 0.169,
+     "saturation": 0.492,
+     "shake": 0.309,
+     "motion": 0.0403,
+     "camera_move": "pan_right",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.892,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.594,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "b397ec4ed331112a",
+     "action_peaks": [
+      0.25
+     ],
+     "track": [
+      [
+       0.5,
+       0.319,
+       0.453
+      ],
+      [
+       1.0,
+       0.285,
+       0.452
+      ],
+      [
+       1.5,
+       0.255,
+       0.456
+      ],
+      [
+       2.0,
+       0.223,
+       0.456
+      ],
+      [
+       2.5,
+       0.427,
+       0.689
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dark_cafe",
+   "file": "dark_cafe.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 147.59,
+     "brightness": 0.333,
+     "contrast": 0.14,
+     "saturation": 0.193,
+     "shake": 0.0,
+     "motion": 0.0001,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.54,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "9338cdce6c393331",
+     "action_peaks": [],
+     "track": []
+    }
+   ]
+  },
+  {
+   "name": "blurry_food",
+   "file": "blurry_food.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 14.65,
+     "brightness": 0.639,
+     "contrast": 0.226,
+     "saturation": 0.377,
+     "shake": 0.0,
+     "motion": 0.0001,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.552,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "9632cb6d3c303ccb",
+     "action_peaks": [],
+     "track": []
+    }
+   ]
+  },
+  {
+   "name": "overexposed_beach",
+   "file": "overexposed_beach.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 118.62,
+     "brightness": 0.922,
+     "contrast": 0.082,
+     "saturation": 0.202,
+     "shake": 0.0,
+     "motion": 0.0001,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 0.7,
+     "flags": [
+      "overexposed"
+     ],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.438,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "8fbce060bc0f1e2e",
+     "action_peaks": [],
+     "track": []
+    }
+   ]
+  },
+  {
+   "name": "vertical_sunset",
+   "file": "vertical_sunset.mp4",
+   "duration": 3.0,
+   "fps": 30.0,
+   "width": 360,
+   "height": 640,
+   "frames": 12,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.0,
+     "sharpness": 57.05,
+     "brightness": 0.29,
+     "contrast": 0.166,
+     "saturation": 0.428,
+     "shake": 0.0,
+     "motion": 0.0009,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 3.0,
+       "score": 0.532,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "89f5368cc9638dd8",
+     "action_peaks": [
+      1.5
+     ],
+     "track": []
+    }
+   ]
+  },
+  {
+   "name": "action_ball",
+   "file": "action_ball.mp4",
+   "duration": 3.966667,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 16,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 3.967,
+     "sharpness": 165.11,
+     "brightness": 0.414,
+     "contrast": 0.183,
+     "saturation": 0.586,
+     "shake": 0.0,
+     "motion": 0.0199,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.25,
+       "t1": 3.25,
+       "score": 0.806,
+       "why": "3s steady/interesting"
+      }
+     ],
+     "phash": "e7e3b2300ccd5173",
+     "action_peaks": [
+      1.25
+     ],
+     "track": [
+      [
+       0.5,
+       0.173,
+       0.738
+      ],
+      [
+       1.0,
+       0.318,
+       0.332
+      ],
+      [
+       1.5,
+       0.39,
+       0.232
+      ],
+      [
+       2.0,
+       0.493,
+       0.177
+      ],
+      [
+       2.5,
+       0.578,
+       0.192
+      ],
+      [
+       3.0,
+       0.69,
+       0.365
+      ],
+      [
+       3.5,
+       0.796,
+       0.664
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cut_two_scenes",
+   "file": "cut_two_scenes.mp4",
+   "duration": 5.0,
+   "fps": 30.0,
+   "width": 640,
+   "height": 360,
+   "frames": 20,
+   "shots": [
+    {
+     "t0": 0.0,
+     "t1": 2.5,
+     "sharpness": 2089.37,
+     "brightness": 0.215,
+     "contrast": 0.127,
+     "saturation": 0.498,
+     "shake": 0.0,
+     "motion": 0.0,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 0.0,
+       "t1": 2.5,
+       "score": 0.5,
+       "why": "whole shot"
+      }
+     ],
+     "phash": "80377e81761b655b",
+     "action_peaks": [],
+     "track": []
+    },
+    {
+     "t0": 2.5,
+     "t1": 5.0,
+     "sharpness": 436.9,
+     "brightness": 0.636,
+     "contrast": 0.175,
+     "saturation": 0.504,
+     "shake": 0.0,
+     "motion": 0.0098,
+     "camera_move": "static",
+     "whip_in": false,
+     "whip_out": false,
+     "quality": 1.0,
+     "flags": [],
+     "best": [
+      {
+       "t0": 2.5,
+       "t1": 5.0,
+       "score": 0.5,
+       "why": "whole shot"
+      }
+     ],
+     "phash": "afada020a92f2f2b",
+     "action_peaks": [],
+     "track": []
+    }
+   ]
+  }
+ ]
+}
