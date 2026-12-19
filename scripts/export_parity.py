@@ -514,6 +514,32 @@ def render_mix_golden(shoot: dict) -> dict:
             "rms_db": [round(float(20 * np.log10(max(v, 1e-9))), 2) for v in rms]}
 
 
+def video_windows_golden() -> dict:
+    """Where each video clip of the cut timelines is framed, frame by frame: the part of the source ``crop_window`` says is
+    on screen (the window ffmpeg's crop shows; tests/unit/test_video_framing.py checks that on real renders). Times
+    are item time, at the start, through the middle and on the last frame, as (x, y, w, h) in source pixels."""
+    from prepro.export.render import _panel, crop_window
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.timeline import Timeline
+
+    cases = []
+    for name in ("day_in_life", "text_reel"):
+        tl = Timeline.model_validate_json((OUT / name / "timeline.json").read_text(encoding="utf-8"))
+        pa = ProjectAnalysis.model_validate_json((OUT / name / "analysis.json").read_text(encoding="utf-8"))
+        W, H = tl.width, tl.height
+        for it in tl.items:
+            if it.kind != "video" or it.track != "V1":
+                continue
+            a = pa.asset(it.asset_id)
+            sw, sh = a.info.display_size or (W, H)
+            pw, ph = (_panel(it.place, W, H)[2:] if it.place else (W, H))
+            dur = it.rec_dur
+            times = sorted({0.0, round(dur * 0.25, 4), round(dur * 0.5, 4), round(dur * 0.75, 4), round(max(dur - 1 / tl.fps, 0), 4)})
+            cases.append(dict(timeline=name, id=it.id, asset=it.asset_id, sw=sw, sh=sh, W=pw, H=ph,
+                              windows=[dict(t=t, window=list(crop_window(it, sw, sh, pw, ph, t))) for t in times]))
+    return dict(cases=cases)
+
+
 def write_render_goldens() -> None:
     out = OUT / "render"
     out.mkdir(parents=True, exist_ok=True)
@@ -524,6 +550,9 @@ def write_render_goldens() -> None:
     text = render_text_golden()
     (out / "text.json").write_text(json.dumps(text, indent=1, ensure_ascii=False), encoding="utf-8")
     print("render text: " + ", ".join(f"{c['style']}/{c['position']}: {c['full']['box']}" for c in text["cases"]))
+    win = video_windows_golden()
+    (out / "video_windows.json").write_text(json.dumps(win, indent=1), encoding="utf-8")
+    print(f"render video windows: {len(win['cases'])} clips")
     mix = render_mix_golden(shoot)
     (out / "mix.json").write_text(json.dumps(mix, indent=1), encoding="utf-8")
     print(f"render mix: {mix['lufs_in']:.2f} LUFS in, gain {mix['gain_db']:+.2f} dB, {mix['lufs']} LUFS out, true peak {mix['true_peak']} dBTP")

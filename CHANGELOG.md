@@ -19,6 +19,17 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   motion, or the strongest of near-equal moments. Now a peak needs part of the picture to visibly change; while the
   camera itself moves it must be a short burst above the moments around it; and sustained action without a standout
   moment counts only with a still camera. Real action (a subject jumping in a still shot) is found as before.
+- **Push-ins zoom about their subject.** A slow push-in or pull-out on a clip is meant to close in on (or open out
+  from) its subject. ffmpeg's crop reads its input's size only once, so as the picture grew, the crop stayed where it
+  started: push-ins slid diagonally towards the top-left (about 47 pixels of the finished frame over a typical clip)
+  and pull-outs were clipped at the frame's edge. The widest window is now cropped once and scaled frame by frame, and
+  the frame is cut from the middle of that, so the move stays on its subject, in single-pixel steps.
+- **Reframing a moving subject is one smooth pan, like a camera operator's.** When a wide clip is shown in a tall
+  frame, the frame follows its subject. It used to hold, then jump to catch up in a fixed 0.7 s, hold again and jump
+  again, and a jump near the end of a clip was crushed into whatever time was left, a lurch of up to 1,700 pixels a
+  second. Now a virtual camera holds while the subject stays near the middle, then follows: gathering speed and
+  settling, never faster than 0.9 frame-widths a second, aiming where the subject is going so it has room ahead of it.
+  A clip that ends mid-move simply cuts on the move.
 
 ## [0.12.4] — 2026-12-18
 ### Fixed

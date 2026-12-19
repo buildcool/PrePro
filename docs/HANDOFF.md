@@ -6,6 +6,34 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
+  - Desktop (CHANGELOG "Unreleased"):
+    - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a
+      growing `scale … eval=frame` stayed put: push-ins slid to the top-left, pull-outs clipped. Now `_zoom_base` crops
+      the widest window once, `scale` grows it to a little over W×H per frame, and `crop=W:H:x=…:exact=1` takes the
+      middle with the position written out from t. `crop_window(item, sw, sh, W, H, t)` gives the same window in
+      source pixels; `tests/unit/test_video_framing.py` checks it against ffmpeg's real output (all four framing
+      kinds, also on Windows CI).
+    - **Reframing** (`reframe_path`): a virtual camera stepped every 0.05 s (dead zone 22 % of the crop, gain 3/s,
+      0.9 crop widths/s top speed, 0.35 s ramp, aims 0.6 s ahead of a moving subject), keys every 0.25 s while it
+      moves. Before: hold–jump–hold, and the last jump squeezed before the cut (text_reel C04: 1,700 px/s). Only
+      + − × ÷, so the Swift port gives the same keys (`Compiler.reframePath`, checked by the text_reel timeline).
+  - iPhone:
+    - `Video/MP4Meta` reads a clip's text tags from its boxes (mdta keys of `moov/meta` and `moov/udta/meta`, `©xyz`):
+      AVFoundation leaves out the `udta/meta` keys ffmpeg writes, so the day footage had no local time or place.
+    - `Area` (frame decode): swscale's "area" stretches linearly (a vertical clip's colour rows 320→568); a box there
+      put sharp colour edges up to 19 levels out. Measured with impulse rows through ffmpeg.
+    - `Farneback.gauss`: OpenCV blurs each pyramid level with `cvRound(5σ)|1` taps. Landscape frames (160×90) stop at
+      3-tap levels; portrait ones (160×284) go a level deeper, where σ = 1.5 takes 9 taps. With 3 the vertical clip's
+      whole flow was off.
+    - `Render/VideoFrame.window` = `crop_window`, against `Golden/render/video_windows.json` (18 clips of the
+      day-in-life and words-on-video timelines, 7 moving).
+    - Action peaks: with ±1 grey level of noise (the gap between the phone's H.264 decoder and ffmpeg's) the desktop
+      itself changes its peaks on 4 of the 16 day clips and on 6 of 12 real test videos (mostly which of two
+      near-equal moments ranks first). `export_parity.unsteady_peaks` lists those clips
+      (`Golden/dayshoot/unsteady_peaks.json`) and `VideoShootTests` requires exact peaks only elsewhere. Peaks move
+      where a moment is trimmed, not which moments are cut (checked on the day-in-life story). **Next:** make the
+      ranking of near-equal moments steady (e.g. prefer the earlier one within 10 %), then drop the list.
 - **On `dev`, not released (2026-12-18): video analysis fixed on the desktop and ported to the iPhone.**
   - Desktop fixes (CHANGELOG "Unreleased"):
     - **Pans:** camera motion is now found by matching the whole picture first (`_global_shift`: 4-px then 2-px block

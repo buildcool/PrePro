@@ -42,7 +42,7 @@ enum Farneback {
             }
             var R: [[Float]] = []
             for img in [fa, fb] {
-                var f = gauss3(img, W0, H0, sigma)
+                var f = gauss(img, W0, H0, sigma)
                 if W != W0 || H != H0 { f = resizeLinear(f, W0, H0, 1, W, H) }
                 R.append(polyExp(f, W, H))
             }
@@ -58,6 +58,38 @@ enum Farneback {
     }
 
     // MARK: smoothing and resizing
+
+    /// The blur before each pyramid level, as OpenCV's Farneback does it: cv2.GaussianBlur with a kernel of
+    /// `cvRound(5σ) | 1` taps (at least 3), border reflect-101. A landscape frame stops at the 3-tap levels; a portrait
+    /// one (160×284) goes a level deeper, where σ = 1.5 takes 9 taps — 3 there put the whole flow of vertical video out.
+    static func gauss(_ img: [Float], _ W: Int, _ H: Int, _ sigma: Double) -> [Float] {
+        let size = sigma <= 0 ? 3 : max(Int((sigma * 5).rounded(.toNearestOrEven)) | 1, 3)
+        if size == 3 { return gauss3(img, W, H, sigma) }
+        let n = size / 2
+        let e = (-n...n).map { exp(-Double($0 * $0) / (2 * sigma * sigma)) }
+        let sum = e.reduce(0, +)
+        let k = e.map { Float($0 / sum) }
+        func refl(_ i: Int, _ m: Int) -> Int { m == 1 ? 0 : (i < 0 ? -i : (i >= m ? 2 * m - 2 - i : i)) }
+        // rows: the taps in order (OpenCV's row filter); columns: the centre, then each pair (its symmetric column filter)
+        var tmp = [Float](repeating: 0, count: W * H)
+        for y in 0..<H {
+            let r = y * W
+            for x in 0..<W {
+                var acc: Float = 0
+                for j in 0..<size { acc = acc + img[r + refl(x - n + j, W)] * k[j] }
+                tmp[r + x] = acc
+            }
+        }
+        var out = [Float](repeating: 0, count: W * H)
+        for y in 0..<H {
+            for x in 0..<W {
+                var acc = tmp[y * W + x] * k[n]
+                for j in 1...n { acc = acc + (tmp[refl(y - j, H) * W + x] + tmp[refl(y + j, H) * W + x]) * k[n + j] }
+                out[y * W + x] = acc
+            }
+        }
+        return out
+    }
 
     /// cv2.GaussianBlur(img, (3, 3), sigma) on float32, border reflect-101 (sigma ≤ 0: OpenCV's fixed 1-2-1 kernel).
     static func gauss3(_ img: [Float], _ W: Int, _ H: Int, _ sigma: Double) -> [Float] {

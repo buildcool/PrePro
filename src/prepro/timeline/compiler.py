@@ -187,29 +187,70 @@ def tighten_hook(ctx: Ctx, seg: Segment, pieces, kept):
 
 
 # ------------------------------------------------------------------ framing
+REFRAME_STEP = 0.05    # seconds between the virtual camera's steps
+REFRAME_KEY = 5        # a key every 5 steps (0.25 s) while it moves; the render goes straight between keys
+REFRAME_GAIN = 3.0     # 1/s: how hard the camera chases the subject once it moves
+REFRAME_SPEED = 0.9    # crop widths a second at most: a follow, never a whip
+REFRAME_RAMP = 0.35    # seconds from rest to full speed (and back)
+REFRAME_LEAD = 0.6     # seconds: aim where a moving subject is going, so it has room ahead of it
+
+
+def _subject_x(pts: list[tuple[float, float, float]], t: float) -> float:
+    """The subject's x at time t: straight between tracked points, held before the first and after the last."""
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for (ta, xa, _ya), (tb, xb, _yb) in zip(pts, pts[1:], strict=False):
+        if t <= tb:
+            return xa + (xb - xa) * (t - ta) / (tb - ta) if tb > ta else xb
+    return pts[-1][1]
+
+
 def reframe_path(pts: list[tuple[float, float, float]], t0: float, t1: float, crop_w: float) -> list[tuple[float, float]]:
-    """Camera-operator reframing: hold steady; re-centre smoothly only when the subject nears the crop edge.
+    """Camera-operator reframing, as a virtual camera on the subject's track: it holds while the subject stays within
+    a dead zone (22 % of the crop's width either side), then follows, gathering speed and settling (never faster than
+    REFRAME_SPEED), and stops once the subject is near the centre again. It aims where a moving subject is going
+    (REFRAME_LEAD ahead), so the subject has room in front of it rather than pressing on the edge. A subject that keeps walking gets one steady
+    pan, not hold-lurch-hold. Only + - * / and comparisons, so the phone's camera moves to the same digits.
     Returns [(item_time, cx)] keys."""
     pts = sorted(p for p in pts if t0 - 0.3 <= p[0] <= t1 + 0.3)
     if not pts:
         return []
     first = [p[1] for p in pts if p[0] <= t0 + 1.0] or [pts[0][1]]
-    c = float(np.median(first))
-    zone = crop_w * 0.22
-    keys = [(0.0, c)]
-    for t, x, _y in pts:
-        if abs(x - c) > zone:
-            tt = max(0.0, t - t0)
-            target = x - np.sign(x - c) * zone * 0.4
-            if tt - keys[-1][0] > 0.05:
-                keys.append((tt, c))            # hold until the move starts
-            c = float(target)
-            keys.append((min(t1 - t0, tt + 0.7), c))  # ease to the new framing over 0.7 s
-    keys.append((t1 - t0, c))
+    lo, hi = crop_w / 2, 1 - crop_w / 2
+    c = min(max(float(np.median(first)), lo), hi)
+    zone, vmax = crop_w * 0.22, REFRAME_SPEED * crop_w
+    acc = vmax / REFRAME_RAMP * REFRAME_STEP
+    span = t1 - t0
+    v, moving = 0.0, False
+    samples: list[tuple[float, float]] = []
+    n = int(span / REFRAME_STEP + 1e-9)
+    for k in range(n + 1):
+        t = k * REFRAME_STEP
+        samples.append((t, c))
+        ts = t0 + t
+        sx = _subject_x(pts, ts)
+        err = sx + REFRAME_LEAD * (_subject_x(pts, ts + 0.25) - _subject_x(pts, ts - 0.25)) / 0.5 - c
+        if not moving and abs(err) > zone:
+            moving = True
+        elif moving and abs(err) < zone * 0.4 and abs(v) < vmax * 0.25:
+            moving = False
+        want = (min(vmax, REFRAME_GAIN * abs(err)) * (1.0 if err > 0 else -1.0)) if moving else 0.0
+        v += min(acc, max(-acc, want - v))
+        c += v * REFRAME_STEP
+        if c < lo:
+            c, v = lo, 0.0
+        elif c > hi:
+            c, v = hi, 0.0
+    keys = [samples[i] for i in range(0, len(samples), REFRAME_KEY)]
+    if keys[-1][0] < span:
+        keys.append((span, samples[-1][1] if samples[-1][0] >= span - 1e-9 else c))
+    # a hold needs only its two ends
+    held = [k for i, k in enumerate(keys)
+            if i in (0, len(keys) - 1) or not (abs(k[1] - keys[i - 1][1]) < 5e-5 and abs(k[1] - keys[i + 1][1]) < 5e-5)]
     out: list[tuple[float, float]] = []
-    for k in keys:
+    for k in held:
         if out and k[0] - out[-1][0] < 0.04:
-            out[-1] = (out[-1][0], k[1])
+            out[-1] = (out[-1][0], round(k[1], 4))
         else:
             out.append((round(k[0], 3), round(k[1], 4)))
     return out

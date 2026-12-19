@@ -285,26 +285,66 @@ public enum Compiler {
         return tf
     }
 
-    /// `reframe_path`: hold steady; re-centre smoothly only when the subject nears the edge of the crop.
+    static let reframeStep = 0.05, reframeKey = 5, reframeGain = 3.0, reframeSpeed = 0.9, reframeRamp = 0.35, reframeLead = 0.6
+
+    /// `_subject_x`: the subject's x at time t, straight between tracked points, held before the first and after the last.
+    static func subjectX(_ pts: [[Double]], _ t: Double) -> Double {
+        if t <= pts[0][0] { return pts[0][1] }
+        for (a, b) in zip(pts, pts.dropFirst()) where t <= b[0] {
+            return b[0] > a[0] ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) : b[1]
+        }
+        return pts[pts.count - 1][1]
+    }
+
+    /// `reframe_path`: a virtual camera operator on the subject's track. It holds while the subject stays in a dead zone,
+    /// then follows (aiming where a moving subject is going), gathering speed and settling, never faster than
+    /// `reframeSpeed` crop widths a second. The same steps as the desktop's, so the same keys to the digit.
     static func reframePath(_ all: [[Double]], _ t0: Double, _ t1: Double, _ cropW: Double) -> [(Double, Double)] {
         let pts = all.filter { t0 - 0.3 <= $0[0] && $0[0] <= t1 + 0.3 }.sorted { $0.lexicographicallyPrecedes($1) }
         guard let p0 = pts.first else { return [] }
         let early = pts.filter { $0[0] <= t0 + 1.0 }.map { $0[1] }
-        var c = Py.median(early.isEmpty ? [p0[1]] : early)
-        let zone = cropW * 0.22
-        var keys: [(Double, Double)] = [(0.0, c)]
-        for p in pts where abs(p[1] - c) > zone {
-            let tt = max(0.0, p[0] - t0)
-            let target = p[1] - (p[1] > c ? 1.0 : -1.0) * zone * 0.4
-            if tt - keys[keys.count - 1].0 > 0.05 { keys.append((tt, c)) }      // hold until the move starts
-            c = target
-            keys.append((min(t1 - t0, tt + 0.7), c))                           // ease to the new framing over 0.7 s
+        let lo = cropW / 2, hi = 1 - cropW / 2
+        var c = min(max(Py.median(early.isEmpty ? [p0[1]] : early), lo), hi)
+        let zone = cropW * 0.22, vmax = reframeSpeed * cropW
+        let acc = vmax / reframeRamp * reframeStep
+        let span = t1 - t0
+        var v = 0.0, moving = false
+        var samples: [(Double, Double)] = []
+        let n = max(Int(span / reframeStep + 1e-9), 0)
+        for k in 0...n {
+            let t = Double(k) * reframeStep
+            samples.append((t, c))
+            let ts = t0 + t
+            let sx = subjectX(pts, ts)
+            let err = sx + reframeLead * (subjectX(pts, ts + 0.25) - subjectX(pts, ts - 0.25)) / 0.5 - c
+            if !moving && abs(err) > zone {
+                moving = true
+            } else if moving && abs(err) < zone * 0.4 && abs(v) < vmax * 0.25 {
+                moving = false
+            }
+            let want = moving ? min(vmax, reframeGain * abs(err)) * (err > 0 ? 1.0 : -1.0) : 0.0
+            v += min(acc, max(-acc, want - v))
+            c += v * reframeStep
+            if c < lo {
+                c = lo; v = 0
+            } else if c > hi {
+                c = hi; v = 0
+            }
         }
-        keys.append((t1 - t0, c))
+        var keys = stride(from: 0, to: samples.count, by: reframeKey).map { samples[$0] }
+        if keys[keys.count - 1].0 < span {
+            let last = samples[samples.count - 1]
+            keys.append((span, last.0 >= span - 1e-9 ? last.1 : c))
+        }
+        // a hold needs only its two ends
+        var held: [(Double, Double)] = []
+        for (i, k) in keys.enumerated() {
+            if i == 0 || i == keys.count - 1 || !(abs(k.1 - keys[i - 1].1) < 5e-5 && abs(k.1 - keys[i + 1].1) < 5e-5) { held.append(k) }
+        }
         var out: [(Double, Double)] = []
-        for k in keys {
+        for k in held {
             if let last = out.last, k.0 - last.0 < 0.04 {
-                out[out.count - 1] = (last.0, k.1)
+                out[out.count - 1] = (last.0, Py.round(k.1, 4))
             } else {
                 out.append((Py.round(k.0, 3), Py.round(k.1, 4)))
             }
