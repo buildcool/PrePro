@@ -34,6 +34,15 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
       (`Golden/dayshoot/unsteady_peaks.json`) and `VideoShootTests` requires exact peaks only elsewhere. Peaks move
       where a moment is trimmed, not which moments are cut (checked on the day-in-life story). **Next:** make the
       ranking of near-equal moments steady (e.g. prefer the earlier one within 10 %), then drop the list.
+    - Peaks are now at least `PEAK_APART` = 1 s apart (both sides). With ±1-level noise, 8 of 41 clips still change
+      peaks (was 10): real choices between distinct near-equal moments, or a frame's shift of the same moment.
+  - **Where this stopped (2026-12-19), all pushed to `dev`:** first check the CI runs for the latest `dev` commit
+    (ci and ios). The iOS run for dd3266e had failed only on the vertical clip's flow (`Farneback.gauss`, fixed since,
+    not yet confirmed on the Mac); everything else on the phone passed, including the day shoot. If green: release
+    v0.12.5 (desktop push-in and reframing fixes), then continue M2 on the phone: a video frame reader in
+    `ReelRenderer` (sequential AVAssetReader, ffmpeg's fps pick: the last source frame with
+    (pts − src_in)/speed·fps < j + 0.5, window from `VideoFrame.window` at that frame's time), the natural-sound
+    mix, and the app's day-in-life and words-on-video flows.
 - **On `dev`, not released (2026-12-18): video analysis fixed on the desktop and ported to the iPhone.**
   - Desktop fixes (CHANGELOG "Unreleased"):
     - **Pans:** camera motion is now found by matching the whole picture first (`_global_shift`: 4-px then 2-px block

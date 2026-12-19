@@ -310,6 +310,7 @@ def _best_windows(fr: list[FrameStats], t0: float, t1: float, med_sharp: float) 
     return picked or [Window(t0=t0, t1=t1, score=0.5, why="whole shot")]
 
 
+PEAK_APART = 1.0     # seconds: peaks closer than this are one moment
 PEAK_CHANGE = 0.03   # a peak needs part of the picture to visibly change (8 grey levels): flow in a still, flat picture is noise
 
 
@@ -338,8 +339,16 @@ def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
         a, b = int(len(loc) * 0.1), max(int(len(loc) * 0.9), int(len(loc) * 0.1) + 1)
         j = a + int(np.argmax(loc[a:b]))
         out.append((loc[j], fr[j].t))
+    # the two strongest distinct moments: a burst spans a few analysis frames, and its neighbours are the same moment
+    # (two peaks 0.25 s apart are one jump; which frame wins is down to noise)
     out.sort(reverse=True)
-    return [round(t, 2) for _, t in out[:2]]
+    picked: list[tuple[float, float]] = []
+    for v, t in out:
+        if all(abs(t - u) >= PEAK_APART for _, u in picked):
+            picked.append((v, t))
+        if len(picked) == 2:
+            break
+    return [round(t, 2) for _, t in picked]
 
 
 def _track(fr: list[FrameStats]) -> list[tuple[float, float, float]]:

@@ -19,6 +19,7 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   motion, or the strongest of near-equal moments. Now a peak needs part of the picture to visibly change; while the
   camera itself moves it must be a short burst above the moments around it; and sustained action without a standout
   moment counts only with a still camera. Real action (a subject jumping in a still shot) is found as before.
+  A clip's two peaks are now two different moments, at least a second apart, never one jump listed twice.
 - **Push-ins zoom about their subject.** A slow push-in or pull-out on a clip is meant to close in on (or open out
   from) its subject. ffmpeg's crop reads its input's size only once, so as the picture grew, the crop stayed where it
   started: push-ins slid diagonally towards the top-left (about 47 pixels of the finished frame over a typical clip)

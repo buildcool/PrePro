@@ -453,6 +453,7 @@ public enum VideoAnalysis {
     }
 
     static let peakChange = 0.03
+    static let peakApart = 1.0
 
     /// _peaks: moments of strongest subject motion, only real bursts (see the desktop's notes).
     static func peaks(_ fr: [Stats], move: String) -> [Double] {
@@ -473,8 +474,14 @@ public enum VideoAnalysis {
             for i in a..<b where loc[i] > loc[j] { j = i }
             out.append((loc[j], fr[j].t))
         }
+        // the two strongest distinct moments: peaks closer than peakApart are one burst (which frame wins is noise)
         out.sort { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1 }
-        return out.prefix(2).map { Py.round($0.1, 2) }
+        var picked: [(Double, Double)] = []
+        for p in out where picked.allSatisfy({ abs(p.1 - $0.1) >= peakApart }) {
+            picked.append(p)
+            if picked.count == 2 { break }
+        }
+        return picked.map { Py.round($0.1, 2) }
     }
 
     /// _track: the subject's position about twice a second: the biggest face, else the centre of the local motion.
