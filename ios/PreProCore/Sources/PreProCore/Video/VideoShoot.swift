@@ -60,14 +60,22 @@ public enum VideoShoot {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime]
         iso.timeZone = TimeZone(secondsFromGMT: 0)
+        // The file's own boxes first (AVFoundation leaves out the keys ffmpeg and some apps keep in udta/meta), then
+        // whatever AVFoundation adds.
+        let boxed = MP4Meta.tags(url)
+        if let s = boxed[Clock.appleCreationDate] { tags[Clock.appleCreationDate] = s }
+        if let s = boxed["location"] ?? boxed["com.apple.quicktime.location.ISO6709"] {
+            tags["location"] = s
+            location = iso6709(s)
+        }
         for item in try await asset.load(.metadata) {
             let key = item.identifier?.rawValue ?? ""
-            if key.hasSuffix(Clock.appleCreationDate), let s = try? await item.load(.stringValue) {
+            if key.hasSuffix(Clock.appleCreationDate), tags[Clock.appleCreationDate] == nil, let s = try? await item.load(.stringValue) {
                 tags[Clock.appleCreationDate] = s
-            } else if key.contains("ISO6709") || key.hasSuffix("location.ISO6709") || key.hasSuffix("%A9xyz") || key.hasSuffix("©xyz"),
+            } else if key.contains("ISO6709") || key.hasSuffix("%A9xyz") || key.hasSuffix("©xyz"), location == nil,
                       let s = try? await item.load(.stringValue) {
                 tags["location"] = s
-                location = location ?? iso6709(s)
+                location = iso6709(s)
             }
         }
         if let d = try? await asset.load(.creationDate), let date = try? await d.load(.dateValue) {
