@@ -108,17 +108,23 @@ final class ClipSoundTests: XCTestCase {
     /// Bluestein's FFT against a plain DFT, on a length that is no power of two.
     func testAnyLengthSpectrum() {
         let n = 1000
-        let x = (0..<n).map { i in sin(Double(i) * 0.37) + 0.5 * cos(Double(i * i % 97) * 0.11) }
+        var x = [Double](repeating: 0, count: n)
+        for i in 0..<n {
+            let a: Double = sin(Double(i) * 0.37)
+            let b: Double = cos(Double(i * i % 97) * 0.11)
+            x[i] = a + 0.5 * b
+        }
         let fast = Spectrum.rfftMagnitude(x)
         XCTAssertEqual(fast.count, n / 2 + 1)
         for k in stride(from: 0, through: n / 2, by: 37) {
             var re = 0.0, im = 0.0
             for (i, v) in x.enumerated() {
-                let a = -2 * Double.pi * Double(k * i % n) / Double(n)
+                let a: Double = -2.0 * Double.pi * Double(k * i % n) / Double(n)
                 re += v * cos(a)
                 im += v * sin(a)
             }
-            XCTAssertEqual(fast[k], (re * re + im * im).squareRoot(), accuracy: 1e-9 * Double(n), "bin \(k)")
+            let slow: Double = (re * re + im * im).squareRoot()
+            XCTAssertEqual(fast[k], slow, accuracy: 1e-9 * Double(n), "bin \(k)")
         }
     }
 }
