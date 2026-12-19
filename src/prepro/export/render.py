@@ -65,6 +65,13 @@ def _panel(place: tuple[float, float, float, float], W: int, H: int) -> tuple[in
 
 
 # ------------------------------------------------------------------ video
+def _zoom_base(cw: float, ch: float, sw: int, sh: int, cx: float, cy: float, zr: float) -> tuple[int, int, int, int]:
+    """The widest window of a push-in or pull-out (at zoom ``zr``): even size, even corner, (cx, cy) placed as a crop
+    of the source. Every narrower window of the move sits inside it."""
+    cwr, chr_ = min(_even(cw / zr * 0.999), sw - sw % 2), min(_even(ch / zr * 0.999), sh - sh % 2)
+    return cwr, chr_, int((sw - cwr) * cx) // 2 * 2, int((sh - chr_) * cy) // 2 * 2
+
+
 def _crop_filter(it: Item, sw: int, sh: int, W: int, H: int, dur: float) -> str:
     ar = W / H
     if sw / sh > ar:
@@ -80,11 +87,15 @@ def _crop_filter(it: Item, sw: int, sh: int, W: int, H: int, dur: float) -> str:
         if abs(z1 - z0) > 1e-3:
             # scale the picture up from the smaller zoom and crop a fixed window: the frame never shrinks under the
             # crop, so a pull-out (z0 > z1) works as well as a push-in
-            zr = max(min(z0, z1), 1.0)
-            cw0, ch0 = _even(cw / zr * 0.999), _even(ch / zr * 0.999)
-            zexpr = f"({z0}+({z1 - z0})*t/{D:.3f})/{zr}"
-            return (f"scale=w='iw*{zexpr}':h='ih*{zexpr}':eval=frame:flags=bicubic,"
-                    f"crop={cw0}:{ch0}:x='(iw-ow)*{cx:.4f}':y='(ih-oh)*{cy:.4f}'")
+            # Crop the largest window once, scale it to a little over the output size frame by frame, then crop the
+            # output about (cx, cy). Only the scale changes size: ffmpeg's crop reads its input size once, so an
+            # `(iw-ow)*cx` crop after a growing scale stayed put and the push-in slid towards the corner. Steps are
+            # single output pixels, so the move is smooth.
+            cwr, chr_, x0, y0 = _zoom_base(cw, ch, sw, sh, cx, cy, zr := max(min(z0, z1), 1.0))
+            s = f"max(1,({z0}+({z1 - z0})*min(t,{D:.3f})/{D:.3f})/{zr})"
+            ws, hs = f"(2*trunc({W}*{s}/2+0.5))", f"(2*trunc({H}*{s}/2+0.5))"
+            return (f"crop={cwr}:{chr_}:{x0}:{y0},scale=w='{ws}':h='{hs}':eval=frame:flags=bicubic,"
+                    f"crop={W}:{H}:x='({ws}-{W})*{cx:.4f}':y='({hs}-{H})*{cy:.4f}':exact=1")
         # operator reframing: piecewise-linear crop centre through every key (x in source pixels, clamped)
         cw2, ch2 = _even(cw / max(z, 1.0) * 0.999), _even(ch / max(z, 1.0) * 0.999)
         ks = [(k.t, k.cx * sw - cw2 / 2) for k in tf.keys]
@@ -98,6 +109,40 @@ def _crop_filter(it: Item, sw: int, sh: int, W: int, H: int, dur: float) -> str:
     x = int(min(max(cx * sw - cw2 / 2, 0), sw - cw2))
     y = int(min(max(cy * sh - ch2 / 2, 0), sh - ch2))
     return f"crop={cw2}:{ch2}:{x}:{y}"
+
+
+def crop_window(it: Item, sw: int, sh: int, W: int, H: int, t: float) -> tuple[float, float, float, float]:
+    """The part of the source (x, y, w, h in source pixels) that ``_crop_filter`` shows at item time ``t``: the same
+    three cases — a push-in or pull-out (the window shrinks or grows about (cx, cy)), reframing that follows the subject
+    (the window's x through every key), a still crop. Without ffmpeg's whole-pixel steps: the phone draws this window."""
+    ar = W / H
+    if sw / sh > ar:
+        ch, cw = sh, sh * ar
+    else:
+        cw, ch = sw, sw / ar
+    tf = it.transform
+    cx, cy, z = (tf.cx, tf.cy, tf.zoom) if tf else (0.5, 0.5, 1.0)
+    if tf and tf.keys and len(tf.keys) >= 2:
+        k0, k1 = tf.keys[0], tf.keys[-1]
+        z0, z1 = k0.zoom, k1.zoom
+        D = max(k1.t - k0.t, 0.1)
+        if abs(z1 - z0) > 1e-3:
+            zr = max(min(z0, z1), 1.0)
+            cwr, chr_, x0, y0 = _zoom_base(cw, ch, sw, sh, cx, cy, zr)
+            k = max(1.0, (z0 + (z1 - z0) * min(max(t, 0.0), D) / D) / zr)
+            return x0 + (cwr - cwr / k) * cx, y0 + (chr_ - chr_ / k) * cy, cwr / k, chr_ / k
+        cw2, ch2 = _even(cw / max(z, 1.0) * 0.999), _even(ch / max(z, 1.0) * 0.999)
+        ks = [(k.t, k.cx * sw - cw2 / 2) for k in tf.keys]
+        x = ks[-1][1]
+        for (ta, xa), (tb, xb) in zip(ks, ks[1:], strict=False):
+            if t < tb:
+                x = xa + (xb - xa) * (t - ta) / max(tb - ta, 1e-3)
+                break
+        return float(max(0, min(sw - cw2, x))), float(int(min(max(cy * sh - ch2 / 2, 0), sh - ch2))), float(cw2), float(ch2)
+    cw2, ch2 = _even(cw / max(z, 1.0) * 0.999), _even(ch / max(z, 1.0) * 0.999)
+    x = int(min(max(cx * sw - cw2 / 2, 0), sw - cw2))
+    y = int(min(max(cy * sh - ch2 / 2, 0), sh - ch2))
+    return float(x), float(y), float(cw2), float(ch2)
 
 
 def fit_canvas(img: np.ndarray, W: int, H: int) -> np.ndarray:
