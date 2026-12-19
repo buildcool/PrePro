@@ -17,6 +17,10 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ios" / "PreProCore" / "Tests" / "PreProCoreTests" / "Golden"
@@ -698,7 +702,7 @@ def write_video_frames_goldens() -> None:
 SOUND_CLIPS = ["voice", "voice_in_wind", "hum", "clipped", "clicks", "waves", "room"]
 
 
-def _sound(name: str) -> "np.ndarray":
+def _sound(name: str) -> np.ndarray:
     """The sound of one test clip, at the fixtures' 48 kHz: voice-like syllables (a buzzing 140 Hz voice, shaped like
     speech: 0.15–0.4 s bursts with pauses), mains hum, wind, clipping, the day's sounds, or only the room."""
     import numpy as np
@@ -710,7 +714,7 @@ def _sound(name: str) -> "np.ndarray":
     rng = np.random.default_rng(len(name))
     y = A.room_tone(n, level_db=-56.0, seed=3).astype(np.float64)
 
-    def voice(level: float) -> "np.ndarray":
+    def voice(level: float) -> np.ndarray:
         out = np.zeros(n)
         t, k = 0.35, 0
         while t < dur - 0.45:
@@ -817,9 +821,42 @@ def video_shoot_golden() -> dict:
     return g
 
 
+def unsteady_peaks(footage: Path) -> list[str]:
+    """The clips whose action peaks the desktop itself cannot settle: analysed again with ±1 grey level of noise (about
+    what separates the phone's H.264 decoder from ffmpeg's), they come out different. On such clips the phone may pick
+    another of the near-equal moments, which only moves where that moment is trimmed; elsewhere it must match."""
+    import numpy as np
+
+    from prepro.analyze import visual as V
+    from prepro.media.probe import probe
+
+    keep, out = V.iter_frames, []
+    try:
+        for f in sorted(footage.glob("*.mp4")):
+            info, runs = probe(f), []
+            for seed in (None, 1, 2):
+                rng = np.random.default_rng(seed or 0)
+
+                def frames(*a, _rng=rng, _seed=seed, **k):
+                    for t, rgb in keep(*a, **k):
+                        yield t, rgb if _seed is None else np.clip(rgb.astype(int) + _rng.integers(-1, 2, rgb.shape), 0, 255).astype(np.uint8)
+                V.iter_frames = frames
+                with tempfile.TemporaryDirectory() as td:
+                    shots, _ = V.analyse_video("C01", f, Path(td), duration=info.duration or 10, fps=info.fps, faces=False)
+                runs.append([s.action_peaks for s in shots])
+            if not runs[0] == runs[1] == runs[2]:
+                out.append(f"footage/{f.name}")
+    finally:
+        V.iter_frames = keep
+    return out
+
+
 def write_video_shoot_goldens() -> None:
     g = video_shoot_golden()
     (OUT / "dayshoot" / "seen.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
+    shaky = unsteady_peaks(OUT / "dayshoot" / "footage")
+    (OUT / "dayshoot" / "unsteady_peaks.json").write_text(json.dumps(shaky, indent=1), encoding="utf-8")
+    print(f"shoot: peaks the desktop cannot settle on {shaky}")
     kinds = {}
     for a in g["assets"]:
         kinds[a["kind"]] = kinds.get(a["kind"], 0) + 1

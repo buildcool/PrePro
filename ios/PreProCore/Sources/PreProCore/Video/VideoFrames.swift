@@ -192,9 +192,18 @@ public enum VideoFrames {
     }
 }
 
-/// Box (area) resampling of a plane: each output cell averages the input it covers, partial pixels by their share.
+/// swscale's `area` resampling of a plane. Shrinking, each output cell averages the input it covers, partial pixels by
+/// their share. Stretching (a vertical clip's colour rows: 320 to 568), it is linear between the two nearest input
+/// pixels, centred and held at the edges: measured on ffmpeg, a box there put sharp colour edges up to 19 levels out.
 enum Area {
     static func taps(_ nIn: Int, _ nOut: Int) -> [[(Int, Double)]] {
+        if nIn < nOut {
+            return (0..<nOut).map { d in
+                let x = min(max((Double(d) + 0.5) * Double(nIn) / Double(nOut) - 0.5, 0), Double(nIn - 1))
+                let i = min(Int(x), max(nIn - 2, 0)), f = x - Double(i)
+                return nIn == 1 ? [(0, 1.0)] : [(i, 1 - f), (i + 1, f)]
+            }
+        }
         let s = Double(nIn) / Double(nOut)
         return (0..<nOut).map { d in
             let a = Double(d) * s, b = Double(d + 1) * s
