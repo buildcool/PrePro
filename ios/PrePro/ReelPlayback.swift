@@ -191,6 +191,7 @@ enum SoundFile {
 /// The live preview: the reel's frames with the song; tap to play or pause, drag to move through it.
 struct ReelPlayerView: View {
     @Bindable var playback: ReelPlayback
+    var width: CGFloat = 240
 
     var body: some View {
         VStack(spacing: 8) {
@@ -207,7 +208,7 @@ struct ReelPlayerView: View {
                     }
                 }
             }
-            .frame(maxWidth: 240)
+            .frame(maxWidth: width)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(Rectangle())
             .onTapGesture { playback.toggle() }
@@ -217,13 +218,31 @@ struct ReelPlayerView: View {
             .accessibilityIdentifier("reel-preview")
             Slider(value: Binding(get: { playback.scrub }, set: { playback.seek($0) }), in: 0...max(playback.duration, 0.1))
                 .disabled(playback.playing)
-                .frame(maxWidth: 240)
+                .frame(maxWidth: width)
                 .accessibilityIdentifier("reel-scrub")
             if let s = playback.status {
                 Text(s).font(.footnote).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity)
+        .background { keys }
+    }
+
+    /// A hardware keyboard (iPad, Mac): Space plays or pauses, ← → step a frame while paused.
+    var keys: some View {
+        Group {
+            Button("Play or pause") { playback.toggle() }.keyboardShortcut(.space, modifiers: [])
+            Button("Back a frame") { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Forward a frame") { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+        }
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    func step(_ frames: Double) {
+        if playback.playing { playback.toggle() }
+        playback.seek(min(max(playback.scrub + frames / max(playback.fps, 1), 0), playback.duration))
     }
 }
 
@@ -247,6 +266,7 @@ struct ReelExportView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                .keyboardShortcut("e", modifiers: .command)
                 .accessibilityIdentifier("export-reel")
             }
             if let url = playback.exported, let info = playback.exportInfo {

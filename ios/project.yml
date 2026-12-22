@@ -1,4 +1,4 @@
-# XcodeGen spec for PrePro for iPhone. The Xcode project is generated on CI (`xcodegen generate`), never edited by hand.
+# XcodeGen spec for PrePro for iPhone and iPad. The Xcode project is generated on CI (`xcodegen generate`), never edited by hand.
 name: PrePro
 options:
   bundleIdPrefix: io.github.buildcool
@@ -10,7 +10,7 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
 packages:
   PreProCore:
     path: PreProCore
@@ -32,6 +32,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "PrePro saves the reels you make to your photo library."
   PreProUITests:
     type: bundle.ui-testing

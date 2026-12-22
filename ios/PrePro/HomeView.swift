@@ -60,6 +60,8 @@ struct HomeView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(16)
+                .frame(maxWidth: 1100)              // iPad: a readable column, centred
+                .frame(maxWidth: .infinity)
             }
             .navigationTitle("PrePro")
             .onAppear { ai = AppleAI.current() }

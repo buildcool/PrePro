@@ -358,6 +358,7 @@ struct PhotoReelCard: View {
 struct ReelView: View {
     let result: ReelResult
     let maker: ReelMaker
+    @Environment(\.horizontalSizeClass) private var size
 
     func asset(_ ref: String) -> String { String(ref.split(separator: ".").first ?? "") }
 
@@ -368,42 +369,61 @@ struct ReelView: View {
     }
 
     var body: some View {
-        let tl = result.timeline
-        VStack(alignment: .leading, spacing: 10) {
-            ReelPlayerView(playback: result.playback)
-            Text(summary).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
-            ReelExportView(playback: result.playback)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(Array(result.story.items.enumerated()), id: \.offset) { _, item in
-                        if let img = result.thumbs[asset(item.ref)] {
-                            Image(uiImage: img).resizable().scaledToFill().frame(width: 54, height: 96).clipped()
-                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                        }
+        if size == .regular {               // iPad, or a wide window: the reel beside its decisions
+            HStack(alignment: .top, spacing: 24) {
+                VStack(alignment: .leading, spacing: 10) { media }
+                    .frame(width: 360)
+                VStack(alignment: .leading, spacing: 10) { decisions }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                media
+                decisions
+            }
+        }
+    }
+
+    @ViewBuilder var media: some View {
+        ReelPlayerView(playback: result.playback, width: size == .regular ? 320 : 240)
+        Text(summary).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+        ReelExportView(playback: result.playback)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(Array(result.story.items.enumerated()), id: \.offset) { _, item in
+                    if let img = result.thumbs[asset(item.ref)] {
+                        Image(uiImage: img).resizable().scaledToFill().frame(width: 54, height: 96).clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
                 }
             }
-            .accessibilityIdentifier("reel-cover")
-            Text("What PrePro decided").font(.subheadline.weight(.semibold))
-            Text("Tap a decision to turn it off, or an optional one to take it; tap again to undo. The reel is cut again.")
-                .font(.footnote).foregroundStyle(.secondary)
-            ForEach(tl.suggestions, id: \.id) { s in
-                let off = s.status == "rejected"
-                Button {
-                    Task { await maker.toggle(s) }
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: off ? "xmark.circle" : s.status == "optional" ? "circle" : "checkmark.circle.fill")
-                            .foregroundStyle(off ? Color.secondary : Color.prepro)
-                        Text(s.reason).font(.footnote).strikethrough(off).foregroundStyle(off ? Color.secondary : Color.primary)
-                            .multilineTextAlignment(.leading)
-                    }
+        }
+        .accessibilityIdentifier("reel-cover")
+    }
+
+    @ViewBuilder var decisions: some View {
+        Text("What PrePro decided").font(.subheadline.weight(.semibold))
+        Text("Tap a decision to turn it off, or an optional one to take it; tap again to undo. The reel is cut again.")
+            .font(.footnote).foregroundStyle(.secondary)
+        ForEach(result.timeline.suggestions, id: \.id) { s in
+            let off = s.status == "rejected"
+            Button {
+                Task { await maker.toggle(s) }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: off ? "xmark.circle" : s.status == "optional" ? "circle" : "checkmark.circle.fill")
+                        .foregroundStyle(off ? Color.secondary : Color.prepro)
+                    Text(s.reason).font(.footnote).strikethrough(off).foregroundStyle(off ? Color.secondary : Color.primary)
+                        .multilineTextAlignment(.leading)
                 }
-                .buttonStyle(.plain)
-                .disabled(maker.busy || s.key == nil)
-                .accessibilityValue(off ? "off" : s.status == "optional" ? "optional" : "on")
-                .accessibilityIdentifier("decision-\(s.key ?? s.id)")
+                .frame(minHeight: 32, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(maker.busy || s.key == nil)
+            .accessibilityValue(off ? "off" : s.status == "optional" ? "optional" : "on")
+            .accessibilityHint(s.key == nil ? "" : off ? "Double-tap to put it back" : s.status == "optional" ? "Double-tap to take it" : "Double-tap to turn it off")
+            .accessibilityIdentifier("decision-\(s.key ?? s.id)")
         }
     }
 }
