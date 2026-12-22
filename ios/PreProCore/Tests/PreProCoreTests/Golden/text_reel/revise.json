@@ -1,0 +1,6038 @@
+{
+ "cases": [
+  {
+   "op": "reject",
+   "key": "shot:C03.k0",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C03.k0",
+      "role": "moment",
+      "t0": 0.0,
+      "t1": null,
+      "section": "words",
+      "note": "brought back by you",
+      "whole": false,
+      "beats": 2
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m14",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 36.336,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t11",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a5",
+      "ref": "C03.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C03",
+      "src_in": 0.0,
+      "src_out": 1.579,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": "v4",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t12",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C03.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C03",
+      "src_in": 0.0,
+      "src_out": 1.579,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "moment",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.157,
+      "rec_in": 7.1049999999999995,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.157,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t13",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 7.105,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v7",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 10.262,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a9",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 12.629000000000001,
+      "speed": 1.0,
+      "link": "v8",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v8",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 12.629000000000001,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg1"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 3.158,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 5.526,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 7.105,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.158,
+      "item_ids": [
+       "t11"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.526,
+      "item_ids": [
+       "t12"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 7.105,
+      "item_ids": [
+       "t13"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "cut",
+      "status": "rejected",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "user",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 14.207,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "hook",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m12",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 34.758,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.158,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t11",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 3.158,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 5.526,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 8.684,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg6"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg7"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.158,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.526,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 8.684,
+      "item_ids": [
+       "t11"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.628999999999998,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "fx:text:clip:0|pov: you finally learned",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m11",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 34.758,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.158,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 3.158,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 5.526,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 8.684,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.158,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.526,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 8.684,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "text",
+      "status": "rejected",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "user",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.628999999999998,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "fx:text:clip:1|and it's actually good",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m11",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 34.758,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.158,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 5.526,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 8.684,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.526,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 8.684,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "text",
+      "status": "rejected",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "user",
+      "t": 3.158,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.628999999999998,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "fx:text:clip:2|sunday mornings hit diff",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m11",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 34.758,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.158,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 3.158,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 8.684,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.158,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 8.684,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "text",
+      "status": "rejected",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "user",
+      "t": 5.526,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.628999999999998,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "fx:text:clip:3|save this for your next ",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "front",
+      "track_id": "A02",
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "m11",
+      "ref": null,
+      "track": "A2",
+      "kind": "audio",
+      "asset_id": "A02",
+      "src_in": 22.129,
+      "src_out": 34.758,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [
+       [
+        0.0,
+        -8.0
+       ]
+      ],
+      "fade_in": 0.05,
+      "fade_out": 1.5,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "music",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.9349999999999996,
+      "rec_in": 3.158,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.158,
+      "rec_in": 5.526,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.158,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.684,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -14.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.050999999999998,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 3.158,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 5.526,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 0.0,
+      "name": "music",
+      "note": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.158,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.526,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "music",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "text",
+      "status": "rejected",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "user",
+      "t": 8.684,
+      "item_ids": [
+       "t11"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.628999999999998,
+      "mode": "front",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "front",
+       "track_id": "A02",
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  },
+  {
+   "op": "reject",
+   "key": "music:words",
+   "story": {
+    "direction_id": "d1",
+    "hook_id": "h0",
+    "items": [
+     {
+      "ref": "C01.k0",
+      "role": "hook",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 1 — the hook",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C02.k0",
+      "role": "words",
+      "t0": 0.567,
+      "t1": 2.934,
+      "section": "words",
+      "note": "your line 2",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C04.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 3.156,
+      "section": "words",
+      "note": "your line 3",
+      "whole": false,
+      "beats": 4
+     },
+     {
+      "ref": "C05.k0",
+      "role": "words",
+      "t0": 0.0,
+      "t1": 2.367,
+      "section": "words",
+      "note": "your line 4",
+      "whole": false,
+      "beats": 3
+     },
+     {
+      "ref": "C06.k0",
+      "role": "words",
+      "t0": 0.711,
+      "t1": 2.289,
+      "section": "words",
+      "note": "",
+      "whole": false,
+      "beats": 2
+     }
+    ],
+    "sections": [
+     {
+      "name": "words",
+      "music_mode": "front",
+      "mood": null,
+      "card": null
+     }
+    ],
+    "chapters": [],
+    "why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip"
+   },
+   "polish": {
+    "direction_id": "d1",
+    "music": [
+     {
+      "section": "words",
+      "mode": "none",
+      "track_id": null,
+      "alternatives": [],
+      "brief": {
+       "mood": "neutral",
+       "energy": "medium",
+       "bpm_min": 80.0,
+       "bpm_max": 120.0,
+       "genre": "",
+       "vocals_ok": false,
+       "structure_needs": [],
+       "search_terms": []
+      },
+      "why": "76 BPM — the clips change on its beats, from its chorus",
+      "gain_db": 0.0,
+      "offset": 22.129
+     }
+    ],
+    "effects": [
+     {
+      "type": "text",
+      "at": "clip:0",
+      "asset": null,
+      "value": null,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 1, from the first frame: it is the hook",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:1",
+      "asset": null,
+      "value": null,
+      "text": "and it's actually good",
+      "style": "photo",
+      "dur": 2.317,
+      "intent": "brief",
+      "why": "your line 2, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:2",
+      "asset": null,
+      "value": null,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "dur": 3.106,
+      "intent": "brief",
+      "why": "your line 3, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     },
+     {
+      "type": "text",
+      "at": "clip:3",
+      "asset": null,
+      "value": null,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "dur": 3.895,
+      "intent": "brief",
+      "why": "your line 4, on the beat",
+      "confidence": 1.0,
+      "position": "center"
+     }
+    ],
+    "broll_gaps": [],
+    "vo_script": [],
+    "look": "natural",
+    "notes": []
+   },
+   "direction": {
+    "id": "d1",
+    "playbook": "text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "aspect": "9:16",
+    "target_min": 10.7,
+    "target_max": 14.5,
+    "fit_score": 0.97,
+    "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+    "hooks": [
+     {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     }
+    ],
+    "outline": [
+     "Hook (visual spectacle): shot C01.k0",
+     "Main: 0 talking beats, 5 shots",
+     "Structure: hook_line → line_by_line → last_line_holds"
+    ],
+    "knobs": {
+     "pace": 0.5,
+     "effects": "balanced",
+     "captions": "off",
+     "humour": "off",
+     "music_track": null,
+     "target_length": 12.6,
+     "freedom": "balanced",
+     "look": "natural",
+     "meme_flavour": "global",
+     "meme_tone": "clean",
+     "tightness": null,
+     "shot_len": null,
+     "layout": "auto",
+     "photo_motion": true
+    },
+    "coverage_gaps": [],
+    "from_brief": false
+   },
+   "timeline": {
+    "id": "d1-text_reel",
+    "name": "Your words on video · Reel/Short · ~13 s",
+    "direction_id": "d1",
+    "playbook": "text_reel",
+    "fps": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "items": [
+     {
+      "id": "a2",
+      "ref": "C01.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.156,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": "v1",
+      "transform": null,
+      "place": null,
+      "gain_db": -9.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t8",
+      "ref": "fx:text:clip:0|pov: you finally learned",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "pov: you finally learned to cook",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v1",
+      "ref": "C01.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C01",
+      "src_in": 0.0,
+      "src_out": 3.156,
+      "rec_in": 0.0,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "hook",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t9",
+      "ref": "fx:text:clip:1|and it's actually good",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 3.156,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "and it's actually good",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 2.317,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v3",
+      "ref": "C02.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C02",
+      "src_in": 0.567,
+      "src_out": 2.934,
+      "rec_in": 3.156,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t10",
+      "ref": "fx:text:clip:2|sunday mornings hit diff",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 5.523,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "sunday mornings hit different now",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.106,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v4",
+      "ref": "C04.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C04",
+      "src_in": 0.0,
+      "src_out": 3.156,
+      "rec_in": 5.523,
+      "speed": 1.0,
+      "link": null,
+      "transform": {
+       "cx": 0.209,
+       "cy": 0.5,
+       "zoom": 1.0,
+       "keys": [
+        {
+         "t": 0.0,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.5,
+         "cx": 0.209,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 0.75,
+         "cx": 0.2151,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.0,
+         "cx": 0.266,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.25,
+         "cx": 0.3371,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.5,
+         "cx": 0.4083,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 1.75,
+         "cx": 0.4794,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.0,
+         "cx": 0.5471,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.25,
+         "cx": 0.6154,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.5,
+         "cx": 0.6797,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 2.75,
+         "cx": 0.7319,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.0,
+         "cx": 0.7629,
+         "cy": 0.5,
+         "zoom": 1.0
+        },
+        {
+         "t": 3.156,
+         "cx": 0.7667,
+         "cy": 0.5,
+         "zoom": 1.0
+        }
+       ],
+       "fit": false
+      },
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "t11",
+      "ref": "fx:text:clip:3|save this for your next ",
+      "track": "T1",
+      "kind": "text",
+      "asset_id": null,
+      "src_in": 0.0,
+      "src_out": 0.0,
+      "rec_in": 8.679,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": "save this for your next slow weekend",
+      "style": "photo",
+      "position": "center",
+      "text_y": 0.46,
+      "text_scale": null,
+      "duration": 3.895,
+      "role": "text",
+      "section": null,
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v5",
+      "ref": "C05.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C05",
+      "src_in": 0.0,
+      "src_out": 2.367,
+      "rec_in": 8.679,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "a7",
+      "ref": "C06.k0",
+      "track": "A1",
+      "kind": "audio",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.046,
+      "speed": 1.0,
+      "link": "v6",
+      "transform": null,
+      "place": null,
+      "gain_db": -9.0,
+      "envelope": [],
+      "fade_in": 0.08,
+      "fade_out": 0.08,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "natural",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     },
+     {
+      "id": "v6",
+      "ref": "C06.k0",
+      "track": "V1",
+      "kind": "video",
+      "asset_id": "C06",
+      "src_in": 0.711,
+      "src_out": 2.289,
+      "rec_in": 11.046,
+      "speed": 1.0,
+      "link": null,
+      "transform": null,
+      "place": null,
+      "gain_db": 0.0,
+      "envelope": [],
+      "fade_in": 0.0,
+      "fade_out": 0.0,
+      "transition_in": "cut",
+      "transition_dur": 0.0,
+      "text": null,
+      "style": null,
+      "position": null,
+      "text_y": null,
+      "text_scale": null,
+      "duration": null,
+      "role": "words",
+      "section": "words",
+      "look": null,
+      "suggestion_ids": [],
+      "note": ""
+     }
+    ],
+    "captions": [],
+    "markers": [
+     {
+      "t": 0.0,
+      "name": "hook",
+      "note": "your line 1 — the hook",
+      "color": "green",
+      "suggestion_id": "sg2"
+     },
+     {
+      "t": 0.0,
+      "name": "text",
+      "note": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "color": "green",
+      "suggestion_id": "sg3"
+     },
+     {
+      "t": 3.156,
+      "name": "text",
+      "note": "your line 2, on the beat: “and it's actually good”",
+      "color": "green",
+      "suggestion_id": "sg4"
+     },
+     {
+      "t": 5.523,
+      "name": "text",
+      "note": "your line 3, on the beat: “sunday mornings hit different now”",
+      "color": "green",
+      "suggestion_id": "sg5"
+     },
+     {
+      "t": 8.679,
+      "name": "text",
+      "note": "your line 4, on the beat: “save this for your next slow weekend”",
+      "color": "green",
+      "suggestion_id": "sg6"
+     }
+    ],
+    "suggestions": [
+     {
+      "id": "sg1",
+      "type": "cut",
+      "status": "applied",
+      "confidence": 0.8,
+      "reason": "Left out VID_003.mp4 — shaky",
+      "source": "rules",
+      "t": null,
+      "item_ids": [],
+      "payload": {
+       "asset": "C03",
+       "shot": "C03.k0",
+       "key": "shot:C03.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg2",
+      "type": "hook",
+      "status": "applied",
+      "confidence": 0.85,
+      "reason": "your line 1 — the hook",
+      "source": "rules",
+      "t": 0.0,
+      "item_ids": [
+       "v1"
+      ],
+      "payload": {
+       "key": "hook",
+       "ref": "C01.k0"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg3",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 1, from the first frame: it is the hook: “pov: you finally learned to cook”",
+      "source": "brief",
+      "t": 0.0,
+      "item_ids": [
+       "t8"
+      ],
+      "payload": {
+       "key": "fx:text:clip:0|pov: you finally learned"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg4",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 2, on the beat: “and it's actually good”",
+      "source": "brief",
+      "t": 3.156,
+      "item_ids": [
+       "t9"
+      ],
+      "payload": {
+       "key": "fx:text:clip:1|and it's actually good"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg5",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 3, on the beat: “sunday mornings hit different now”",
+      "source": "brief",
+      "t": 5.523,
+      "item_ids": [
+       "t10"
+      ],
+      "payload": {
+       "key": "fx:text:clip:2|sunday mornings hit diff"
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg6",
+      "type": "text",
+      "status": "applied",
+      "confidence": 1.0,
+      "reason": "your line 4, on the beat: “save this for your next slow weekend”",
+      "source": "brief",
+      "t": 8.679,
+      "item_ids": [
+       "t11"
+      ],
+      "payload": {
+       "key": "fx:text:clip:3|save this for your next "
+      },
+      "alternatives": [],
+      "lint": []
+     },
+     {
+      "id": "sg7",
+      "type": "music",
+      "status": "rejected",
+      "confidence": 0.8,
+      "reason": "soft_morning_76.wav up front (76 BPM — the clips change on its beats, from its chorus); starts at 22.1s, where the cut's beat grid begins",
+      "source": "user",
+      "t": 0.0,
+      "item_ids": [],
+      "payload": {
+       "track": "A02",
+       "offset": 22.129,
+       "key": "music:words",
+       "sections": [
+        "words"
+       ]
+      },
+      "alternatives": [],
+      "lint": []
+     }
+    ],
+    "music_spans": [
+     {
+      "t0": 0.0,
+      "t1": 12.623999999999999,
+      "mode": "none",
+      "section": "words"
+     }
+    ],
+    "look": "natural",
+    "meta": {
+     "target": 12.6,
+     "hook": {
+      "id": "h0",
+      "kind": "visual_spectacle",
+      "refs": [
+       "C01.k0"
+      ],
+      "text_hook": "pov: you finally learned to cook",
+      "why": "your first line on your most striking clip, from the first frame",
+      "score": 0.95
+     },
+     "story_why": "your 4 lines on your clips, in the order you shot them, cut on the beat of the song (76 BPM); your first line opens on the most striking clip",
+     "vo_script": [],
+     "broll_gaps": [],
+     "music": [
+      {
+       "section": "words",
+       "mode": "none",
+       "track_id": null,
+       "alternatives": [],
+       "brief": {
+        "mood": "neutral",
+        "energy": "medium",
+        "bpm_min": 80.0,
+        "bpm_max": 120.0,
+        "genre": "",
+        "vocals_ok": false,
+        "structure_needs": [],
+        "search_terms": []
+       },
+       "why": "76 BPM — the clips change on its beats, from its chorus",
+       "gain_db": 0.0,
+       "offset": 22.129
+      }
+     ],
+     "word_t": {}
+    }
+   }
+  }
+ ]
+}

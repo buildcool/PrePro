@@ -806,6 +806,14 @@ def write_revise_goldens() -> None:
     g = revise_golden(shoot)
     (OUT / "photos" / "revise.json").write_text(json.dumps(g, indent=1, ensure_ascii=False), encoding="utf-8")
     print("revise: " + ", ".join(f"{c['op']} {c['key']} -> {len(c['timeline']['items'])} items" for c in g["cases"]))
+    # the video reels: a left-out moment brought back goes where it happened in the day, on the beat
+    for case in ("day_in_life", "text_reel"):
+        d = OUT / case
+        shoot = {k: json.loads((d / f"{k}.json").read_text(encoding="utf-8"))
+                 for k in ("analysis", "brief", "direction", "story", "polish", "timeline")}
+        g = revise_golden(shoot)
+        (d / "revise.json").write_text(json.dumps(g, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"revise {case}: " + ", ".join(f"{c['op']} {c['key']} -> {len(c['timeline']['items'])} items" for c in g["cases"]))
 
 
 # ---------------------------------------------------------------- video analysis: the phone looks at clips as the PC does

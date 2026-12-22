@@ -424,9 +424,9 @@ struct ReelView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(maker.busy || s.key == nil)
+            .disabled(maker.busy || s.key == nil || s.key == "hook")
             .accessibilityValue(off ? "off" : s.status == "optional" ? "optional" : "on")
-            .accessibilityHint(s.key == nil ? "" : off ? "Double-tap to put it back" : s.status == "optional" ? "Double-tap to take it" : "Double-tap to turn it off")
+            .accessibilityHint(s.key == nil || s.key == "hook" ? "" : off ? "Double-tap to put it back" : s.status == "optional" ? "Double-tap to take it" : "Double-tap to turn it off")
             .sensoryFeedback(.selection, trigger: s.status)
             .accessibilityIdentifier("decision-\(s.key ?? s.id)")
         }

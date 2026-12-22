@@ -1,9 +1,10 @@
 import Foundation
 
-/// ✓/✕ on each decision — the desktop's src/prepro/revise.py for a photo reel: `apply_ops` for the keys a reel's
-/// decisions carry (a left-out photo back in, another cover, no loop, still photos, no words, no stamps, no music, an
-/// optional line taken), the reel compiled again, then `mark_choices` (what was turned down stays listed, so it can be
-/// turned back on). Checked against the desktop's answer to every decision of the test reel (Golden/photos/revise.json).
+/// ✓/✕ on each decision — the desktop's src/prepro/revise.py for the phone's reels: `apply_ops` for the keys their
+/// decisions carry (a left-out photo or moment back in, another cover, no loop, still photos, no words, no stamps, no
+/// music, an optional line taken), the reel compiled again, then `mark_choices` (what was turned down stays listed, so
+/// it can be turned back on). Checked against the desktop's answer to every decision of the test reels
+/// (Golden/photos/revise.json, Golden/day_in_life/revise.json, Golden/text_reel/revise.json).
 public enum Revise {
     public struct Op: Codable, Equatable, Hashable, Sendable {
         public var op: String                      // reject | accept
@@ -32,6 +33,31 @@ public enum Revise {
     /// A photo reel: its pictures hold whole beats of the song.
     static func isReel(_ s: StoryPlan) -> Bool {
         s.items.contains { ($0.beats ?? 0) != 0 } && s.items.allSatisfy { $0.section == "reel" }
+    }
+
+    /// A day in my life (or your words on video): moments in order, each holding whole beats of the song.
+    static func isDay(_ s: StoryPlan) -> Bool {
+        s.items.contains { ($0.beats ?? 0) != 0 } && !isReel(s)
+    }
+
+    /// `_insert_moment`: a moment brought back into a day in my life, where it happened in the day, holding as many
+    /// beats as most moments do (the compiler lays it on the beat grid from where it starts).
+    static func insertMoment(_ s: inout StoryPlan, _ pa: ProjectAnalysis, _ ref: String) {
+        if s.items.contains(where: { $0.ref == ref }) { return }
+        guard let shot = pa.shot(ref) else { return }
+        func when(_ r: String, _ t0: Double?) -> Double {
+            guard let sh = pa.shot(r) else { return taken(pa, r) }
+            let img = pa.asset(sh.assetId)?.info.isImage ?? false
+            return taken(pa, r) + (img ? 0.0 : (t0 ?? sh.t0))
+        }
+        let at = when(ref, shot.t0)
+        let pos = s.items.firstIndex { when($0.ref, $0.t0) > at } ?? s.items.count
+        var counts = s.items.filter { $0.role == "moment" }.compactMap(\.beats).filter { $0 != 0 }
+        if counts.isEmpty { counts = [2] }
+        let near: StoryItem? = s.items.isEmpty ? nil : s.items[max(0, pos - 1)]
+        s.items.insert(StoryItem(ref: ref, role: pos != 0 ? "moment" : "hook", t0: shot.t0, section: near?.section ?? "day",
+                                 note: "brought back by you", beats: mostCommon(counts)), at: pos)
+        if pos == 0 && s.items.count > 1 && s.items[1].role == "hook" { s.items[1].role = "moment" }
     }
 
     /// When a picture was taken (on the camera's clock), for putting a photo back in its place.
@@ -100,6 +126,8 @@ public enum Revise {
                     if isReel(s) { reelRhythm(&s) }
                 } else if key.hasPrefix("shot:") && isReel(s) {
                     insertPhoto(&s, pa, String(key.dropFirst(5)))
+                } else if key.hasPrefix("shot:") && isDay(s) {
+                    insertMoment(&s, pa, String(key.dropFirst(5)))
                 } else if key.hasPrefix("cover:") {              // another cover: the next best photo the brain offered
                     let current = s.items.first?.ref, turnedDown = String(key.dropFirst(6))
                     if let next = dd.hooks.first(where: { !$0.refs.isEmpty && $0.refs[0] != current && $0.refs[0] != turnedDown }) {
