@@ -10,13 +10,16 @@ reserved (LICENSE).
 Read docs/HANDOFF.md first ("Current state", "Set up a PC", "Release", "Environment notes"), then CHANGELOG.md,
 docs/QA.md, docs/PLAN.md, and for the iPhone docs/IOS_PLAN.md and docs/IOS_INSTALL.md.
 
-Where things stand:
-- Desktop: v0.12.4 is released (Montserrat on every PC; a no-song day in my life no longer crashes).
-- iPhone (milestone M1, the photo reel): the reel renders on the phone as on the desktop. It plays live with its
-  song, becomes a 1080×1920 video, and can be shared or saved to Photos. Each decision has ✓/✕, and there's a sample
-  day for trying it. All of it is green on the Mac CI; test build 28 is on `ios-nightly`. Next: the testers' run on
-  the iPhone 17 Pro and 17 (docs/IOS_INSTALL.md "M1") and fixing what they find, then M2.
-- The `wip/render` branch is an old backup (GitHub refused its deletion); everything in it is on `dev`.
+Where things stand (2026-12-22):
+- Desktop: v0.13.0 is released: review a cut on your phone over Wi-Fi (QR code, any browser), a sample shoot and
+  drag-and-drop on first run, review keyboard shortcuts, lighter-PC mode.
+- iPhone: M1 (photo reels) done; M2 (video reels: day in my life, your words on video) built and green on the Mac,
+  with the video frames matching the desktop's render within half a brightness level and the clip sound exact. The
+  app also runs on iPad (reel beside its decisions, keyboard keys). Test builds are on `ios-nightly`.
+- The plan is docs/ROADMAP.md (phases A–E). Next: B4 (AVComposition live preview for video reels), the rest of
+  Phase C on a real device, Phase D steadiness, then Phase E (M3: the AI editor on the phone).
+- `wip/render` is the backup branch: force-push your in-progress work there (it doesn't start CI); `dev` starts CI,
+  and an iOS push cancels a running iOS run.
 
 How I want you to work:
 - Think like the world's best professional video editor. The output must never feel like random stitching that
