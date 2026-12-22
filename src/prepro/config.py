@@ -104,6 +104,7 @@ class Settings(BaseModel):
     meme_flavour: str = "global"
     language_ui: str = "en"
     autocut_on_open: bool = True        # opening a new shoot makes the first cut straight away
+    lighter: Literal["auto", "on", "off"] = "auto"   # lighter-PC mode; auto = on for a PC with little memory or few cores
 
     @classmethod
     def load(cls) -> Settings:
@@ -130,6 +131,78 @@ class Settings(BaseModel):
         p = config_dir() / "settings.json"
         p.write_text(self.model_dump_json(indent=1), encoding="utf-8")
         return p
+
+
+# ---------------------------------------------------------------- lighter-PC mode
+LIGHT_RAM_GB = 8.0      # below this much memory, or with this many cores or fewer, "auto" means lighter
+LIGHT_CORES = 4
+LIGHT_PREVIEW = 360     # preview height in lighter mode (the final export is never made smaller)
+
+
+def machine() -> dict:
+    """This computer's memory (GB, None if it can't be read) and logical cores."""
+    import sys
+
+    ram = None
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class MemStatus(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong), ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong), ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong), ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong), ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+            m = MemStatus()
+            m.dwLength = ctypes.sizeof(MemStatus)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+                ram = m.ullTotalPhys / 2**30
+        else:
+            ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+    except Exception:
+        ram = None
+    return {"ram_gb": round(ram, 1) if ram else None, "cores": os.cpu_count() or 1}
+
+
+def light_mode(s: Settings | None = None) -> bool:
+    """Whether PrePro goes easy on this computer: one job at a time, smaller previews, below-normal priority.
+    The analysis and the edit are the same either way (a shoot gives the same cut on any PC)."""
+    s = s or Settings.load()
+    if s.lighter != "auto":
+        return s.lighter == "on"
+    m = machine()
+    return (m["ram_gb"] is not None and m["ram_gb"] < LIGHT_RAM_GB) or m["cores"] <= LIGHT_CORES
+
+
+EASED = False           # set once this process runs at below-normal priority (lasts until PrePro restarts)
+
+
+def go_easy() -> bool:
+    """Run this process (and the ffmpeg it starts, which inherit it) at below-normal priority, so the laptop stays
+    responsive while a render runs. Can't be undone without a restart; True if it took."""
+    import sys
+
+    global EASED
+
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            BELOW_NORMAL = 0x00004000
+            EASED = bool(ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL)) or EASED
+            return EASED
+        if os.getpriority(os.PRIO_PROCESS, 0) < 10:
+            os.setpriority(os.PRIO_PROCESS, 0, 10)
+        EASED = True
+        return True
+    except Exception:
+        return False
+
+
+def preview_height(s: Settings | None = None) -> int:
+    s = s or Settings.load()
+    return min(s.render.preview_height, LIGHT_PREVIEW) if light_mode(s) else s.render.preview_height
 
 
 # ---------------------------------------------------------------- secrets

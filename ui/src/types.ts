@@ -143,6 +143,10 @@ export interface GeneralSettings {
   autocut_on_open: boolean;
   encoder: "auto" | "cpu" | "nvenc" | "qsv" | "amf";
   encoder_times: Record<string, number>;
+  lighter: "auto" | "on" | "off";
+  lighter_on: boolean;
+  eased: boolean;
+  machine: { ram_gb: number | null; cores: number };
   data_dir: string;
   version: string;
 }

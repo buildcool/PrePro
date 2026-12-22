@@ -175,14 +175,17 @@ def test_the_phone_can_ask_for_a_new_preview(phone, monkeypatch):
     _pair(c, c.share.code)
     made = []
 
-    def fake_render(tl, pa, out, *, quality, project_root, progress):
+    def fake_render(tl, pa, out, *, quality, project_root, progress, preview_height):
         progress("render", 1, 2, "half")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(b"\0" * 1000)
         made.append((tl.id, quality, out.name))
+        heights.append(preview_height)
         return None
 
+    heights = []
     monkeypatch.setattr(render_mod, "render", fake_render)
+    monkeypatch.setattr("prepro.config.light_mode", lambda s=None: True)        # a small laptop: a smaller preview
     assert c.post("/api/render", json={}).status_code == 403                        # no header
     r = c.post("/api/render", json={}, headers={"x-prepro": "1"})
     assert r.status_code == 200 and r.json()["state"] in ("running", "done")
@@ -192,6 +195,7 @@ def test_the_phone_can_ask_for_a_new_preview(phone, monkeypatch):
             break
         time.sleep(0.02)
     assert v["render"]["state"] == "done" and v["video"] and made == [(made[0][0], "preview", "d1-day_in_life_preview.mp4")]
+    assert heights == [360]
 
 
 def test_a_failed_preview_says_so_without_paths(phone, monkeypatch):

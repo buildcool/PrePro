@@ -257,7 +257,9 @@ def build(root: str | Path, *, direction: str | None = "auto", settings: Setting
         from .export.render import render as do_render
 
         out = proj.sub("renders") / f"{tl.id}_{quality}.mp4"
-        res.render = do_render(res.timeline, pa, out, quality=quality, project_root=root)
+        from .config import preview_height
+
+        res.render = do_render(res.timeline, pa, out, quality=quality, project_root=root, preview_height=preview_height(settings))
         if lint:
             from .lint.editlint import lint_render
 

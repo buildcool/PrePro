@@ -20,8 +20,8 @@ from typing import Any
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 
-from .. import __version__
-from ..config import Settings, data_dir
+from .. import __version__, config
+from ..config import Settings, data_dir, go_easy, light_mode, machine, preview_height
 from ..project import Project
 from .jobs import Job, Jobs
 
@@ -68,7 +68,7 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
     token = token or secrets.token_urlsafe(24)
     app = FastAPI(title="PrePro", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.token = token
-    jobs = Jobs(workers)
+    jobs = Jobs(workers, light=lambda: light_mode())
     app.state.jobs = jobs
 
     @app.middleware("http")
@@ -601,7 +601,8 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
         proj = Project(root)
         tl = Timeline.model_validate_json((proj.cache / "timelines" / f"{tid}.json").read_text(encoding="utf-8"))
         out = proj.sub("renders") / f"{tid}_{quality}.mp4"
-        r = render(tl, load_analysis(root), out, quality=quality, project_root=root, progress=progress)
+        r = render(tl, load_analysis(root), out, quality=quality, project_root=root, progress=progress,
+                   preview_height=preview_height())
         return str(r.video.relative_to(root))
 
     @app.post("/api/projects/{pid}/timelines/{tid}/render")
@@ -864,6 +865,8 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
         except Exception:
             times = {}
         return {"autocut_on_open": s.autocut_on_open, "encoder": s.render.encoder, "encoder_times": times,
+                "lighter": s.lighter, "lighter_on": light_mode(s), "machine": machine(),
+                "eased": config.EASED,
                 "data_dir": str(data_dir()), "version": __version__}
 
     @app.put("/api/settings")
@@ -873,7 +876,11 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
             s.autocut_on_open = bool(body["autocut_on_open"])
         if body.get("encoder") in ("auto", "cpu", "nvenc", "qsv", "amf"):
             s.render.encoder = body["encoder"]
+        if body.get("lighter") in ("auto", "on", "off"):
+            s.lighter = body["lighter"]
         s.save()
+        if light_mode(s):
+            go_easy()
         return general_settings()
 
     # ------------------------------------------------------------ jobs
@@ -972,6 +979,8 @@ def serve(host: str = "127.0.0.1", port: int = 8765, *, open_browser: bool = Tru
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise SystemExit("PrePro's server only listens on this computer (127.0.0.1).")
     app = create_app(token=token)
+    if light_mode():
+        go_easy()
     url = f"http://127.0.0.1:{port}/"
     if open_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()

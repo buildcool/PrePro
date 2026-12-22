@@ -75,10 +75,12 @@ class Job:
 
 
 class Jobs:
-    def __init__(self, workers: int = 2) -> None:
+    def __init__(self, workers: int = 2, *, light: Callable[[], bool] | None = None) -> None:
         self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="prepro-job")
         self.jobs: dict[str, Job] = {}
         self.lock = threading.Lock()
+        self.light = light or (lambda: False)       # lighter-PC mode: jobs wait their turn, one at a time
+        self.one = threading.Lock()
 
     def submit(self, kind: str, project: str, fn: Callable[[Job], Any], *, steps: list[tuple[str, str]] | None = None) -> Job:
         job = Job(id=uuid.uuid4().hex[:10], kind=kind, project=project, steps=list(steps or []))
@@ -90,9 +92,16 @@ class Jobs:
                 self.jobs.pop(j.id, None)
 
         def run() -> None:
+            turn = self.one if self.light() else None
+            if turn is not None and not turn.acquire(blocking=False):
+                job.message = "waiting for the job before it (lighter-PC mode: one at a time)"
+                job.touch()
+                turn.acquire()
             job.status, job.started = "running", time.time()
             job.touch()
             try:
+                if job.cancel:
+                    raise JobCancelled()
                 job.result = fn(job)
                 job.status, job.frac = "done", 1.0
             except JobCancelled:
@@ -100,6 +109,9 @@ class Jobs:
             except Exception as e:  # report, never crash the server
                 job.status, job.error = "error", f"{type(e).__name__}: {e}"
                 job.message = traceback.format_exc(limit=3)[-600:]
+            finally:
+                if turn is not None:
+                    turn.release()
             job.touch()
 
         self.pool.submit(run)

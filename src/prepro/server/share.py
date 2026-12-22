@@ -165,6 +165,7 @@ def render_preview(share: Share) -> dict:
 
     def work() -> None:
         from ..analyze.pipeline import load_analysis
+        from ..config import preview_height
         from ..export.render import render
         from ..project import Project
         from ..schema.timeline import Timeline
@@ -176,7 +177,7 @@ def render_preview(share: Share) -> dict:
             proj = Project(share.root)
             tl = Timeline.model_validate_json(_timeline_path(share.root, share.tid).read_text(encoding="utf-8"))
             render(tl, load_analysis(share.root), proj.sub("renders") / f"{share.tid}_preview.mp4", quality="preview",
-                   project_root=share.root, progress=progress)
+                   project_root=share.root, progress=progress, preview_height=preview_height())
             share.rendering = {"state": "done", "progress": 1.0}
         except Exception:
             share.rendering = {"state": "error", "progress": 0.0, "error": "the preview couldn't be made: try it on your PC"}

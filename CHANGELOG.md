@@ -22,6 +22,10 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   second), ↑/↓ move through the decisions, A keeps the selected one and X rejects it. Press ? (or ⌨) to see them.
   The selection now stays on the same decision when a change re-makes the cut.
 
+- **Lighter-PC mode** (Settings → Rendering): one job at a time, 360p previews and a below-normal priority, so a
+  laptop stays usable while PrePro works. It turns on by itself on a PC with under 8 GB of memory or 4 cores or
+  fewer; your cuts and final exports are exactly the same either way.
+
 ### Fixed
 - **A video clip cropped to vertical is framed to the pixel the render uses.** The preview model of a still crop or a
   camera pan put the window a pixel off where ffmpeg's crop really puts it (it rounds to the nearest pixel, then to an

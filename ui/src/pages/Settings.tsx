@@ -499,6 +499,8 @@ function Rendering() {
     api<GeneralSettings>("/settings").then(setG).catch(() => setG(null));
   }, []);
   const save = async (encoder: GeneralSettings["encoder"]) => setG(await api<GeneralSettings>("/settings", { method: "PUT", body: { encoder } }));
+  const saveLight = async (lighter: GeneralSettings["lighter"]) => setG(await api<GeneralSettings>("/settings", { method: "PUT", body: { lighter } }));
+  const pc = g ? [g.machine.ram_gb != null ? `${Math.round(g.machine.ram_gb)} GB memory` : null, `${g.machine.cores} cores`].filter(Boolean).join(", ") : "";
   const OPTS: [GeneralSettings["encoder"], string][] = [["auto", "Automatic"], ["cpu", "CPU"], ["nvenc", "NVIDIA"], ["qsv", "Intel"], ["amf", "AMD"]];
   return (
     <>
@@ -509,6 +511,18 @@ function Rendering() {
           {g && (
             <div className="seg" role="radiogroup" aria-label="Video encoder">
               {OPTS.map(([v, l]) => <button key={v} className={g.encoder === v ? "on" : ""} role="radio" aria-checked={g.encoder === v} onClick={() => save(v)}>{l}</button>)}
+            </div>
+          )}
+        </Row>
+        <Row title="Lighter-PC mode"
+          sub={<>One job at a time, smaller previews and a lower priority, so a laptop stays usable while PrePro works. Your cuts and
+            final exports are exactly the same.{g && <> This PC: {pc} — {g.lighter === "auto" ? (g.lighter_on ? "on by itself" : "off by itself") : g.lighter_on ? "on" : "off"}.</>}
+            {g && g.eased && !g.lighter_on && " PrePro goes back to full speed when it next starts."}</>}>
+          {g && (
+            <div className="seg" role="radiogroup" aria-label="Lighter-PC mode">
+              {([["auto", "Automatic"], ["on", "On"], ["off", "Off"]] as const).map(([v, l]) => (
+                <button key={v} className={g.lighter === v ? "on" : ""} role="radio" aria-checked={g.lighter === v} onClick={() => saveLight(v)}>{l}</button>
+              ))}
             </div>
           )}
         </Row>
