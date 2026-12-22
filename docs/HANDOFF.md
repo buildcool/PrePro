@@ -6,6 +6,23 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-22 (night): typed notes on the phone (Phase E, M3's rules part), on `wip/render` → `dev`.**
+  - Desktop fix: `revise.interpret` told the truth badly on cuts on the beat. "Faster" / "let it breathe" replied
+    "Shortened by 40 %" while the shot kept its beats; now a `trim` on an item with `beats` changes its beats
+    (`_beats_after`: half, at least one / half again, at least one more) and the reply says so. Refused, with the
+    reason: a photo whose words need the time, a clip too short to hold longer (it would end off the beat), slow-mo
+    on a photo, faster/slower on the closing loop. "different cover" = another hook; "cut this" on the loop rejects
+    `loop:<ref>`; a photo reel says "cover". `tests/unit/test_notes_honest.py` checks every reply against what the
+    compiled reel does.
+  - Goldens: `scripts/export_parity.py --revise` also writes `<reel>/notes.json` (22 notes × 3 points × photos,
+    day_in_life, text_reel) and `day_in_life/revise.json`, `text_reel/revise.json` (✓/✕ on the video reels).
+  - iPhone: `Notes.swift` = `interpret`; `Revise.apply` gained add, drop, trim (beats or window), whole,
+    swap_track (with `_on_song`: the RulesBrain rebuilds the cut on the new song; no lint on the phone, which leaves
+    these formats' plans unchanged on the desktop too), music_gain, captions, hook (reel and video), and the other
+    reject keys; `insertMoment` brings a left-out moment back into a video reel. `Revise.Op` carries ref, cue,
+    value, why and comment_id. App: a note box under the decisions (at the paused point; the answer is listed;
+    deleting a note takes its edits out). Tests: `NotesParityTests`, `ReviseParityTests` (video reels), UI test
+    types "no music" and deletes it.
 - **2026-12-22 (evening): v0.13.0 released from 27b60e1+docs, everything green (Ubuntu, Windows, UI, iOS with UI
   tests and the iPad check; iPhone test build 50).** Earlier the same day:
 - **2026-12-22: v0.12.5 released; M2 (video reels on the phone) built, waiting for the Mac's verdict.** Plan:

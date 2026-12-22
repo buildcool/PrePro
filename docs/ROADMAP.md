@@ -19,7 +19,8 @@ and thumbnails go to an AI, never file names, paths or exact GPS.
   ← →, ⌘E); CI saves an iPad screenshot. **Any phone:** review over Wi-Fi in the browser.
 
 Done: A1–A3, B1–B3, Wi-Fi review (C), desktop first run and shortcuts (C), lighter-PC mode (C), iPad layout (C,
-first pass), iPhone haptics and background export (C, part). Next: B4 (AVComposition live preview), v0.13.0, the
+first pass), iPhone haptics and background export (C, part). E (M3, rules part): typed notes on the phone, answered
+as the desktop does, and honest replies on cuts on the beat (desktop fix). Next: B4 (AVComposition live preview), v0.13.0, the
 rest of C (Dynamic Type check, share to Reels/Shorts, heat), then D.
 
 ## Phase A: green and shipped (now)
