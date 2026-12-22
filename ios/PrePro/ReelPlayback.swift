@@ -115,7 +115,12 @@ final class ReelPlayback {
         saved = false
         failure = nil
         let r = renderer, sound = self.sound
+        // switching apps mid-export: iOS gives the app some time to finish instead of stopping it at once
+        let background = UIApplication.shared.beginBackgroundTask(withName: "Make the reel") { [weak self] in
+            self?.exporting?.cancel()
+        }
         exporting = Task {
+            defer { UIApplication.shared.endBackgroundTask(background) }
             let started = Date()
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("PrePro reel \(Self.stamp()).mp4")
             do {
@@ -127,6 +132,10 @@ final class ReelPlayback {
                 exportInfo = String(format: "%.1f s · %d×%d", secs, Int(size.width.rounded()), Int(size.height.rounded()))
                 exportSeconds = Date().timeIntervalSince(started)
                 exported = url
+            } catch RenderError.cancelled {
+                failure = UIApplication.shared.applicationState == .background
+                    ? "Stopped: PrePro was in the background too long. Keep it open while the video is made."
+                    : "Stopped."
             } catch {
                 failure = "The video couldn't be made: \(error)"
             }
