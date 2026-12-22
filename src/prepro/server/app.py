@@ -120,6 +120,8 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
     @app.post("/api/projects")
     def add_project(body: dict = Body(...)):
         path = Path(str(body.get("path", ""))).expanduser()
+        if path.is_file():                      # a clip dropped on the window: its folder is the shoot
+            path = path.parent
         if not path.is_dir():
             raise HTTPException(400, f"not a folder: {path}")
         path = path.resolve()

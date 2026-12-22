@@ -489,3 +489,4 @@ details.adv[open] > summary { border-bottom: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+.hero.dragging { outline: 2px dashed var(--acc); outline-offset: -8px; }

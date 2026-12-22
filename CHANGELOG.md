@@ -13,6 +13,8 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   off, while your PC cuts again. It's off until you share a cut, listens only on your home network's private address,
   pairs each phone with a one-time code (five wrong codes end it), shows that one cut and nothing else (clips by
   file name, never your folders), and stops when you stop it, quit, or leave it unused for 30 minutes.
+- **Drop your shoot on PrePro.** Drag the shoot folder (or any clip from it) onto the start screen and the first cut
+  starts; no path to paste.
 
 ## [0.12.5] — 2026-12-22
 ### Fixed

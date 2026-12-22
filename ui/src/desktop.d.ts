@@ -18,6 +18,7 @@ declare global {
     prepro?: {
       isDesktop: boolean;
       pickFolder: () => Promise<string | null>;
+      pathForFile?: (f: File) => string | null;
       reveal: (path: string) => Promise<void>;
       setTheme?: (mode: "system" | "light" | "dark") => Promise<void>;
       updates?: {

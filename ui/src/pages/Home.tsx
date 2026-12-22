@@ -19,6 +19,7 @@ export default function Home() {
   const [path, setPath] = useState("");
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
+  const [dragging, setDragging] = useState(false);
   const { say } = useToast();
 
   const load = () => api<ProjectRow[]>("/projects").then(setRows).catch((e) => say(e.message, "error"));
@@ -48,9 +49,27 @@ export default function Home() {
     }
   };
 
+  // drop a shoot folder (or a few clips from it: their folder is the shoot) anywhere on the card
+  const drop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (!file || busy) return;
+    const p = window.prepro?.pathForFile?.(file);
+    if (!p) {
+      say("Dragging a folder works in the PrePro app. Here, paste the folder's path instead.", "error");
+      return;
+    }
+    setPath(p);
+    open(p);                                    // a clip opens its folder (the server takes the parent)
+  };
+
   return (
     <div className="col" style={{ gap: 26 }}>
-      <section className="hero">
+      <section className={`hero${dragging ? " dragging" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; setDragging(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={drop}>
         <span className="chip soft" style={{ marginBottom: 12 }}><Icon name="sparkles" size={13} /> Autonomous pre-editor</span>
         <h1>Your shoot in. A finished first cut out.</h1>
         <p className="lead">
@@ -58,7 +77,7 @@ export default function Home() {
           about 90 % of the edit. You refine the rest.
         </p>
         <div className="drop">
-          <input type="text" placeholder="Paste your shoot folder, e.g. D:\Shoots\Goa trip" value={path} onChange={(e) => setPath(e.target.value)}
+          <input type="text" placeholder={window.prepro?.pathForFile ? "Drop your shoot folder here, or paste its path" : "Paste your shoot folder, e.g. D:\\Shoots\\Goa trip"} value={path} onChange={(e) => setPath(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && open()} aria-label="Shoot folder path" />
           {window.prepro?.pickFolder && (
             <button className="btn big" onClick={browse} disabled={busy}><Icon name="folder" /> Choose folder…</button>
