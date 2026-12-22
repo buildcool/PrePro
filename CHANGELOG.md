@@ -7,7 +7,9 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 ### Added
 - iPhone: type a note on the reel where it's paused ("faster", "let it breathe", "no music", "music quieter",
   "change song", "another cover", "cut this", "big text: …"). PrePro answers in a line and cuts the reel again, as
-  the desktop does; delete the note to take its change out. Works offline.
+  the desktop does; delete the note to take its change out. Works offline. On an iPhone with Apple Intelligence, a
+  note the rules don't understand ("make the beach bit snappier") is rewritten by Apple's on-device model as one
+  they do, and the answer says how it was read; only the note's words go to the model, on the phone.
 - iPhone: turning a left-out moment back on in a video reel puts it where it happened in the day, on the beat.
 - Review over Wi-Fi: any phone (Android too) can type notes on the cut, where the video is paused. The PC answers
   with its rules (nothing goes to an AI from the phone) and cuts again; delete a note to take its change out.

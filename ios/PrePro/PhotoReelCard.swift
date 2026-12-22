@@ -130,8 +130,19 @@ final class ReelMaker {
         guard var r = result, !text.isEmpty, !busy else { return }
         let n = (r.notes.compactMap { Int($0.id.dropFirst()) }.max() ?? 0) + 1
         let id = "c\(n)"
-        let answer = Notes.interpret(text, at: t, timeline: r.timeline, analysis: r.analysis, direction: r.direction, story: r.story,
+        var answer = Notes.interpret(text, at: t, timeline: r.timeline, analysis: r.analysis, direction: r.direction, story: r.story,
                                      rules: r.brief.rules)
+        if answer.ops.isEmpty && answer.reply.hasPrefix("I couldn't turn this into an edit") {
+            // the rules didn't understand it: Apple's on-device model rewrites it as a command they do (if this iPhone has it)
+            status = "Reading your note…"
+            let cover = r.direction.playbook == "photo_reel"
+            if let phrase = await NoteReader.rewrite(text, cover: cover) {
+                let again = Notes.interpret(phrase, at: t, timeline: r.timeline, analysis: r.analysis, direction: r.direction, story: r.story,
+                                            rules: r.brief.rules)
+                if !again.ops.isEmpty { answer = (again.ops, "Read as “\(phrase)”: \(again.reply)") }
+            }
+            status = nil
+        }
         let ops = answer.ops.map { o -> Revise.Op in
             var o = o
             o.commentId = id
