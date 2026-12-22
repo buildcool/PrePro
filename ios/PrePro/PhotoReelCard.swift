@@ -333,6 +333,10 @@ struct PhotoReelCard: View {
             .controlSize(.large)
             .disabled(maker.busy)
             .accessibilityIdentifier("sample-reel")
+            if maker.busy, let why = Device.slowdown {
+                Label(why, systemImage: "thermometer.medium").font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("slowdown")
+            }
             if let failure = maker.failure {
                 Text(failure).font(.footnote).foregroundStyle(.orange)
                     .accessibilityIdentifier("reel-failure")

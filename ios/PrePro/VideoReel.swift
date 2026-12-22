@@ -179,6 +179,10 @@ struct VideoReelCard: View {
             .controlSize(.large)
             .disabled(maker.busy)
             .accessibilityIdentifier("sample-video-reel")
+            if maker.busy, let why = Device.slowdown {
+                Label(why, systemImage: "thermometer.medium").font(.footnote).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("slowdown")
+            }
             if let failure = maker.failure {
                 Text(failure).font(.footnote).foregroundStyle(.orange)
                     .accessibilityIdentifier("video-reel-failure")

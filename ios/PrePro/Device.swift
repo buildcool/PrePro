@@ -22,6 +22,16 @@ enum Device {
         String(format: "%.1f GB", Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824)
     }
 
+    /// Why a reel may take longer right now, in words, or nil: the phone slows itself down when it's hot or saving
+    /// battery, and PrePro says so instead of looking stuck. The reel is the same either way.
+    static var slowdown: String? {
+        let p = ProcessInfo.processInfo
+        if p.thermalState == .critical { return "Your phone is very hot, so it's running slowly. Let it cool down for the quickest reel." }
+        if p.thermalState == .serious { return "Your phone is hot, so this may take longer than usual." }
+        if p.isLowPowerModeEnabled { return "Low Power Mode is on, so this may take longer than usual." }
+        return nil
+    }
+
     static var heat: String {
         switch ProcessInfo.processInfo.thermalState {
         case .nominal: return "cool"
