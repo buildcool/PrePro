@@ -17,11 +17,9 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   starts; no path to paste.
 - **Try a sample first.** On the first start, *Try a sample shoot first* makes a day of photos and a song on your PC
   and cuts it: a finished, rendered reel with its exports in under 30 seconds, before your own footage goes in.
-
 - **Keyboard shortcuts in Review**, as in an editing app: Space or K plays, ←/→ or J/L step a frame (Shift: a
   second), ↑/↓ move through the decisions, A keeps the selected one and X rejects it. Press ? (or ⌨) to see them.
   The selection now stays on the same decision when a change re-makes the cut.
-
 - **Lighter-PC mode** (Settings → Rendering): one job at a time, 360p previews and a below-normal priority, so a
   laptop stays usable while PrePro works. It turns on by itself on a PC with under 8 GB of memory or 4 cores or
   fewer; your cuts and final exports are exactly the same either way.
