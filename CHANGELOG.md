@@ -15,6 +15,8 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   file name, never your folders), and stops when you stop it, quit, or leave it unused for 30 minutes.
 - **Drop your shoot on PrePro.** Drag the shoot folder (or any clip from it) onto the start screen and the first cut
   starts; no path to paste.
+- **Try a sample first.** On the first start, *Try a sample shoot first* makes a day of photos and a song on your PC
+  and cuts it: a finished, rendered reel with its exports in under 30 seconds, before your own footage goes in.
 
 ## [0.12.5] — 2026-12-22
 ### Fixed

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, frameUrl } from "../api";
+import { api, followJob, frameUrl, type Job } from "../api";
 import { go, useToast } from "../App";
 import Icon from "../components/Icon";
 import type { GeneralSettings, ProjectRow } from "../types";
@@ -35,6 +35,19 @@ export default function Home() {
       const row = await api<ProjectRow>("/projects", { body: { path: p.trim() } });
       if (auto) await api(`/projects/${row.id}/autocut`, { body: {} }); // the autonomous pre-edit starts right away
       go({ page: "project", pid: row.id, tab: "footage" });
+    } catch (e: any) {
+      say(e.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const trySample = async () => {
+    setBusy(true);
+    try {
+      const job = await followJob(await api<Job>("/sample", { body: {} }));
+      const pid = (job.result as { id: string }).id;
+      await api(`/projects/${pid}/autocut`, { body: {} });
+      go({ page: "project", pid, tab: "footage" });
     } catch (e: any) {
       say(e.message, "error");
     } finally {
@@ -105,6 +118,10 @@ export default function Home() {
             <div className="big"><Icon name="film" size={40} /></div>
             <b>No shoots yet</b>
             <div className="small">Open a folder above — PrePro makes the first cut while you get a coffee.</div>
+            <button className="btn" style={{ marginTop: 14 }} onClick={trySample} disabled={busy}>
+              {busy ? <span className="spinner" /> : <Icon name="sparkles" />} Try a sample shoot first
+            </button>
+            <div className="small dim" style={{ marginTop: 6 }}>A day of photos and a song, made on this PC: a finished cut in under a minute.</div>
           </div>
         ) : (
           <div className="grid projects">

@@ -133,6 +133,29 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
         _save_registry(reg)
         return {"id": pid, **reg[pid]}
 
+    @app.post("/api/sample")
+    def sample():
+        """First run: a sample shoot made on this PC (a day of photos in Goa and a song, in seconds), opened like any
+        shoot so the first cut can be watched before your own footage goes in."""
+        from ..fixtures import shoots
+
+        base = data_dir() / "samples"
+        path = (base / "photo_dump").resolve()
+        pid = _pid(path)
+
+        def work(job: Job):
+            if not (path / ".built").exists():
+                job.progress("sample", 0.1, 1, "Making the sample shoot")
+                shoots.build("photo_dump", base, quick=True)
+                (path / ".built").write_text("ok", encoding="utf-8")
+            reg = _load_registry()
+            reg[pid] = {"path": str(path), "name": "Sample: a day in Goa", "added": reg.get(pid, {}).get("added", time.time()),
+                        "opened": time.time(), "sample": True}
+            _save_registry(reg)
+            return {"id": pid}
+
+        return jobs.submit("sample", pid, work).public()
+
     @app.delete("/api/projects/{pid}")
     def forget_project(pid: str):
         reg = _load_registry()
