@@ -10,7 +10,8 @@ The creator turns it on for one cut from the desktop app, which shows a QR code.
 - **A one-time code per phone.** The QR holds a random code after the `#`, which browsers never send in the request
   line or to other sites. The page trades it once for the phone's own token (an HttpOnly, SameSite=Strict cookie); the
   code is then spent. Five wrong codes end the sharing. Another phone needs a new code from the desktop.
-- **One cut, two things.** A paired phone can watch that cut's latest render and turn its decisions on and off (✓/✕),
+- **One cut, three things.** A paired phone can watch that cut's latest render, turn its decisions on and off (✓/✕)
+  and ask the PC for a new preview,
   nothing else: no other cut, no other file, no folder names (clips appear by their file name). Writes need a custom header, so another site's page
   can't send them (no CORS headers are ever sent).
 - Plain HTTP on the home network: anyone on that Wi-Fi could watch the traffic, so share on a network you trust.
@@ -72,6 +73,7 @@ class Share:
     started: float = field(default_factory=time.time)
     stopped: str | None = None                                   # why it stopped
     server: object | None = None
+    rendering: dict = field(default_factory=lambda: {"state": "idle", "progress": 0.0})   # the phone's "new preview"
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
@@ -154,6 +156,35 @@ def review(root: Path, tid: str) -> dict:
             "video_stale": bool(video and video.stat().st_mtime < p.stat().st_mtime - 1)}
 
 
+def render_preview(share: Share) -> dict:
+    """Make a new preview of the shared cut on the PC (one at a time), so the phone sees its changes."""
+    with share.lock:
+        if share.rendering["state"] == "running":
+            return dict(share.rendering)
+        share.rendering = {"state": "running", "progress": 0.0}
+
+    def work() -> None:
+        from ..analyze.pipeline import load_analysis
+        from ..export.render import render
+        from ..project import Project
+        from ..schema.timeline import Timeline
+
+        def progress(stage: str = "", i: float = 0, n: float = 1, msg: str = "") -> None:
+            share.rendering["progress"] = round(max(0.0, min(1.0, float(i) / max(float(n), 1e-9))), 3)
+
+        try:
+            proj = Project(share.root)
+            tl = Timeline.model_validate_json(_timeline_path(share.root, share.tid).read_text(encoding="utf-8"))
+            render(tl, load_analysis(share.root), proj.sub("renders") / f"{share.tid}_preview.mp4", quality="preview",
+                   project_root=share.root, progress=progress)
+            share.rendering = {"state": "done", "progress": 1.0}
+        except Exception:
+            share.rendering = {"state": "error", "progress": 0.0, "error": "the preview couldn't be made: try it on your PC"}
+
+    threading.Thread(target=work, name="prepro-share-render", daemon=True).start()
+    return dict(share.rendering)
+
+
 def create_share_app(share: Share) -> FastAPI:
     app = FastAPI(title="PrePro review", docs_url=None, redoc_url=None, openapi_url=None)
     allowed = {f"{share.host}:{share.port}"}
@@ -215,7 +246,11 @@ def create_share_app(share: Share) -> FastAPI:
 
     @app.get("/api/review")
     def get_review():
-        return review(share.root, share.tid)
+        return {**review(share.root, share.tid), "render": dict(share.rendering)}
+
+    @app.post("/api/render")
+    def make_preview():
+        return render_preview(share)
 
     @app.post("/api/suggestions")
     def set_suggestion(body: dict = Body(...)):
@@ -232,7 +267,7 @@ def create_share_app(share: Share) -> FastAPI:
             recompile(share.root, share.tid, rev)
         except Exception as e:                      # e.g. the cut's saved plans are gone: say so, without paths
             raise HTTPException(409, "this cut can't be changed from here: open it on your PC and build it again") from e
-        return review(share.root, share.tid)
+        return {**review(share.root, share.tid), "render": dict(share.rendering)}
 
     @app.get("/api/video")
     def video():

@@ -164,3 +164,52 @@ def test_the_qr_holds_the_pairing_link(phone):
     out = phone.share.public()
     assert out["active"] and out["pair_url"].startswith(f"http://{HOST}:{PORT}/#k=")
     assert out["qr_svg"].startswith("<svg") and out["code_expires_in"] > 500
+
+
+def test_the_phone_can_ask_for_a_new_preview(phone, monkeypatch):
+    import time
+
+    import prepro.export.render as render_mod
+
+    c = phone
+    _pair(c, c.share.code)
+    made = []
+
+    def fake_render(tl, pa, out, *, quality, project_root, progress):
+        progress("render", 1, 2, "half")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"\0" * 1000)
+        made.append((tl.id, quality, out.name))
+        return None
+
+    monkeypatch.setattr(render_mod, "render", fake_render)
+    assert c.post("/api/render", json={}).status_code == 403                        # no header
+    r = c.post("/api/render", json={}, headers={"x-prepro": "1"})
+    assert r.status_code == 200 and r.json()["state"] in ("running", "done")
+    for _ in range(100):
+        v = c.get("/api/review").json()
+        if v["render"]["state"] != "running":
+            break
+        time.sleep(0.02)
+    assert v["render"]["state"] == "done" and v["video"] and made == [(made[0][0], "preview", "d1-day_in_life_preview.mp4")]
+
+
+def test_a_failed_preview_says_so_without_paths(phone, monkeypatch):
+    import time
+
+    import prepro.export.render as render_mod
+
+    c = phone
+    _pair(c, c.share.code)
+
+    def broken(*a, **k):
+        raise RuntimeError(f"ffmpeg failed on {c.share.root}/footage/VID_0001.mp4")
+
+    monkeypatch.setattr(render_mod, "render", broken)
+    c.post("/api/render", json={}, headers={"x-prepro": "1"})
+    for _ in range(100):
+        v = c.get("/api/review").json()
+        if v["render"]["state"] != "running":
+            break
+        time.sleep(0.02)
+    assert v["render"]["state"] == "error" and str(c.share.root) not in json.dumps(v)

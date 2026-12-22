@@ -32,9 +32,15 @@
     if (!v) return;
     $("name").textContent = v.name;
     $("meta").textContent = v.duration.toFixed(1) + " s · " + v.aspect + " · " + v.suggestions.length + " decisions";
+    const r = v.render || { state: "idle" };
+    const running = r.state === "running";
     $("player").hidden = !v.video;
     $("novideo").hidden = !!v.video;
-    $("stale").hidden = !v.video_stale;
+    $("stale").hidden = !v.video_stale || running;
+    const make = $("make");
+    make.hidden = !(running || !v.video || v.video_stale);
+    make.disabled = running;
+    make.textContent = running ? "Making the preview on your PC… " + Math.round((r.progress || 0) * 100) + " %" : "Make a new preview";
     const types = Array.from(new Set(v.suggestions.map((s) => s.type)));
     const f = $("filters");
     f.replaceChildren();
@@ -85,7 +91,7 @@
     say("Cutting again on your PC…");
     try {
       state.view = await call("/api/suggestions", { key: s.key, status: s.status === "applied" ? "rejected" : "applied" });
-      say("Done.");
+      say("Done. Make a new preview to watch it.");
     } catch (e) {
       say("That change couldn't be made: " + e.message, true);
     }
@@ -93,20 +99,49 @@
     render();
   }
 
+  let polling = null;
+  let wasRunning = false;
+
+  function showVideo(fresh) {
+    const vid = $("video");
+    if (state.view && state.view.video && (fresh || !vid.getAttribute("src"))) vid.setAttribute("src", "/api/video?v=" + Date.now());
+  }
+
+  function follow() {
+    const running = !!(state.view && state.view.render && state.view.render.state === "running");
+    if (wasRunning && !running) {
+      const r = state.view.render;
+      if (r.state === "done") { showVideo(true); say("The new preview is ready."); }
+      else if (r.state === "error") say(r.error || "The preview couldn't be made.", true);
+    }
+    wasRunning = running;
+    if (running && !polling) polling = setInterval(load, 2000);
+    if (!running && polling) { clearInterval(polling); polling = null; }
+  }
+
   async function load() {
     try {
       state.view = await call("/api/review");
-      if (state.view.video) {
-        const vid = $("video");
-        const src = "/api/video?v=" + Date.now();
-        if (!vid.getAttribute("src")) vid.setAttribute("src", src);
-      }
-      say("");
+      showVideo(false);
+      if (!wasRunning) say("");
       render();
+      follow();
     } catch (e) {
       say(e.message, true);
     }
   }
+
+  async function makePreview() {
+    try {
+      const r = await call("/api/render", {});
+      if (state.view) state.view.render = r;
+      render();
+      follow();
+    } catch (e) {
+      say(e.message, true);
+    }
+  }
+  document.getElementById("make").addEventListener("click", makePreview);
 
   async function start() {
     const m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash);
