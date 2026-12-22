@@ -81,10 +81,37 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project ios/PrePro.xcodeproj -scheme PrePro -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$BUILD 2>&1 | tee "$RUNNER_TEMP/app.log" > /dev/null || {
             grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/app.log" | grep -v "^note:" | head -30 | while IFS= read -r l; do echo "::error title=App::${l:0:900}"; done
             exit 1
           }
+      - name: On an iPad (landscape, the sample photo reel)
+        continue-on-error: true
+        run: |
+          IPAD=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          c = [x for rt, xs in sorted(d.items()) if "iOS" in rt for x in xs if x["name"].startswith("iPad Pro")]
+          print(c[-1]["udid"] if c else "")')
+          [ -n "$IPAD" ] || { echo "::warning title=iPad::no iPad simulator here"; exit 0; }
+          xcrun simctl boot "$IPAD" || true
+          xcrun simctl bootstatus "$IPAD" -b > /dev/null
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -path "*iphonesimulator*" -name PrePro.app -maxdepth 3 | head -1)
+          xcrun simctl install "$IPAD" "$APP"
+          xcrun simctl launch "$IPAD" io.github.buildcool.prepro -sample-reel
+          sleep 3
+          osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' || true
+          for i in $(seq 1 30); do sleep 5; done
+          mkdir -p "$RUNNER_TEMP/ipad"
+          xcrun simctl io "$IPAD" screenshot "$RUNNER_TEMP/ipad/ipad.png"
+          echo "::notice title=iPad::$(xcrun simctl list devices | grep "$IPAD" | head -1 | xargs): screenshot saved with this run"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PrePro-ipad-${{ github.run_number }}
+          path: ${{ runner.temp }}/ipad/ipad.png
+          if-no-files-found: ignore
       - name: Unsigned .ipa
         run: |
           set -o pipefail

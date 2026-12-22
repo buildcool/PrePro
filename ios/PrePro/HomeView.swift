@@ -65,6 +65,9 @@ struct HomeView: View {
             }
             .navigationTitle("PrePro")
             .onAppear { ai = AppleAI.current() }
+            .task {                                 // CI's iPad check: launched with -sample-reel, it makes the sample
+                if CommandLine.arguments.contains("-sample-reel"), reel.result == nil, !reel.busy { await reel.makeSample() }
+            }
         }
     }
 
