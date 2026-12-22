@@ -1,0 +1,216 @@
+[
+ {
+  "id": "d1",
+  "playbook": "day_in_life",
+  "name": "Day in my life · Reel/Short · ~28 s",
+  "aspect": "9:16",
+  "target_min": 24.0,
+  "target_max": 32.4,
+  "fit_score": 0.97,
+  "why": "15 clips from one day, 6:42 am to 11:05 pm — your day in the order it happened, cut on the beat, with small time stamps",
+  "hooks": [
+   {
+    "id": "h0",
+    "kind": "first_moment",
+    "refs": [
+     "C02.k0"
+    ],
+    "text_hook": "a day in my life",
+    "why": "open on the first moment of your day (6:42 am), with what this is on screen",
+    "score": 0.9
+   }
+  ],
+  "outline": [
+   "Hook (first moment): shot C02.k0",
+   "Day 1 · Calangute: 0 talking beats, 1 shots",
+   "Day 2 · Calangute: 0 talking beats, 13 shots",
+   "Structure: first_moment → morning → midday → afternoon → evening → night"
+  ],
+  "knobs": {
+   "pace": 0.55,
+   "effects": "balanced",
+   "captions": "clean",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 28.2,
+   "freedom": "balanced",
+   "look": "natural",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [],
+  "from_brief": false
+ },
+ {
+  "id": "d2",
+  "playbook": "travel_film",
+  "name": "Cinematic travel film · YouTube · ~36 s",
+  "aspect": "16:9",
+  "target_min": 30.3,
+  "target_max": 41.1,
+  "fit_score": 0.85,
+  "why": "76 s of B-roll and music — a wordless film cut to the music",
+  "hooks": [
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C14.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
+    "score": 0.887
+   },
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C06.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C14.k0",
+   "Day 1 · Calangute: 0 talking beats, 1 shots",
+   "Day 2 · Calangute: 0 talking beats, 13 shots",
+   "Structure: intro → build → drop → break → outro"
+  ],
+  "knobs": {
+   "pace": 0.6,
+   "effects": "balanced",
+   "captions": "off",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 35.7,
+   "freedom": "balanced",
+   "look": "teal_orange",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [],
+  "from_brief": false
+ },
+ {
+  "id": "d3",
+  "playbook": "aesthetic",
+  "name": "Aesthetic / day-in-life / cooking · Reel/Short · ~39 s",
+  "aspect": "9:16",
+  "target_min": 33.1,
+  "target_max": 44.8,
+  "fit_score": 0.75,
+  "why": "calm close-ups / routine footage with food",
+  "hooks": [
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C14.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
+    "score": 0.887
+   },
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C06.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C14.k0",
+   "Day 1 · Calangute: 0 talking beats, 1 shots",
+   "Day 2 · Calangute: 0 talking beats, 13 shots",
+   "Structure: satisfying_open → progression → reveal"
+  ],
+  "knobs": {
+   "pace": 0.25,
+   "effects": "balanced",
+   "captions": "clean",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 39.0,
+   "freedom": "balanced",
+   "look": "pastel",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [],
+  "from_brief": false
+ },
+ {
+  "id": "d4",
+  "playbook": "hype_reel",
+  "name": "Hype / velocity reel · Reel/Short · ~15 s",
+  "aspect": "9:16",
+  "target_min": 12.8,
+  "target_max": 17.2,
+  "fit_score": 0.723,
+  "why": "lots of movement in the B-roll, and a high-energy track",
+  "hooks": [
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C14.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
+    "score": 0.887
+   },
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C06.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C14.k0",
+   "Day 1 · Calangute: 0 talking beats, 1 shots",
+   "Day 2 · Calangute: 0 talking beats, 13 shots",
+   "Structure: spectacle → escalation → loop"
+  ],
+  "knobs": {
+   "pace": 0.9,
+   "effects": "balanced",
+   "captions": "bold",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 15.0,
+   "freedom": "balanced",
+   "look": "punchy",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [],
+  "from_brief": false
+ }
+]

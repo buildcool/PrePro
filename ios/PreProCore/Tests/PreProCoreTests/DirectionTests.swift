@@ -28,9 +28,33 @@ final class DirectionTests: XCTestCase {
         XCTAssertEqual(d, g.direction)
     }
 
-    func testVideoIsNotGuessed() throws {
+    /// A shoot of videos gets the desktop's cuts that the phone can make, in the desktop's order and with its ids (a day
+    /// in my life; your words on video), and the formats it can't cut yet are left for the PC, not guessed.
+    func testVideoShootsGetTheDesktopsDirections() throws {
         let dir = try XCTUnwrap(Bundle.module.url(forResource: "Golden", withExtension: nil))
-        let pa = try JSONDecoder().decode(ProjectAnalysis.self, from: Data(contentsOf: dir.appendingPathComponent("day_in_life/analysis.json")))
-        XCTAssertThrowsError(try RulesBrain(pa).directions(), "a day of video clips isn't cut on the phone yet")
+        for name in ["photo_reel", "photo_single", "day_in_life", "text_reel"] {
+            func load<T: Decodable>(_ t: T.Type, _ f: String) throws -> T {
+                try JSONDecoder().decode(T.self, from: Data(contentsOf: dir.appendingPathComponent(name).appendingPathComponent(f)))
+            }
+            let pa = try load(ProjectAnalysis.self, "analysis.json")
+            let all = try load([Direction].self, "directions.json")
+            let want = all.filter { RulesBrain.onPhone.contains($0.playbook) }
+            let got = try RulesBrain(pa, brief: try load(CreatorBrief.self, "brief.json")).directions()
+            XCTAssertEqual(got.map(\.id), want.map(\.id), "\(name): the cuts offered")
+            for (g, w) in zip(got, want) {
+                XCTAssertEqual(g.knobs.targetLength, w.knobs.targetLength, "\(name) \(w.playbook): length")
+                XCTAssertEqual(g.hooks, w.hooks, "\(name) \(w.playbook): how it opens")
+                XCTAssertEqual(g.outline, w.outline, "\(name) \(w.playbook): outline")
+                XCTAssertEqual(g.coverageGaps, w.coverageGaps, "\(name) \(w.playbook): what's missing")
+                XCTAssertEqual(g, w, "\(name) \(w.playbook)")
+            }
+        }
+    }
+
+    func testFormatsThePhoneCantCutAreNotGuessed() throws {
+        let dir = try XCTUnwrap(Bundle.module.url(forResource: "Golden", withExtension: nil))
+        var pa = try JSONDecoder().decode(ProjectAnalysis.self, from: Data(contentsOf: dir.appendingPathComponent("day_in_life/analysis.json")))
+        pa.genres = pa.genres.filter { !RulesBrain.onPhone.contains($0.playbook) }
+        XCTAssertThrowsError(try RulesBrain(pa).directions(), "a travel film or a hype reel isn't cut on the phone yet")
     }
 }

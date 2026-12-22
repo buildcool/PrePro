@@ -1101,6 +1101,23 @@ def write_video_shoot_goldens() -> None:
     print(f"shoot: {len(g['assets'])} assets {kinds}, genres {[x['playbook'] for x in g['genres']]}, stats {g['stats']}")
 
 
+def write_direction_goldens() -> None:
+    """Every cut the desktop's rules engine offers for each test shoot (BasicBrain.directions, from the shoot's own
+    analysis and brief), best first: the phone must offer the same ones it can cut, the same way."""
+    from prepro.brain.basic import BasicBrain
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.brief import CreatorBrief
+
+    for name in ("photo_reel", "photo_single", "day_in_life", "text_reel"):
+        d = OUT / name
+        pa = ProjectAnalysis.model_validate_json((d / "analysis.json").read_text(encoding="utf-8"))
+        brief = CreatorBrief.model_validate_json((d / "brief.json").read_text(encoding="utf-8"))
+        ds = BasicBrain(pa, brief).directions()
+        (d / "directions.json").write_text(json.dumps([x.model_dump(mode="json") for x in ds.directions], indent=1, ensure_ascii=False),
+                                           encoding="utf-8")
+        print(f"directions {name}: " + ", ".join(f"{x.id} {x.playbook}" for x in ds.directions))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
@@ -1110,7 +1127,11 @@ def main() -> int:
     ap.add_argument("--video", action="store_true", help="only the video analysis goldens (videos/: clips and what the PC sees in them)")
     ap.add_argument("--shoot", action="store_true", help="only the video shoot golden (dayshoot/: footage and the whole analysis)")
     ap.add_argument("--sound", action="store_true", help="only the clip sound goldens (sounds/: speech found, the sound report)")
+    ap.add_argument("--directions", action="store_true", help="only the directions goldens (<case>/directions.json: every cut offered)")
     args = ap.parse_args()
+    if args.directions:
+        write_direction_goldens()
+        return 0
     if args.sound:
         write_sound_goldens()
         return 0
@@ -1193,6 +1214,7 @@ def main() -> int:
         print(f"{name}: {tl.playbook}, {tl.duration:.2f} s, {len(tl.items)} items -> {out}")
     write_photo_goldens()                             # after photo_reel: its song goes into the test shoot
     write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
+    write_direction_goldens()
     write_revise_goldens()
     write_video_goldens()
     write_video_frames_goldens()

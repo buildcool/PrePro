@@ -1,0 +1,218 @@
+[
+ {
+  "id": "d1",
+  "playbook": "text_reel",
+  "name": "Your words on video · Reel/Short · ~13 s",
+  "aspect": "9:16",
+  "target_min": 10.7,
+  "target_max": 14.5,
+  "fit_score": 0.97,
+  "why": "your 4 lines on your clips, each on the beat of the song for as long as it takes to read",
+  "hooks": [
+   {
+    "id": "h0",
+    "kind": "visual_spectacle",
+    "refs": [
+     "C01.k0"
+    ],
+    "text_hook": "pov: you finally learned to cook",
+    "why": "your first line on your most striking clip, from the first frame",
+    "score": 0.95
+   }
+  ],
+  "outline": [
+   "Hook (visual spectacle): shot C01.k0",
+   "Main: 0 talking beats, 5 shots",
+   "Structure: hook_line → line_by_line → last_line_holds"
+  ],
+  "knobs": {
+   "pace": 0.5,
+   "effects": "balanced",
+   "captions": "off",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 12.6,
+   "freedom": "balanced",
+   "look": "natural",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [],
+  "from_brief": false
+ },
+ {
+  "id": "d2",
+  "playbook": "aesthetic",
+  "name": "Aesthetic / day-in-life / cooking · Reel/Short · ~12 s",
+  "aspect": "9:16",
+  "target_min": 10.4,
+  "target_max": 14.0,
+  "fit_score": 0.85,
+  "why": "calm close-ups / routine footage with food",
+  "hooks": [
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C04.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
+   },
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C05.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C04.k0",
+   "Main: 0 talking beats, 5 shots",
+   "Structure: satisfying_open → progression → reveal"
+  ],
+  "knobs": {
+   "pace": 0.25,
+   "effects": "balanced",
+   "captions": "clean",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 12.2,
+   "freedom": "balanced",
+   "look": "pastel",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [
+   "Only 5 distinct B-roll shots — film more angles and details (a wide, a medium and a close-up per place) so the montage doesn't keep cutting back to the same view."
+  ],
+  "from_brief": false
+ },
+ {
+  "id": "d3",
+  "playbook": "hype_reel",
+  "name": "Hype / velocity reel · Reel/Short · ~15 s",
+  "aspect": "9:16",
+  "target_min": 12.8,
+  "target_max": 17.2,
+  "fit_score": 0.806,
+  "why": "some movement in the B-roll, and a high-energy track",
+  "hooks": [
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C04.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
+   },
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C05.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C04.k0",
+   "Main: 0 talking beats, 5 shots",
+   "Structure: spectacle → escalation → loop"
+  ],
+  "knobs": {
+   "pace": 0.9,
+   "effects": "balanced",
+   "captions": "bold",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 15.0,
+   "freedom": "balanced",
+   "look": "punchy",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [
+   "Only 5 distinct B-roll shots — film more angles and details (a wide, a medium and a close-up per place) so the montage doesn't keep cutting back to the same view."
+  ],
+  "from_brief": false
+ },
+ {
+  "id": "d4",
+  "playbook": "travel_film",
+  "name": "Cinematic travel film · YouTube · ~10 s",
+  "aspect": "16:9",
+  "target_min": 8.8,
+  "target_max": 11.8,
+  "fit_score": 0.8,
+  "why": "24 s of B-roll and music — a wordless film cut to the music",
+  "hooks": [
+   {
+    "id": "h1",
+    "kind": "peak_moment",
+    "refs": [
+     "C04.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
+   },
+   {
+    "id": "h0",
+    "kind": "peak_moment",
+    "refs": [
+     "C05.k0"
+    ],
+    "text_hook": null,
+    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
+    "score": 0.865
+   }
+  ],
+  "outline": [
+   "Hook (peak moment): shot C04.k0",
+   "Main: 0 talking beats, 5 shots",
+   "Structure: intro → build → drop → break → outro"
+  ],
+  "knobs": {
+   "pace": 0.6,
+   "effects": "balanced",
+   "captions": "off",
+   "humour": "off",
+   "music_track": null,
+   "target_length": 10.3,
+   "freedom": "balanced",
+   "look": "teal_orange",
+   "meme_flavour": "global",
+   "meme_tone": "clean",
+   "tightness": null,
+   "shot_len": null,
+   "layout": "auto",
+   "photo_motion": true
+  },
+  "coverage_gaps": [
+   "Only 5 distinct B-roll shots — film more angles and details (a wide, a medium and a close-up per place) so the montage doesn't keep cutting back to the same view."
+  ],
+  "from_brief": false
+ }
+]
