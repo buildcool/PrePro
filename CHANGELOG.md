@@ -8,6 +8,11 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   order it happened, on the beat, with the clips' own sound under the song; type lines and they go on your clips as
   *your words on video*. The phone offers the same cuts as the desktop, with the same lengths, openings and outline,
   and the video it makes has the frames ffmpeg would pick. "Try it with sample clips" shows it without your library.
+- **Review a cut on your phone over Wi-Fi (any phone or tablet, no app needed).** In the review screen, *Review on
+  phone* shows a QR code; scan it on the same Wi-Fi to watch the cut's latest render and turn its decisions on and
+  off, while your PC cuts again. It's off until you share a cut, listens only on your home network's private address,
+  pairs each phone with a one-time code (five wrong codes end it), shows that one cut and nothing else (clips by
+  file name, never your folders), and stops when you stop it, quit, or leave it unused for 30 minutes.
 
 ## [0.12.5] — 2026-12-22
 ### Fixed

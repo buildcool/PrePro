@@ -886,6 +886,43 @@ def create_app(*, token: str | None = None, workers: int = 2) -> FastAPI:
 
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
+    # ------------------------------------------------------------ review on a phone (same Wi-Fi; see share.py)
+    @app.post("/api/projects/{pid}/timelines/{tid}/share")
+    def share_start(pid: str, tid: str):
+        from . import share
+
+        root = project(pid)
+        try:
+            return share.start(root, pid, tid).public()
+        except ValueError as e:
+            raise HTTPException(404, str(e)) from e
+        except (RuntimeError, OSError) as e:
+            raise HTTPException(409, str(e)) from e
+
+    @app.get("/api/share")
+    def share_status():
+        from . import share
+
+        s = share.current()
+        return s.public() if s else {"active": False}
+
+    @app.post("/api/share/code")
+    def share_code():
+        from . import share
+
+        s = share.current()
+        if s is None or s.stopped is not None:
+            raise HTTPException(409, "nothing is shared")
+        s.new_code()
+        return s.public()
+
+    @app.delete("/api/share")
+    def share_stop():
+        from . import share
+
+        share.stop()
+        return {"active": False}
+
     # ------------------------------------------------------------ the UI
     @app.get("/{path:path}")
     def ui(path: str):

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, frameUrl, mediaUrl, mmss } from "../api";
 import { go, useToast } from "../App";
+import PhoneShare from "../components/PhoneShare";
 import { capText, itemDur, refThumb, type Item, type Knobs, type Suggestion, type View } from "../types";
 
 type Run = (p: string, b: unknown, l: string) => Promise<any>;
@@ -25,6 +26,7 @@ export default function Review({ pid, tid, timelines, run, busy }: {
   const [side, setSide] = useState("decisions");
   const [bust, setBust] = useState(Date.now());
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const { say } = useToast();
 
@@ -110,9 +112,13 @@ export default function Review({ pid, tid, timelines, run, busy }: {
               mutate(() => api<View>(`/projects/${pid}/timelines/${tid}/reset`, { body: {} }))}>Reset my changes</button>
           )}
           <button className="btn small" disabled={busy} onClick={render}>Render preview</button>
+          <button className="btn small" onClick={() => setSharing(true)} title="Watch this cut and tick decisions on your phone (same Wi-Fi)">
+            Review on phone
+          </button>
           <button className="btn small primary" onClick={() => go({ page: "project", pid, tab: "export", tid })}>Export →</button>
         </div>
       </div>
+      {sharing && <PhoneShare pid={pid} tid={tid} onClose={() => { setSharing(false); load(); }} />}
 
       <div className="review">
         <div className="col" style={{ minWidth: 0 }}>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>PrePro review</title>
+<link rel="stylesheet" href="/phone.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">PrePro</p>
+    <h1 id="name">Your cut</h1>
+    <p id="meta" class="muted"></p>
+  </header>
+  <section id="player" hidden>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <p id="stale" class="note" hidden>This video is from before your latest changes. Make a new preview on your PC to see them.</p>
+  </section>
+  <p id="novideo" class="note" hidden>No video yet: make a preview on your PC, then pull down to refresh.</p>
+  <section>
+    <h2>What PrePro decided</h2>
+    <p class="muted">Tap a decision to turn it off, or an optional one to take it. Tap again to undo. Your PC cuts again.</p>
+    <div id="filters" class="filters" role="tablist"></div>
+    <ul id="list" class="list"></ul>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</main>
+<script src="/phone.js"></script>
+</body>
+</html>

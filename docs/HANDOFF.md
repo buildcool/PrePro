@@ -18,7 +18,13 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     coverage_gaps` for day in my life and words on video (formats the phone can't cut are skipped, ids kept);
     `DirectionTests` checks every case against `<case>/directions.json`. App: `VideoReel.swift` (clips from Photos,
     optional lines → brief, sample clips made on the phone, the shared review/preview/export); `VideoReelTests` UI test.
-  - **Next:** read the iOS CI result and fix; then B4 (AVComposition live preview), then Phase C (Wi-Fi review first).
+  - **C: review on a phone over Wi-Fi** (`server/share.py`, `server/phone/`, `ui/src/components/PhoneShare.tsx`):
+    a second, tiny server per shared cut on the private LAN address only (Host-checked), one-time pairing code in the
+    QR's `#` → per-phone HttpOnly SameSite=Strict cookie, writes need `X-PrePro: 1`, 5 wrong codes / 10 min unused
+    code / 30 min idle stop it. Phone sees one cut: decisions (✓/✕ → `revise.toggle` + `recompile`) and the latest
+    render (byte ranges for Safari). QR by `segno` (new dependency, BSD). Tests: `tests/unit/test_share.py`.
+  - **Next:** read the iOS CI result and fix; B4 (AVComposition live preview); a "render preview" button on the phone
+    page; then iPad layout.
 - **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
   - Desktop (CHANGELOG "Unreleased"):
     - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a

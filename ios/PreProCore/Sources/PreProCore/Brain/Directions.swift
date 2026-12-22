@@ -154,7 +154,7 @@ extension RulesBrain {
 
     /// `cluster_label`: "Day 2 · Goa", or "" when there is one day and no place.
     func clusterLabel(_ c: Cluster) -> String {
-        let place = pa.assets.lazy.filter { clusterOf($0.id) == c }.compactMap { Py.text(pa.clips[$0.id]?.place) }.first
+        let place = pa.assets.first { clusterOf($0.id) == c && Py.text(pa.clips[$0.id]?.place) != nil }.flatMap { Py.text(pa.clips[$0.id]?.place) }
         var bits: [String] = []
         if c.day != 0 && (pa.stats["days"] ?? 0) > 1 { bits.append("Day \(c.day)") }
         if let place { bits.append(place) }
