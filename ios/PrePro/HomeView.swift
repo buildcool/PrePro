@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var ai = AppleAI.current()
     @State private var rows: [ClipRow] = []
     @State private var reel = ReelMaker()
+    @State private var videoReel = ReelMaker()
     @State private var playbooks = (try? Knowledge.playbooks().count) ?? 0
 
     var body: some View {
@@ -34,6 +35,8 @@ struct HomeView: View {
                     }
 
                     card { PhotoReelCard(maker: reel) }
+
+                    card { VideoReelCard(maker: videoReel) }
 
                     card { ClipTimesCheck(rows: $rows) }
 
@@ -85,6 +88,7 @@ struct HomeView: View {
             lines += rows.map { "  \($0.stamp)  \($0.detail)" }
         }
         lines += reel.report
+        if videoReel.result != nil { lines += videoReel.report }
         lines.append("Sent \(Date().formatted(date: .abbreviated, time: .shortened))")
         return lines.joined(separator: "\n")
     }

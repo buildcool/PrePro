@@ -58,3 +58,30 @@ final class ReviewTests: XCTestCase {
         print(app.debugDescription)
     }
 }
+
+/// A reel from videos on the phone, with the sample clips: a day in my life is cut, plays, and becomes a video.
+final class VideoReelTests: XCTestCase {
+    func testTheSampleDayOfClipsIsCutAndBecomesAVideo() {
+        let app = XCUIApplication()
+        app.launch()
+        let sample = app.buttons["sample-video-reel"]
+        for _ in 0..<8 where !(sample.exists && sample.isHittable) { app.swipeUp() }
+        XCTAssertTrue(sample.waitForExistence(timeout: 20))
+        sample.tap()
+        let preview = app.buttons["reel-preview"]
+        let failure = app.staticTexts["video-reel-failure"]
+        let shown = preview.waitForExistence(timeout: 1200)
+        XCTAssertTrue(shown, "the sample day should be cut and shown" + (failure.exists ? "; app says: \(failure.label)" : ""))
+        guard shown else { return }
+        preview.tap()
+        sleep(2)
+        preview.tap()
+        let make = app.buttons["export-reel"]
+        for _ in 0..<4 where !(make.exists && make.isHittable) { app.swipeUp() }
+        XCTAssertTrue(make.waitForExistence(timeout: 60))
+        make.tap()
+        let done = app.staticTexts["export-done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 1800), "the video should be made")
+        XCTAssertTrue(done.label.contains("1080×1920"), done.label)
+    }
+}

@@ -24,6 +24,14 @@ struct ReelResult {
     var base: (story: StoryPlan, polish: PolishPlan, direction: Direction, timeline: Timeline)
     var files: [String: URL]                       // asset id → its working copy (and the song) on this phone
     var ops: [Revise.Op] = []                      // the creator's ✓/✕, replayed on the base plans
+    var brief: CreatorBrief = .empty               // your lines, kept through every re-cut
+
+    /// What draws the reel: photos from their working copies, video clips straight from their files (read ahead).
+    static func renderer(_ tl: Timeline, files: [String: URL]) async -> ReelRenderer {
+        let r = ReelRenderer(tl, photo: { id in files[id].flatMap { ReelRenderer.workingCopy($0) } }, video: { files[$0] })
+        await r.prepareVideos()
+        return r
+    }
 }
 
 /// Picks photos and a song, reads and measures every photo on the phone, and cuts the reel with PreProCore — the
@@ -103,9 +111,10 @@ final class ReelMaker {
             ops.append(Revise.Op(s.status == "optional" ? "accept" : "reject", key))
         }
         status = "Cutting the reel again…"
-        let base = r.base, pa = r.analysis, choices = ops
+        let base = r.base, pa = r.analysis, choices = ops, brief = r.brief
         let outcome = await Task.detached(priority: .userInitiated) {
-            Result { try Revise.recompile(choices, pa: pa, direction: base.direction, story: base.story, polish: base.polish, base: base.timeline) }
+            Result { try Revise.recompile(choices, pa: pa, direction: base.direction, story: base.story, polish: base.polish, base: base.timeline,
+                                          brief: brief) }
         }.value
         status = nil
         let made: (timeline: Timeline, story: StoryPlan, direction: Direction)
@@ -120,7 +129,7 @@ final class ReelMaker {
         r.timeline = made.timeline
         r.story = made.story
         r.direction = made.direction
-        r.playback = ReelPlayback(ReelRenderer(made.timeline) { id in files[id].flatMap { ReelRenderer.workingCopy($0) } }) { files[$0] }
+        r.playback = ReelPlayback(await ReelResult.renderer(made.timeline, files: files)) { files[$0] }
         result = r
     }
 
@@ -180,7 +189,9 @@ final class ReelMaker {
         let song = pa.assets.first(where: { $0.kind == "music" })
         var lines: [String] = []
         let length = String(format: "%.1f", r.timeline.duration), took = String(format: "%.1f", r.seconds)
-        var head = "Photo reel: \(photos.count) photos in, \(r.story.items.count) shots in the reel, \(length) s"
+        let clips = pa.assets.filter { ["aroll", "broll", "screen"].contains($0.kind) }
+        var head = clips.isEmpty ? "Photo reel: \(photos.count) photos in" : "Video reel: \(clips.count) clips in"
+        head += ", \(r.story.items.count) shots in the reel, \(length) s"
         if let id = song?.id, let bpm = pa.clips[id]?.music?.bpm {
             head += ", " + String(format: "%.0f", bpm) + " BPM"
         } else {
