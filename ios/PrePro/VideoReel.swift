@@ -67,13 +67,13 @@ extension ReelMaker {
         }
         let videos = clips.map { VideoShoot.Video(name: $0.name, url: $0.url) }
         let brief = Self.brief(lines: lines)
-        let tune = music
-        let made = await Task.detached(priority: .userInitiated) { [weak self] () -> Result<(ProjectAnalysis, Direction, StoryPlan, PolishPlan, Timeline), Error> in
+        let tune = music, maker = self
+        let made = await Task.detached(priority: .userInitiated) { () -> Result<(ProjectAnalysis, Direction, StoryPlan, PolishPlan, Timeline), Error> in
             do {
                 let pa = try await VideoShoot.analyse(videos: videos, music: tune.map { [$0] } ?? []) { done, total, _ in
-                    Task { @MainActor in self?.status = "Reading clip \(done + 1) of \(total)…" }
+                    Task { @MainActor in maker.status = "Reading clip \(done + 1) of \(total)…" }
                 }
-                await MainActor.run { self?.status = "Cutting the reel…" }
+                await MainActor.run { maker.status = "Cutting the reel…" }
                 let brain = RulesBrain(pa, brief: brief)
                 guard let d = try brain.directions().first else { throw ReelError.nothing }
                 let story = try brain.story(d)
@@ -113,8 +113,8 @@ extension ReelMaker {
         let gen = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         gen.appliesPreferredTrackTransform = true
         gen.maximumSize = CGSize(width: 240, height: 240)
-        guard let (cg, _) = try? await gen.image(at: CMTime(seconds: t, preferredTimescale: 600)) else { return nil }
-        return UIImage(cgImage: cg)
+        guard let got = try? await gen.image(at: CMTime(seconds: t, preferredTimescale: 600)) else { return nil }
+        return UIImage(cgImage: got.image)
     }
 }
 
