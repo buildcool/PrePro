@@ -252,6 +252,11 @@ public enum Notes {
             return ([op("whole", ref: segRef)], "Kept this line exactly as spoken.")
         }
 
+        if Revise.beatCut(story, d) {                       // a reel on the beat: only what works on it
+            let word = Revise.isReel(story) ? "cover" : "hook"
+            return ([], "I couldn't turn this into an edit. Try: “faster”, “let it breathe”, “cut this”, “big text: …”, "
+                    + "“no music”, “music quieter”, “change song”, “another \(word)”.")
+        }
         return ([], notUnderstood)
     }
 }

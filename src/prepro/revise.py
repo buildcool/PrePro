@@ -585,6 +585,10 @@ def interpret(text: str, t: float, tl: Timeline, pa: ProjectAnalysis, d: Directi
     if re.search(r"\b(keep (the )?(pause|um|uh)s?|natural|don'?t cut (the )?pauses?)\b", low) and seg_ref:
         return [Op(op="whole", ref=seg_ref, why=text)], "Kept this line exactly as spoken."
 
+    if _beat_cut(story, d):            # a reel on the beat: only what works on it
+        word = "cover" if _is_reel(story) else "hook"
+        return [], ("I couldn't turn this into an edit. Try: “faster”, “let it breathe”, “cut this”, “big text: …”, "
+                    f"“no music”, “music quieter”, “change song”, “another {word}”.")
     return [], ("I couldn't turn this into an edit. Try: “remove zoom”, “big text: …”, “meme here”, “whoosh”, “faster”, "
                 "“cut this”, “change song”, “music quieter”, “another hook”.")
 

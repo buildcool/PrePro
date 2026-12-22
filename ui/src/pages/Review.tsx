@@ -15,6 +15,14 @@ const LANES: [string, string][] = [["T1", "TEXT"], ["V2", "OVER"], ["V1", "PIC"]
 const TYPES = ["all", "cut", "hook", "open_loop", "split", "timing", "loop", "framing", "motion", "broll", "speed", "zoom", "meme", "sfx", "text",
   "music", "transition", "caption", "filler"];
 
+/** What the note box suggests: on a reel cut on the beat only what works on it (no punch-ins, SFX or memes there). */
+function noteHint(playbook: string): string {
+  if (playbook === "photo_reel") return 'Note for this moment — "faster", "let it breathe", "another cover", "no music", "big text: goa"…';
+  if (playbook === "day_in_life" || playbook === "text_reel")
+    return 'Note for this moment — "faster", "let it breathe", "cut this", "change song", "music quieter"…';
+  return 'Note for this moment — "remove zoom", "big text: ₹500 only", "meme here", "faster", "change song"…';
+}
+
 export default function Review({ pid, tid, timelines, run, busy }: {
   pid: string; tid: string; timelines: { id: string; name: string }[]; run: Run; busy: boolean;
 }) {
@@ -217,7 +225,7 @@ export default function Review({ pid, tid, timelines, run, busy }: {
           <div className="row" style={{ flexWrap: "nowrap" }}>
             <span className="chip" title="Your note is pinned at the playhead">📍 {mmss(t)}</span>
             <input type="text" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === "Enter" && comment()}
-              placeholder='Note for this moment — "remove zoom", "big text: ₹500 only", "meme here", "faster", "change song"…' aria-label="Timeline note" />
+              placeholder={noteHint(tl.playbook)} aria-label="Timeline note" />
             <button className="btn" disabled={!note.trim() || saving} onClick={comment}>Add note</button>
           </div>
         </div>
