@@ -9,7 +9,7 @@ from pathlib import Path
 from ..schema.media import GeoPoint, MediaInfo
 from .ffmpeg import ffprobe_json
 
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".hif"}
 GIF_EXT = {".gif"}
 _ISO6709 = re.compile(r"([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)?")
 
@@ -76,25 +76,41 @@ def photo_exif(path: str | Path) -> tuple[int, datetime | None, GeoPoint | None]
     try:
         from PIL import Image
 
+        from .heif import exif_bytes, is_heif
+
+        if is_heif(path):                            # the iPhone's HEIC: EXIF from its Exif item; ffmpeg decodes it upright
+            ex = Image.Exif()
+            data = exif_bytes(path)
+            if data:
+                ex.load(data)
+            return _exif_story(ex, 0)
         with Image.open(path) as im:
             ex = im.getexif()
-            rot = EXIF_ROTATION.get(int(ex.get(274, 1) or 1), 0)
-            sub = ex.get_ifd(0x8769)
-            when = _parse_time(str(sub.get(36867) or sub.get(36868) or ex.get(306) or "") or None)
-            if when is not None and when.tzinfo is None:     # phone EXIF is the camera's local time; videos carry UTC
-                off = str(sub.get(36881) or sub.get(36880) or "").strip()
-                try:
-                    when = when.replace(tzinfo=datetime.strptime(off, "%z").tzinfo) if off else when.astimezone()
-                except ValueError:
-                    when = when.astimezone()
-            gps = _exif_gps(dict(ex.get_ifd(0x8825)))
-            return rot, when, gps
+            return _exif_story(ex, EXIF_ROTATION.get(int(ex.get(274, 1) or 1), 0))
     except Exception:
         return 0, None, None
 
 
+def _exif_story(ex, rot: int) -> tuple[int, datetime | None, GeoPoint | None]:
+    """(rotation, capture time, GPS) from a Pillow Exif."""
+    sub = ex.get_ifd(0x8769)
+    when = _parse_time(str(sub.get(36867) or sub.get(36868) or ex.get(306) or "") or None)
+    if when is not None and when.tzinfo is None:     # phone EXIF is the camera's local time; videos carry UTC
+        off = str(sub.get(36881) or sub.get(36880) or "").strip()
+        try:
+            when = when.replace(tzinfo=datetime.strptime(off, "%z").tzinfo) if off else when.astimezone()
+        except ValueError:
+            when = when.astimezone()
+    gps = _exif_gps(dict(ex.get_ifd(0x8825)))
+    return rot, when, gps
+
+
 def probe(path: str | Path) -> MediaInfo:
     p = Path(path)
+    from .heif import is_heif, size
+
+    if is_heif(p):                                  # a HEIC photo: its size and story from the file itself (ffprobe
+        return _heif_info(p, size(p))               # sees 512 px tiles, and before 7.1 can't open it at all)
     data = ffprobe_json(p)
     fmt = data.get("format", {})
     streams = data.get("streams", [])
@@ -159,3 +175,12 @@ def probe(path: str | Path) -> MediaInfo:
         info.location = info.location or gps
     info.tags = {k: v for k, v in tags.items() if len(v) < 300}
     return info
+
+
+def _heif_info(p: Path, wh: tuple[int, int] | None) -> MediaInfo:
+    """A HEIC/HEIF photo's MediaInfo without ffprobe: upright size from its boxes, time and place from its EXIF."""
+    if wh is None:
+        raise ValueError("not a readable HEIC photo (no picture size in it)")
+    _rot, when, gps = photo_exif(p)
+    return MediaInfo(path=str(p), size=p.stat().st_size, format_name="heif", duration=0.0, has_video=True,
+                     width=wh[0], height=wh[1], vcodec="hevc", is_image=True, creation_time=when, location=gps)

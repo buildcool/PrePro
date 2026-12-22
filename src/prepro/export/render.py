@@ -218,8 +218,13 @@ def photo_frames(src: Path, it: Item, W: int, H: int, fps: float, nframes: int):
     import cv2
     from PIL import Image, ImageOps
 
-    with Image.open(src) as im:
-        img = cv2.cvtColor(np.asarray(ImageOps.exif_transpose(im).convert("RGB")), cv2.COLOR_RGB2BGR)
+    from ..media.heif import is_heif, open_image
+
+    if is_heif(src):                                  # no working copy yet (or it was cleared): decode it upright
+        img = cv2.cvtColor(np.asarray(open_image(src).convert("RGB")), cv2.COLOR_RGB2BGR)
+    else:
+        with Image.open(src) as im:
+            img = cv2.cvtColor(np.asarray(ImageOps.exif_transpose(im).convert("RGB")), cv2.COLOR_RGB2BGR)
     tf = it.transform or Transform()
     if tf.fit:
         img = fit_canvas(img, W, H)

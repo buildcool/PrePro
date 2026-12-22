@@ -6,6 +6,16 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-22 (late night): HEIC photos on the desktop.** `src/prepro/media/heif.py`: `is_heif` (extension or `ftyp`
+  brand), `size` (primary item's `ispe` turned by `irot`; ffprobe only sees an iPhone photo's 512 px tiles),
+  `exif_bytes` (the `Exif` item via `iinf`/`iloc`), `decode`/`open_image` (ffmpeg ≥ 7.1 → PNG, already upright;
+  EXIF orientation is ignored for HEIC as the spec says). `probe` builds a HEIC's MediaInfo without ffprobe;
+  `_image_shot` and `photo_frames` open it through ffmpeg; an old ffmpeg gives the warning "HEIC photos need ffmpeg
+  7.1 or newer" instead of dropping the photo. `pillow-heif` was rejected: its wheel bundles libx265 (GPL).
+  `tests/data/portrait.heic` (made once with pillow-heif outside the repo) is an iPhone-style portrait (irot +
+  EXIF 6); `tests/unit/test_heif.py`. `desktop.yml` decodes it with each candidate ffmpeg and falls back to BtbN's
+  build if johnvansickle's is older than 7.1. The local ffmpeg is 6.1, so the decode tests run on CI only (Ubuntu
+  8.0, Windows 9.1).
 - **2026-12-22 (night): typed notes on the phone (Phase E, M3's rules part), on `wip/render` → `dev`.**
   - Desktop fix: `revise.interpret` told the truth badly on cuts on the beat. "Faster" / "let it breathe" replied
     "Shortened by 40 %" while the shot kept its beats; now a `trim` on an item with `beats` changes its beats

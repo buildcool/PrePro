@@ -79,14 +79,18 @@ def photo_measures(im, boxes: list, *, photo: bool = True) -> dict:
 
 
 def _image_shot(proj: Project, a: Asset, *, faces: bool = True) -> list[Shot]:
-    from PIL import Image, ImageOps
+    from PIL import ImageOps
+
+    from ..media.ffmpeg import FFmpegError
+    from ..media.heif import OLD_FFMPEG, HeifError, is_heif, open_image
 
     src = proj.path(a.path)
     dst = proj.sub("frames") / f"{a.id}.k0_1.jpg"
     try:
-        im = Image.open(src)
+        heic = is_heif(src)
+        im = open_image(src)                      # HEIC through ffmpeg, already upright; the rest through Pillow
         im.seek(0)
-        im = ImageOps.exif_transpose(im) if a.kind == AssetKind.IMAGE else im      # upright, whatever EXIF says
+        im = ImageOps.exif_transpose(im) if a.kind == AssetKind.IMAGE and not heic else im  # upright, whatever EXIF says
         im = im.convert("RGB")
         if a.kind == AssetKind.IMAGE:
             big = im.copy()
@@ -100,6 +104,8 @@ def _image_shot(proj: Project, a: Asset, *, faces: bool = True) -> list[Shot]:
 
             boxes = face_detector()(np.asarray(im), 0.0)
         m = photo_measures(im, boxes, photo=a.kind == AssetKind.IMAGE)
+    except FFmpegError as e:                      # a HEIC photo this ffmpeg can't decode: say so, don't drop it silently
+        raise HeifError(OLD_FFMPEG if OLD_FFMPEG in str(e) else f"cannot decode this photo: {e}") from e
     except Exception:
         return []
     return [Shot(id=f"{a.id}.k0", asset_id=a.id, t0=0.0, t1=max(a.info.duration, 0.0), keyframes=[0.0], phash=m["phash"],
@@ -168,7 +174,9 @@ def analyse_asset(proj: Project, a: Asset, *, sidecar: Path | None, settings: Se
         elif a.info.is_image or kind in (AssetKind.IMAGE, AssetKind.MEME_IMAGE):
             ca.shots = _image_shot(proj, a, faces=faces)
     except Exception as e:  # never let one bad file kill the project
-        ca.errors.append(f"{type(e).__name__}: {e}")
+        from ..media.heif import HeifError
+
+        ca.errors.append(str(e) if isinstance(e, HeifError) else f"{type(e).__name__}: {e}")
     return ca, mus
 
 

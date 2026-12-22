@@ -11,6 +11,9 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   note the rules don't understand ("make the beach bit snappier") is rewritten by Apple's on-device model as one
   they do, and the answer says how it was read; only the note's words go to the model, on the phone.
 - iPhone: turning a left-out moment back on in a video reel puts it where it happened in the day, on the beat.
+- Desktop: iPhone HEIC photos work. Their time and place are read from the photo, they stand upright (turned once,
+  not twice), and the installer's ffmpeg decodes them. No new library: the usual one bundles a GPL encoder. With an
+  older system ffmpeg, the photo is still listed and the warning says it needs ffmpeg 7.1 or newer.
 - Review over Wi-Fi: any phone (Android too) can type notes on the cut, where the video is paused. The PC answers
   with its rules (nothing goes to an AI from the phone) and cuts again; delete a note to take its change out.
 

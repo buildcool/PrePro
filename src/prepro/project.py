@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".mts", ".m2ts", ".3gp", ".mxf", ".ts", ".wmv"}
 AUDIO_EXT = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma", ".aiff", ".aif"}
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".gif"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".hif", ".gif"}
 LUT_EXT = {".cube"}
 SIDECAR_EXT = {".srt", ".vtt", ".transcript.json"}
 BRIEF_NAMES = {"brief", "prepro-brief", "_brief"}
