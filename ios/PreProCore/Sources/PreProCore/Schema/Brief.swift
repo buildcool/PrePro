@@ -11,6 +11,17 @@ public struct HardRule: Codable, Equatable, Sendable {
     public var arg: [String: JSONValue]
     public var source: String
     public var resolved: Bool
+
+    public init(kind: String, target: String, anchor: String = "", value: JSONValue? = nil, arg: [String: JSONValue] = [:],
+                source: String = "", resolved: Bool = true) {
+        self.kind = kind
+        self.target = target
+        self.anchor = anchor
+        self.value = value
+        self.arg = arg
+        self.source = source
+        self.resolved = resolved
+    }
 }
 
 public struct Preferences: Codable, Equatable, Sendable {

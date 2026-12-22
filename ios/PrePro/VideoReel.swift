@@ -70,9 +70,9 @@ extension ReelMaker {
         let tune = music, maker = self
         let made = await Task.detached(priority: .userInitiated) { () -> Result<(ProjectAnalysis, Direction, StoryPlan, PolishPlan, Timeline), Error> in
             do {
-                let pa = try await VideoShoot.analyse(videos: videos, music: tune.map { [$0] } ?? []) { done, total, _ in
+                let pa = try await VideoShoot.analyse(videos: videos, music: tune.map { [$0] } ?? [], note: { done, total, _ in
                     Task { @MainActor in maker.status = "Reading clip \(done + 1) of \(total)…" }
-                }
+                })
                 await MainActor.run { maker.status = "Cutting the reel…" }
                 let brain = RulesBrain(pa, brief: brief)
                 guard let d = try brain.directions().first else { throw ReelError.nothing }
