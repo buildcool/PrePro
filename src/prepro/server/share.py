@@ -20,6 +20,7 @@ The creator turns it on for one cut from the desktop app, which shows a QR code.
 from __future__ import annotations
 
 import ipaddress
+import re
 import secrets
 import socket
 import threading
@@ -131,6 +132,12 @@ def _latest_render(root: Path, tid: str) -> Path | None:
     return max(found, key=lambda p: p.stat().st_mtime) if found else None
 
 
+# a path that ends in a file name with an extension ("/x/My Goa trip/song.wav", "C:\\Users\\a\\clip.mp4"): folders and
+# all, even with spaces in them, up to the file's own name
+_FILE_PATH = re.compile(r"(?:(?:[A-Za-z]:)?[\\/]|(?<![^\s“”\"(])[^\s\\/“”\"]+[\\/])(?:[^\\/\n“”\"]*[\\/])*"
+                        r"([^\s\\/“”\"]+\.[A-Za-z0-9]{2,4})\b")
+
+
 def review(root: Path, tid: str) -> dict:
     """The cut for the phone: its name, length and every decision with its reason (clips by file name, never a folder)."""
     from ..analyze.pipeline import load_analysis
@@ -146,12 +153,17 @@ def review(root: Path, tid: str) -> dict:
     def hide(text: str) -> str:                 # "footage/day 2/VID_0012.mp4" → "VID_0012.mp4": no folders
         for path in names:
             text = text.replace(path, path.rsplit("/", 1)[-1])
-        return text.replace(str(root), "")
+        text = text.replace(str(root), "")
+        return _FILE_PATH.sub(r"\1", text)      # any other path to a file: its name only
+
+    from ..revise import load_revision
 
     video = _latest_render(root, tid)
     return {"name": tl.name, "duration": round(tl.duration, 2), "aspect": tl.aspect, "playbook": tl.playbook,
             "suggestions": [{"id": s.id, "key": s.payload.get("key"), "type": s.type, "status": s.status, "reason": hide(s.reason),
                              "t": s.t} for s in tl.suggestions],
+            "comments": [{"id": c.id, "t": c.t, "text": c.text, "reply": hide(c.reply), "status": c.status}
+                         for c in load_revision(root, tid).comments],
             "video": video is not None,
             "video_stale": bool(video and video.stat().st_mtime < p.stat().st_mtime - 1)}
 
@@ -268,6 +280,44 @@ def create_share_app(share: Share) -> FastAPI:
             recompile(share.root, share.tid, rev)
         except Exception as e:                      # e.g. the cut's saved plans are gone: say so, without paths
             raise HTTPException(409, "this cut can't be changed from here: open it on your PC and build it again") from e
+        return {**review(share.root, share.tid), "render": dict(share.rendering)}
+
+    def recut(rev) -> None:
+        from ..revise import recompile
+
+        try:
+            recompile(share.root, share.tid, rev)
+        except Exception as e:                      # e.g. the cut's saved plans are gone: say so, without paths
+            raise HTTPException(409, "this cut can't be changed from here: open it on your PC and build it again") from e
+
+    @app.post("/api/comments")
+    def add_note(body: dict = Body(...)):
+        """A typed note at a point of the cut ("faster", "no music", "big text: …"): the rules answer it on the PC
+        (offline, nothing goes to an AI from the phone) and the cut is made again."""
+        from ..revise import add_comment
+
+        text = str(body.get("text", "")).strip()[:500]
+        if not text:
+            raise HTTPException(400, "empty note")
+        try:
+            t = max(0.0, float(body.get("t", 0.0)))
+        except (TypeError, ValueError) as e:
+            raise HTTPException(400, "t must be a number of seconds") from e
+        try:
+            rev, c = add_comment(share.root, share.tid, t, text, brain=None)
+        except KeyError as e:
+            raise HTTPException(409, "this cut can't be changed from here: open it on your PC and build it again") from e
+        recut(rev)
+        view = review(share.root, share.tid)
+        return {**view, "render": dict(share.rendering), "comment": next(x for x in view["comments"] if x["id"] == c.id)}
+
+    @app.delete("/api/comments/{cid}")
+    def delete_note(cid: str):
+        from ..revise import load_revision, remove_comment
+
+        if not any(c.id == cid for c in load_revision(share.root, share.tid).comments):
+            raise HTTPException(404, "that note is gone")
+        recut(remove_comment(share.root, share.tid, cid))
         return {**review(share.root, share.tid), "render": dict(share.rendering)}
 
     @app.get("/api/video")

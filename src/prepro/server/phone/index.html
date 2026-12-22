@@ -26,6 +26,16 @@
     <div id="filters" class="filters" role="tablist"></div>
     <ul id="list" class="list"></ul>
   </section>
+  <section>
+    <h2>Your notes</h2>
+    <p id="notehint" class="muted">Pause the video where you want a change and type it. Your PC answers and cuts again.</p>
+    <form id="noteform" class="noteform">
+      <label for="note" class="sr">A note at this point of the video</label>
+      <input id="note" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="faster, no music, big text: …">
+      <button id="noteadd" class="primary" type="submit">Add</button>
+    </form>
+    <ul id="notes" class="list"></ul>
+  </section>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
 <script src="/phone.js"></script>

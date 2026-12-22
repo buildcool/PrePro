@@ -217,3 +217,59 @@ def test_a_failed_preview_says_so_without_paths(phone, monkeypatch):
             break
         time.sleep(0.02)
     assert v["render"]["state"] == "error" and str(c.share.root) not in json.dumps(v)
+
+
+def _save_rev(root, tid, rev):
+    from prepro.project import Project
+    from prepro.revise import _paths
+
+    _paths(Project(root), tid)["rev"].write_text(rev.model_dump_json(), encoding="utf-8")
+
+
+def test_typed_notes_go_to_the_rules_only_and_come_back_without_paths(phone, shoot, monkeypatch):
+    import prepro.revise as revise
+
+    c = phone
+    _pair(c, c.share.code)
+    seen = []
+
+    def fake_add(root, tid, t, text, *, brain=None):
+        seen.append((root, tid, t, text, brain))
+        rev = revise.load_revision(root, tid)
+        song = f"{root}/music/My Goa trip/hype_trap_140.wav"                # a reply that names a file by its path
+        com = revise.Comment(id="c1", t=t, text=text, reply=f"Swapped the song to {song}.")
+        rev.ops.append(revise.Op(op="swap_track", ref="day", value="A02", comment_id="c1"))
+        rev.comments.append(com)
+        return rev, com
+
+    monkeypatch.setattr(revise, "add_comment", fake_add)
+    monkeypatch.setattr(revise, "recompile", lambda root, tid, rev: _save_rev(root, tid, rev))
+    assert c.post("/api/comments", json={"t": 3.5, "text": "change song"}).status_code == 403     # no header
+    assert c.post("/api/comments", json={"t": 3.5, "text": "  "}, headers={"x-prepro": "1"}).status_code == 400
+    assert c.post("/api/comments", json={"t": "soon", "text": "faster"}, headers={"x-prepro": "1"}).status_code == 400
+    r = c.post("/api/comments", json={"t": 3.5, "text": "change song"}, headers={"x-prepro": "1"})
+    assert r.status_code == 200
+    assert seen == [(c.share.root, "d1-day_in_life", 3.5, "change song", None)]   # rules on the PC, never an AI from the phone
+    v = r.json()
+    assert v["comment"]["id"] == "c1" and v["comment"]["reply"].endswith("hype_trap_140.wav.")
+    assert str(shoot) not in r.text and "Goa trip" not in r.text                  # no folders, no shoot name
+    assert [x["text"] for x in c.get("/api/review").json()["comments"]] == ["change song"]
+
+
+def test_deleting_a_note_takes_its_edits_out(phone, monkeypatch):
+    import prepro.revise as revise
+
+    c = phone
+    _pair(c, c.share.code)
+    tid = "d1-day_in_life"
+    rev = revise.load_revision(c.share.root, tid)
+    rev.ops += [revise.Op(op="trim", ref="C02.k0", value=0.6, comment_id="c1"), revise.Op(op="reject", key="stamps")]
+    rev.comments.append(revise.Comment(id="c1", t=1.0, text="faster", reply="This shot now holds 3 beats instead of 6, still on the beat."))
+    _save_rev(c.share.root, tid, rev)
+    saved = []
+    monkeypatch.setattr(revise, "recompile", lambda root, t, r: (saved.append(r), _save_rev(root, t, r)))
+    assert c.delete("/api/comments/c9", headers={"x-prepro": "1"}).status_code == 404
+    assert c.delete("/api/comments/c1").status_code == 403                         # no header
+    r = c.delete("/api/comments/c1", headers={"x-prepro": "1"})
+    assert r.status_code == 200 and r.json()["comments"] == []
+    assert [(o.op, o.key) for o in saved[-1].ops] == [("reject", "stamps")]       # its trim is out, your ✓/✕ stays

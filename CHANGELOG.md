@@ -9,6 +9,12 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   "change song", "another cover", "cut this", "big text: …"). PrePro answers in a line and cuts the reel again, as
   the desktop does; delete the note to take its change out. Works offline.
 - iPhone: turning a left-out moment back on in a video reel puts it where it happened in the day, on the beat.
+- Review over Wi-Fi: any phone (Android too) can type notes on the cut, where the video is paused. The PC answers
+  with its rules (nothing goes to an AI from the phone) and cuts again; delete a note to take its change out.
+
+### Fixed
+- Review over Wi-Fi: the status line had no background and sat over the list, unreadable; any file path in a reply
+  now reaches the phone as the file's name only.
 
 ### Fixed
 - Typed notes now say what really happens on a cut on the beat (a photo reel, a day in my life, your words on video).
