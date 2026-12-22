@@ -3,6 +3,8 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+
+## [0.12.5] — 2026-12-22
 ### Fixed
 - **Pans are read as pans, at the speeds people really pan.** A phone pan moves the picture a fifth to half of its
   width a second, more than the motion tracker followed between two analysis frames. Such pans were read as shaky
