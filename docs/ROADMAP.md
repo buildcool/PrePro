@@ -39,8 +39,9 @@ rest of C (Dynamic Type check, share to Reels/Shorts, heat), then D.
    - "Your words on video" takes typed lines.
    - Each has a sample to try without your own footage, as the photo reel has.
    - The review screen, live preview, ✓/✕ and export are shared by all three.
-4. **Live preview for video reels:** an AVComposition built from the timeline (cuts, speed, framing as a layer
-   instruction), so playback is instant and the export is the exact render.
+4. **Live preview for video reels:** ~~an AVComposition built from the timeline~~ done as a small preview video
+   made in the background by the export's own renderer (360×640), then played by AVPlayer: smooth, and exactly the
+   export (2026-12-22). Paused and scrubbing draw frames live.
 
 ## Phase C: usable on every device
 **iPhone, one hand:**

@@ -10,9 +10,12 @@ final class ReelTests: XCTestCase {
         sample.tap()
         let preview = app.buttons["reel-preview"]
         XCTAssertTrue(preview.waitForExistence(timeout: 900), "the sample reel should be cut and shown")
-        preview.tap()                                            // play
+        let smooth = expectation(for: NSPredicate(format: "value == 'smooth playback'"), evaluatedWith: preview)
+        wait(for: [smooth], timeout: 900)                        // the small preview video, made in the background
+        preview.tap()                                            // play it
         sleep(2)
         preview.tap()                                            // pause
+        XCTAssertEqual(preview.label, "Play the reel")
         let make = app.buttons["export-reel"]
         XCTAssertTrue(make.waitForExistence(timeout: 60))
         make.tap()

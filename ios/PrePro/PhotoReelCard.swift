@@ -275,6 +275,7 @@ final class ReelMaker {
         } else {
             lines.append("Video: not made")
         }
+        lines.append("Smooth preview: " + (r.playback.smoothSeconds.map { String(format: "ready in %.1f s", $0) } ?? "not ready"))
         lines.append("Your choices: " + (r.ops.isEmpty ? "none" : r.ops.map { "\($0.op) \($0.key.isEmpty ? ($0.ref ?? "") : $0.key)" }.joined(separator: ", ")))
         lines.append("Your notes: " + (r.notes.isEmpty ? "none" : r.notes.map { "“\($0.text)” → \($0.reply)" }.joined(separator: " · ")))
         lines.append("Decisions:")

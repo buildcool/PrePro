@@ -24,6 +24,13 @@ final class ReelPlayback {
     @ObservationIgnored private var startedAt: Date?
     @ObservationIgnored private var offset = 0.0
     @ObservationIgnored private var exporting: Task<Void, Never>?
+    /// The smooth preview: the reel made small (360×640, the export's own renderer and sound) in the background, then
+    /// played by AVPlayer, so playback never stutters on a busy phone and is exactly what the export will be. Until
+    /// it is ready (and while paused) the frames are drawn live.
+    var smooth: AVQueuePlayer?
+    var smoothSeconds: Double?                               // how long it took to make (the debug report)
+    @ObservationIgnored private var looper: AVPlayerLooper?
+    @ObservationIgnored private let making = Canceller()
     static let previewScale = 1.0 / 3.0                      // 360×640 for a 9:16 reel
 
     init(_ renderer: ReelRenderer, file: @escaping @Sendable (String) -> URL?) {
@@ -52,11 +59,51 @@ final class ReelPlayback {
             player = p
         }
         status = made == nil ? "No song: the reel plays silent." : nil
+        makeSmooth()
+    }
+
+    /// Makes the smooth preview off the main thread with a twin renderer (its own clip readers), at low priority.
+    private func makeSmooth() {
+        let twin = renderer.twin(), sound = self.sound
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("prepro-smooth-\(UUID().uuidString).mp4")
+        let scale = Self.previewScale
+        making.task = Task(priority: .utility) { [weak self] in
+            let started = Date()
+            do {
+                try await ReelExport.export(twin, sound: sound, to: url, scale: scale, bitrate: 2_500_000)
+            } catch {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
+            guard !Task.isCancelled, let self else {
+                try? FileManager.default.removeItem(at: url)
+                return
+            }
+            self.useSmooth(url, seconds: Date().timeIntervalSince(started))
+        }
+    }
+
+    private func useSmooth(_ url: URL, seconds: Double) {
+        let t = time(at: Date())                              // where the live preview is, before the swap
+        let q = AVQueuePlayer()
+        q.actionAtItemEnd = .advance
+        looper = AVPlayerLooper(player: q, templateItem: AVPlayerItem(url: url))
+        smooth = q
+        smoothSeconds = seconds
+        if playing {                                          // swap over without a jump: same point, same sound
+            player?.pause()
+            q.seek(to: CMTime(seconds: t, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+            q.play()
+        }
     }
 
     /// Where the preview is now: the song's own clock while it plays (it loops itself), else the paused position.
     func time(at date: Date) -> Double {
         guard playing else { return scrub }
+        if let q = smooth {
+            let t = q.currentTime().seconds
+            return t.isFinite ? min(max(0, t), duration) : scrub
+        }
         if let p = player { return p.currentTime }
         guard let s = startedAt, duration > 0 else { return scrub }
         return (offset + date.timeIntervalSince(s)).truncatingRemainder(dividingBy: duration)
@@ -76,14 +123,20 @@ final class ReelPlayback {
         if playing {
             scrub = time(at: Date())
             player?.pause()
+            smooth?.pause()
             playing = false
             return
         }
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback)
         try? session.setActive(true)
-        player?.currentTime = scrub
-        player?.play()
+        if let q = smooth {
+            q.seek(to: CMTime(seconds: scrub, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+            q.play()
+        } else {
+            player?.currentTime = scrub
+            player?.play()
+        }
         startedAt = Date()
         offset = scrub
         playing = true
@@ -92,6 +145,7 @@ final class ReelPlayback {
     func seek(_ t: Double) {
         scrub = min(max(0, t), duration)
         guard playing else { return }
+        smooth?.seek(to: CMTime(seconds: scrub, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         player?.currentTime = scrub
         startedAt = Date()
         offset = scrub
@@ -109,6 +163,7 @@ final class ReelPlayback {
     func export() {
         guard exportProgress == nil else { return }
         if playing { toggle() }
+        if smooth == nil { making.task?.cancel() }            // the full video first; the phone has one encoder to spare
         exportProgress = 0
         exported = nil
         exportInfo = nil
@@ -163,6 +218,32 @@ final class ReelPlayback {
     }
 }
 
+/// Cancels its task when it goes away (with the playback that owns it), so a re-cut reel stops making the old preview.
+final class Canceller: @unchecked Sendable {
+    var task: Task<Void, Never>?
+    deinit { task?.cancel() }
+}
+
+/// The smooth preview's picture: an AVPlayerLayer, filling the 9:16 frame as the drawn frames do.
+struct SmoothPlayerView: UIViewRepresentable {
+    let player: AVPlayer
+
+    final class LayerView: UIView {
+        override static var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+    }
+
+    func makeUIView(context: Context) -> LayerView {
+        let v = LayerView()
+        v.playerLayer.videoGravity = .resizeAspect
+        v.playerLayer.player = player
+        v.isUserInteractionEnabled = false
+        return v
+    }
+
+    func updateUIView(_ v: LayerView, context: Context) { v.playerLayer.player = player }
+}
+
 /// A WAV file of float samples (RIFF, IEEE float, interleaved), written byte by byte.
 enum SoundFile {
     static func write(_ channels: [[Float]], rate: Double, to url: URL) throws -> URL {
@@ -207,7 +288,9 @@ struct ReelPlayerView: View {
             TimelineView(.animation(minimumInterval: 1.0 / max(playback.fps, 1), paused: !playback.playing)) { context in
                 let t = playback.time(at: context.date)
                 ZStack {
-                    if let img = playback.frameImage(at: t) {
+                    if playback.playing, let q = playback.smooth {
+                        SmoothPlayerView(player: q).aspectRatio(9.0 / 16.0, contentMode: .fit)
+                    } else if let img = playback.frameImage(at: t) {
                         Image(decorative: img, scale: 1).resizable().aspectRatio(9.0 / 16.0, contentMode: .fit)
                     } else {
                         Color.black.aspectRatio(9.0 / 16.0, contentMode: .fit)
@@ -223,6 +306,7 @@ struct ReelPlayerView: View {
             .onTapGesture { playback.toggle() }
             .accessibilityElement()
             .accessibilityLabel(playback.playing ? "Pause the reel" : "Play the reel")
+            .accessibilityValue(playback.smooth == nil ? "" : "smooth playback")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("reel-preview")
             Slider(value: Binding(get: { playback.scrub }, set: { playback.seek($0) }), in: 0...max(playback.duration, 0.1))

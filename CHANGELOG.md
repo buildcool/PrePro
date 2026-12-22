@@ -11,6 +11,9 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   note the rules don't understand ("make the beach bit snappier") is rewritten by Apple's on-device model as one
   they do, and the answer says how it was read; only the note's words go to the model, on the phone.
 - iPhone: turning a left-out moment back on in a video reel puts it where it happened in the day, on the beat.
+- iPhone: smooth preview. While you look at the cut, PrePro makes a small copy of the reel in the background with
+  the same renderer as the export; once it's ready, playback runs from it, so it never stutters and is exactly what
+  the video will be. Until then (and while paused or scrubbing) the frames are drawn live as before.
 - Desktop: iPhone HEIC photos work. Their time and place are read from the photo, they stand upright (turned once,
   not twice), and the installer's ffmpeg decodes them. No new library: the usual one bundles a GPL encoder. With an
   older system ffmpeg, the photo is still listed and the warning says it needs ffmpeg 7.1 or newer.

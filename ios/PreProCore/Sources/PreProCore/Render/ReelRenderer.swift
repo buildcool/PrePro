@@ -65,6 +65,10 @@ public final class ReelRenderer: @unchecked Sendable {
         self.video = video
     }
 
+    /// Another renderer of the same reel, with its own caches and clip readers, so two jobs (the live frames and a
+    /// preview being made in the background) never share a reader's position.
+    public func twin() -> ReelRenderer { ReelRenderer(timeline, photo: photo, video: video) }
+
     /// Opens every clip the reel shows (their rotation, time base); call before drawing video pieces.
     public func prepareVideos() async {
         let ids = Set(pieces.filter { $0.item.kind == "video" }.compactMap(\.item.assetId))

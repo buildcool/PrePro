@@ -6,6 +6,13 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-22 (late night): smooth preview on the phone (B4, done differently).** Instead of an AVComposition
+  (a second picture path that would drift from the export), `ReelPlayback.makeSmooth` exports the reel at 1/3 scale
+  (360×640, 2.5 Mb/s) with `ReelRenderer.twin()` (own caches and clip readers) at utility priority, then plays it
+  with AVQueuePlayer + AVPlayerLooper (`SmoothPlayerView`, an AVPlayerLayer). Paused and scrubbing still draw the
+  exact frame live. A re-cut drops the old playback; `Canceller` cancels its job. Starting the full export first
+  cancels an unfinished preview. The preview's accessibility value is "smooth playback" once ready; the first UI
+  test waits for it, plays and pauses. The debug report says how long it took.
 - **2026-12-22 (late night): HEIC photos on the desktop.** `src/prepro/media/heif.py`: `is_heif` (extension or `ftyp`
   brand), `size` (primary item's `ispe` turned by `irot`; ffprobe only sees an iPhone photo's 512 px tiles),
   `exif_bytes` (the `Exif` item via `iinf`/`iloc`), `decode`/`open_image` (ffmpeg ≥ 7.1 → PNG, already upright;
