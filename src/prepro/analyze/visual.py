@@ -312,6 +312,30 @@ def _best_windows(fr: list[FrameStats], t0: float, t1: float, med_sharp: float) 
 
 PEAK_APART = 1.0     # seconds: peaks closer than this are one moment
 PEAK_CHANGE = 0.03   # a peak needs part of the picture to visibly change (8 grey levels): flow in a still, flat picture is noise
+PEAK_FLAT = 0.02     # a burst's flat top: frames within 2 % of its peak are the same moment, and its centre is the moment
+
+
+def _smooth(loc: np.ndarray) -> np.ndarray:
+    """Subject motion smoothed 1-2-1 over neighbouring frames, so one noisy frame can't make or move a peak (the first
+    frame has no motion measured: the second stands in for it, and it stays 0)."""
+    if len(loc) < 3:
+        return loc.copy()
+    p = np.concatenate([loc[1:2], loc[1:2], loc[1:], loc[-1:]])
+    out = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+    out[0] = loc[0]
+    return out
+
+
+def _flat_centre(loc: np.ndarray, i: int, lo: int, hi: int) -> int:
+    """The middle frame of the flat top around peak ``i`` (frames lo..hi-1 may belong to it): with two equal frames,
+    which one noise lifts is chance, but where the top is is not."""
+    floor = (1 - PEAK_FLAT) * loc[i]
+    a = b = i
+    while a - 1 >= lo and loc[a - 1] >= floor:
+        a -= 1
+    while b + 1 < hi and loc[b + 1] >= floor:
+        b += 1
+    return (a + b + 1) // 2
 
 
 def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
@@ -322,9 +346,10 @@ def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
     level for a whole stretch. Sustained action without one standout moment counts only with a still camera."""
     if len(fr) < 5:
         return []
-    loc = np.array([f.local for f in fr])
+    raw = np.array([f.local for f in fr])
     glob = float(np.median([f.mag for f in fr]))
-    med = float(np.median(loc))
+    med = float(np.median(raw))
+    loc = _smooth(raw)                     # (with ±1 grey level of noise the raw curve moved peaks on 4 of 32 test clips)
     moving = move not in ("static", "handheld")
     out = []
     for i in range(1, len(loc) - 1):
@@ -333,12 +358,12 @@ def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
         before, after = loc[max(1, i - 2):i], loc[i + 1:i + 3]          # (the first frame has no motion measured)
         if moving and ((before.size and loc[i] <= 1.4 * float(before.mean())) or loc[i] <= 1.4 * float(after.mean())):
             continue
-        out.append((loc[i], fr[i].t))
+        out.append((loc[i], fr[_flat_centre(loc, i, 1, len(loc))].t))
     if not out and move == "static" and med > 0.3 and glob < 0.1:
         # sustained subject action with a steady camera: take the strongest moment in the middle 80 %
         a, b = int(len(loc) * 0.1), max(int(len(loc) * 0.9), int(len(loc) * 0.1) + 1)
         j = a + int(np.argmax(loc[a:b]))
-        out.append((loc[j], fr[j].t))
+        out.append((loc[j], fr[_flat_centre(loc, j, a, b)].t))
     # the two strongest distinct moments: a burst spans a few analysis frames, and its neighbours are the same moment
     # (two peaks 0.25 s apart are one jump; which frame wins is down to noise)
     out.sort(reverse=True)

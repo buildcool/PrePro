@@ -21,9 +21,9 @@ from .speakers import assign_speakers
 from .speech import analyse_speech
 from .visual import analyse_video, duplicate_groups, relative_blur
 
-ANALYSIS_VERSION = 13         # 10: seats + mouth movement, a speaker per line; 11: the facecam of screen recordings;
+ANALYSIS_VERSION = 14         # 10: seats + mouth movement, a speaker per line; 11: the facecam of screen recordings;
                                # 12: photos — upright copy, EXIF time/place, sharpness, faces, striking score;
-                               # 13: two seats only when two people are on screen together
+                               # 13: two seats only when two people are on screen together; 14: steady action peaks
 Progress = Callable[[str, int, int, str], None]
 
 

@@ -83,3 +83,35 @@ def test_a_whip_at_the_end_is_a_transition_not_shake(tmp_path):
     xs = np.where(t < 2.6, 40 + 60 * t, 40 + 60 * 2.6 + 3000 * (t - 2.6))          # 100 px a frame: a blur
     s = _shot(_clip(tmp_path / "whip.mp4", xs, np.full(n, 100.0), blur=np.where(t < 2.6, 0, 100)))
     assert s.whip_out and "shaky" not in s.flags
+
+
+def _curve(local, move="static", change=0.2):
+    from types import SimpleNamespace
+
+    return [SimpleNamespace(t=round(0.25 * i, 2), local=v, mag=0.02, change=0.0 if i == 0 else change)
+            for i, v in enumerate(local)]
+
+
+def test_a_burst_with_a_flat_top_peaks_at_its_middle_whatever_the_noise():
+    """Two or three equal frames at a jump's top: which one a grey level of noise lifts is chance, where the top is is
+    not. The peak is the middle of the top, with or without the noise (the day clip VID_0010 moved 0.25 s)."""
+    from prepro.analyze.visual import _peaks
+
+    base = [0.0, 0.1, 0.12, 0.9, 0.9, 0.9, 0.2, 0.1, 0.1, 0.12, 0.1, 0.1]
+    want = _peaks(_curve(base))
+    assert want == [1.0]
+    for k in (3, 4, 5):
+        noisy = list(base)
+        noisy[k] += 0.01
+        assert _peaks(_curve(noisy)) == want, k
+
+
+def test_one_noisy_frame_in_a_pan_is_not_a_moment():
+    """While the camera pans, what's left after taking the pan out is noisy; one frame standing out is not action
+    (the plain-wall pan VID_0005 and the city pan VID_0014 had such peaks)."""
+    from prepro.analyze.visual import _peaks
+
+    pan = [0.0, 0.5, 0.55, 0.5, 0.95, 0.5, 0.52, 0.5, 0.55, 0.5, 0.5, 0.52]      # 1.9× for one frame
+    assert _peaks(_curve(pan), "pan_left") == []
+    burst = [0.0, 0.5, 0.55, 0.5, 2.0, 2.4, 2.1, 0.5, 0.55, 0.5, 0.5, 0.52]     # a real burst over several frames
+    assert _peaks(_curve(burst), "pan_left") == [1.25]

@@ -454,25 +454,45 @@ public enum VideoAnalysis {
 
     static let peakChange = 0.03
     static let peakApart = 1.0
+    static let peakFlat = 0.02
+
+    /// _smooth: subject motion smoothed 1-2-1 (the first frame has none measured: the second stands in, it stays 0).
+    static func smooth(_ loc: [Double]) -> [Double] {
+        guard loc.count >= 3 else { return loc }
+        let p = [loc[1], loc[1]] + loc[1...] + [loc[loc.count - 1]]
+        var out = (0..<loc.count).map { k in (p[k] + 2 * p[k + 1] + p[k + 2]) / 4 }
+        out[0] = loc[0]
+        return out
+    }
+
+    /// _flat_centre: the middle frame of the flat top (within peakFlat of the peak) around frame i, inside lo..<hi.
+    static func flatCentre(_ loc: [Double], _ i: Int, _ lo: Int, _ hi: Int) -> Int {
+        let floor = (1 - peakFlat) * loc[i]
+        var a = i, b = i
+        while a - 1 >= lo && loc[a - 1] >= floor { a -= 1 }
+        while b + 1 < hi && loc[b + 1] >= floor { b += 1 }
+        return (a + b + 1) / 2
+    }
 
     /// _peaks: moments of strongest subject motion, only real bursts (see the desktop's notes).
     static func peaks(_ fr: [Stats], move: String) -> [Double] {
         guard fr.count >= 5 else { return [] }
-        let loc = fr.map(\.local)
-        let glob = Py.median(fr.map(\.mag)), med = Py.median(loc)
+        let raw = fr.map(\.local)
+        let glob = Py.median(fr.map(\.mag)), med = Py.median(raw)
+        let loc = smooth(raw)
         let moving = move != "static" && move != "handheld"
         var out: [(Double, Double)] = []
         for i in 1..<(loc.count - 1) {
             guard loc[i] >= loc[i - 1] && loc[i] >= loc[i + 1] && loc[i] > max(1.4 * med, 0.15) && fr[i].change >= peakChange else { continue }
             let before = Array(loc[max(1, i - 2)..<i]), after = Array(loc[(i + 1)..<min(loc.count, i + 3)])
             if moving && ((!before.isEmpty && loc[i] <= 1.4 * mean(before)) || loc[i] <= 1.4 * mean(after)) { continue }
-            out.append((loc[i], fr[i].t))
+            out.append((loc[i], fr[flatCentre(loc, i, 1, loc.count)].t))
         }
         if out.isEmpty && move == "static" && med > 0.3 && glob < 0.1 {
             let a = Int(Double(loc.count) * 0.1), b = max(Int(Double(loc.count) * 0.9), a + 1)
             var j = a
             for i in a..<b where loc[i] > loc[j] { j = i }
-            out.append((loc[j], fr[j].t))
+            out.append((loc[j], fr[flatCentre(loc, j, a, b)].t))
         }
         // the two strongest distinct moments: peaks closer than peakApart are one burst (which frame wins is noise)
         out.sort { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1 }
