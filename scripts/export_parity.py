@@ -801,6 +801,56 @@ def revise_golden(shoot: dict) -> dict:
     return {"cases": cases}
 
 
+NOTES = ["big text: goa forever", "small text: day one", "no music", "remove the text", "no captions", "cut this",
+         "another hook", "different cover", "change song", "music quieter", "music louder", "faster", "too slow",
+         "let it breathe", "slow-mo", "zoom here", "whoosh", "meme here", "keep the pauses", "make it pop!!",
+         "hatao", "gaana badlo"]
+
+
+def notes_golden(shoot: dict) -> dict:
+    """What the desktop makes of typed notes on the reel (revise.interpret, then apply_ops, compile, mark_choices — what
+    add_comment and recompile do): each note on its own, at the cover, a photo/moment in the middle and the last one.
+    The phone's note box must answer and cut the same."""
+    from prepro import revise as R
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.brief import CreatorBrief
+    from prepro.schema.plan import Direction, PolishPlan, StoryPlan
+    from prepro.schema.timeline import Timeline
+    from prepro.timeline.compiler import compile_timeline
+
+    pa = ProjectAnalysis.model_validate(shoot["analysis"])
+    pa.root = ""
+    brief = CreatorBrief.model_validate(shoot["brief"])
+    d = Direction.model_validate(shoot["direction"])
+    story, polish = StoryPlan.model_validate(shoot["story"]), PolishPlan.model_validate(shoot["polish"])
+    base = Timeline.model_validate(shoot["timeline"])
+    pics = sorted((i for i in base.items if i.track == "V1"), key=lambda i: i.rec_in)
+    times = sorted({round(pics[0].rec_in + 0.3, 2), round(pics[len(pics) // 2].rec_in + 0.2, 2), round(pics[-1].rec_in + 0.2, 2)})
+    cases = []
+    for t in times:
+        for text in NOTES:
+            ops, reply = R.interpret(text, t, base, pa, d, story, brief.rules)
+            s2, p2, d2 = R.apply_ops(ops, story, polish, d, pa, brief)
+            tl = compile_timeline(pa, d2, s2, p2, brief)
+            R.mark_choices(tl, base, ops)
+            cases.append({"text": text, "t": t, "reply": reply, "ops": [o.model_dump(mode="json", exclude_none=True) for o in ops],
+                          "story": s2.model_dump(mode="json"), "polish": p2.model_dump(mode="json"),
+                          "direction": d2.model_dump(mode="json"), "timeline": tl.model_dump(mode="json")})
+    return {"cases": cases}
+
+
+def write_notes_goldens() -> None:
+    shoots = {"photos": json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))}
+    for case in ("day_in_life", "text_reel"):
+        shoots[case] = {k: json.loads((OUT / case / f"{k}.json").read_text(encoding="utf-8"))
+                        for k in ("analysis", "brief", "direction", "story", "polish", "timeline")}
+    for case, shoot in shoots.items():
+        g = notes_golden(shoot)
+        (OUT / case / "notes.json").write_text(json.dumps(g, indent=1, ensure_ascii=False), encoding="utf-8")
+        done = sum(1 for c in g["cases"] if c["ops"])
+        print(f"notes {case}: {done}/{len(g['cases'])} turned into edits")
+
+
 def write_revise_goldens() -> None:
     shoot = json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))
     g = revise_golden(shoot)
@@ -1131,7 +1181,7 @@ def main() -> int:
     ap.add_argument("--shoots", default=os.environ.get("PREPRO_TEST_SHOOTS") or str(Path(tempfile.gettempdir()) / "prepro-parity"))
     ap.add_argument("--photos", action="store_true", help="only the photo goldens (photos/: measures, shoot, places, faces)")
     ap.add_argument("--render", action="store_true", help="only the render goldens (render/: framing, frames, words, mix)")
-    ap.add_argument("--revise", action="store_true", help="only the review goldens (photos/revise.json: ✓/✕ on each decision)")
+    ap.add_argument("--revise", action="store_true", help="only the review goldens (<reel>/revise.json: ✓/✕ on each decision; <reel>/notes.json: typed notes)")
     ap.add_argument("--video", action="store_true", help="only the video analysis goldens (videos/: clips and what the PC sees in them)")
     ap.add_argument("--shoot", action="store_true", help="only the video shoot golden (dayshoot/: footage and the whole analysis)")
     ap.add_argument("--sound", action="store_true", help="only the clip sound goldens (sounds/: speech found, the sound report)")
@@ -1154,6 +1204,7 @@ def main() -> int:
         return 0
     if args.revise:
         write_revise_goldens()
+        write_notes_goldens()
         return 0
     if args.video:
         write_video_goldens()
@@ -1224,6 +1275,7 @@ def main() -> int:
     write_render_goldens()                            # after the photos: the reel it renders is the test shoot's
     write_direction_goldens()
     write_revise_goldens()
+    write_notes_goldens()
     write_video_goldens()
     write_video_frames_goldens()
     write_sound_goldens()

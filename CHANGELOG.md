@@ -4,6 +4,14 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 
 ## [Unreleased]
 
+### Fixed
+- Typed notes now say what really happens on a cut on the beat (a photo reel, a day in my life, your words on video).
+  "Faster" and "let it breathe" change how many beats a shot holds, so it still lands on the beat; they used to reply
+  "Shortened this shot by 40 %" while the shot stayed the same length. A photo with words on it says it stays until
+  they can be read, a clip that can't be held longer says so (instead of ending off the beat), slow-mo on a photo says
+  it needs video, "different cover" picks another cover, and "cut this" on the closing loop takes the loop out
+  instead of calling it the hook.
+
 ## [0.13.0] — 2026-12-22
 ### Added
 - **iPhone: reels from videos.** Pick the clips of a day (and a song) and the phone cuts a *day in my life* in the

@@ -147,6 +147,12 @@ def _insert_moment(s: StoryPlan, pa: ProjectAnalysis, ref: str) -> None:
         s.items[1].role = "moment"
 
 
+def _beats_after(beats: int, factor: float) -> int:
+    """A shot on a cut on the beat made faster (factor < 1: half its beats, at least one) or held longer (half as many
+    again, at least one more) — it still lands on the beat."""
+    return max(1, beats // 2) if factor < 1 else beats + max(1, beats // 2)
+
+
 def _taken(pa: ProjectAnalysis, ref: str) -> float:
     from .analyze import clock
 
@@ -321,6 +327,8 @@ def apply_ops(ops: list[Op], story: StoryPlan, polish: PolishPlan, d: Direction,
             p.effects = [c for c in p.effects if c.at not in (o.ref, f"before:{o.ref}")]
             if _is_reel(s):
                 _reel_rhythm(s)
+        elif o.op == "trim" and o.ref and (k := _find(s, o.ref)) is not None and s.items[k].beats and isinstance(o.value, (int, float)):
+            s.items[k].beats = _beats_after(s.items[k].beats, float(o.value))   # on the beat: whole beats, fewer or more
         elif o.op == "trim" and o.ref:
             k = _find(s, o.ref)
             _, shot = _seg_or_shot(pa, o.ref)
@@ -417,6 +425,10 @@ def _music_at(tl: Timeline, t: float) -> Suggestion | None:
     return max(ms, key=lambda s: s.t or 0) if ms else None
 
 
+def _n_beats(n: int) -> str:
+    return f"{n} beat" + ("" if n == 1 else "s")
+
+
 def _mmss(t: float) -> str:
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
@@ -462,6 +474,8 @@ def interpret(text: str, t: float, tl: Timeline, pa: ProjectAnalysis, d: Directi
 
     if re.search(r"\b(cut|remove|delete|drop|skip|hatao|nikalo|kaat|kaato|kato)\b", low) and not typ:
         ref = seg_ref or (pic.ref if pic else None)
+        if pic is not None and pic.role == "loop" and not seg_ref and any(sg.payload.get("key") == f"loop:{pic.ref}" for sg in tl.suggestions):
+            return [Op(op="reject", key=f"loop:{pic.ref}", why=text)], "Took out the loop back to the cover — the reel ends on its last photo."
         if ref and not ref.startswith("fx:"):
             seg, _ = _seg_or_shot(pa, ref)
             what = f"“{seg.text[:50]}”" if seg else "this shot"
@@ -473,14 +487,15 @@ def interpret(text: str, t: float, tl: Timeline, pa: ProjectAnalysis, d: Directi
             return [Op(op="reject", key=ref, why=text)], "Removed it."
         return [], "Nothing to cut at this point."
 
-    if re.search(r"\b(another|different|better|change|other|swap)\b.*\bhook\b|\bhook\b.*\b(another|different|better|change)\b", low):
+    if re.search(r"\b(another|different|better|change|other|swap)\b.*\b(hook|cover)\b|\b(hook|cover)\b.*\b(another|different|better|change)\b", low):
         cur = story.items[0].ref if story.items else None
         alt = next((h for h in d.hooks if h.refs and h.refs[0] != cur), None)
+        word = "cover" if _is_reel(story) else "hook"
         if alt:
-            note = " Note: your brief chose the hook — delete this comment to go back." if any(r.kind == "hook" for r in rules) else ""
-            return [Op(op="hook", value=alt.id, why=text)], (f"Switched the hook to {alt.kind.replace('_', ' ')}"
+            note = f" Note: your brief chose the {word} — delete this comment to go back." if any(r.kind == "hook" for r in rules) else ""
+            return [Op(op="hook", value=alt.id, why=text)], (f"Switched the {word} to {alt.kind.replace('_', ' ')}"
                                                              + (f" (“{alt.text_hook}”)" if alt.text_hook else "") + "." + note)
-        return [], "There is no other hook option in this footage."
+        return [], f"There is no other {word} option in this footage."
 
     if typ == "music":
         ms = _music_at(tl, t)
@@ -502,13 +517,36 @@ def interpret(text: str, t: float, tl: Timeline, pa: ProjectAnalysis, d: Directi
             v = 3.0 if up else -3.0
             return [Op(op="music_gain", ref=secs, value=v, why=text)], f"Music {'+' if v > 0 else ''}{v:g} dB here."
 
-    if re.search(r"\b(faster|too slow|speed (it )?up|tighter|tighten|drags?|dragging|boring|jaldi|tez)\b", low):
+    on_beat = next((it.beats for it in story.items if it.ref == shot_ref and it.beats), None) if shot_ref else None
+    faster = re.search(r"\b(faster|too slow|speed (it )?up|tighter|tighten|drags?|dragging|boring|jaldi|tez)\b", low) is not None
+    slower = not faster and re.search(r"\b(slower|too fast|breathe|let it breathe|hold|longer|ruk|ruko)\b", low) is not None
+    if (faster or slower) and shot_ref and on_beat and pic is not None:
+        # a cut on the beat: the shot holds whole beats — say what really happens, and when it can't
+        if pic.role == "loop":
+            return [], "That is the loop back to the cover — it holds one count so the reel replays without a seam. Say “cut this” to take it out."
+        if faster and on_beat == 1:
+            return [], "This shot already holds a single beat — say “cut this” to drop it."
+        n = _beats_after(on_beat, 0.6 if faster else 1.5)
+        est = (pic.rec_out - pic.rec_in) * n / on_beat
+        shot = pa.shot(shot_ref)
+        if pa.asset(shot.asset_id).info.is_image:
+            line = next((i.text for i in tl.items if i.kind == "text" and i.text and i.rec_in - 0.05 <= pic.rec_in < i.rec_out), None)
+            if faster and line and est < 0.75 + len(line.split()) / 3.0 - 1e-3:
+                return [], f"This photo carries words (“{line[:40]}”), so it stays until they can be read."
+        elif slower and est > shot.t1 - shot.t0 + 0.05:
+            return [], f"This clip is only {shot.t1 - shot.t0:.1f} s long, so it can't hold any longer."
+        return [Op(op="trim", ref=shot_ref, value=0.6 if faster else 1.5, why=text)], f"This shot now holds {_n_beats(n)} instead of {on_beat}, still on the beat."
+
+    if faster:
         if shot_ref and not (speech and speech.role != "natural"):
             return [Op(op="trim", ref=shot_ref, value=0.6, why=text)], "Shortened this shot by 40 %."
         return [], "This is talking — I won't speed up speech. Say “cut this” to drop the line, or comment on a B-roll shot."
 
-    if re.search(r"\b(slower|too fast|breathe|let it breathe|hold|longer|ruk|ruko)\b", low) and shot_ref:
+    if slower and shot_ref:
         return [Op(op="trim", ref=shot_ref, value=1.5, why=text)], "Held this shot 50 % longer."
+
+    if typ == "speed" and shot_ref and pa.asset(pa.shot(shot_ref).asset_id).info.is_image:
+        return [], "Slow-mo needs video — this is a photo. Say “let it breathe” to hold it longer."
 
     if typ == "speed" and shot_ref:
         cue = EffectCue(type="speed", at=shot_ref, value=0.5, why="your note: slow-mo")
