@@ -25,10 +25,11 @@ final class ReelTests: XCTestCase {
 }
 
 /// ✓/✕ on the phone: turning "photos move like a camera" off cuts the reel again with still photos, and back on; then
-/// a typed note.
+/// a typed note. At a large accessibility text size, so every control must still be reachable and tappable.
 final class ReviewTests: XCTestCase {
     func testADecisionTurnsOffAndBackOn() {
         let app = XCUIApplication()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
         let sample = app.buttons["sample-reel"]
         XCTAssertTrue(sample.waitForExistence(timeout: 20))
@@ -45,7 +46,7 @@ final class ReviewTests: XCTestCase {
     /// the note brings the music back.
     private func note(_ app: XCUIApplication) {
         let field = app.textFields["note-field"]
-        for _ in 0..<8 where !field.isHittable { app.swipeUp() }
+        for _ in 0..<16 where !field.isHittable { app.swipeUp() }
         XCTAssertTrue(field.waitForExistence(timeout: 60), "the note box should be under the decisions")
         let music = app.buttons["decision-music:reel"]
         let hadMusic = music.exists && (music.value as? String) == "on"
@@ -57,7 +58,7 @@ final class ReviewTests: XCTestCase {
         let off = expectation(for: NSPredicate(format: "value == 'off'"), evaluatedWith: music)
         wait(for: [off], timeout: 300)
         let delete = row.buttons["Delete this note"].exists ? row.buttons["Delete this note"] : app.buttons["Delete this note"]
-        for _ in 0..<8 where !delete.isHittable { app.swipeUp() }
+        for _ in 0..<16 where !delete.isHittable { app.swipeUp() }
         let ready = expectation(for: NSPredicate(format: "isEnabled == true AND isHittable == true"), evaluatedWith: delete)
         wait(for: [ready], timeout: 120)
         delete.tap()
@@ -69,7 +70,7 @@ final class ReviewTests: XCTestCase {
     /// waits for its new value; on a miss, says what the app shows.
     private func flip(_ app: XCUIApplication, to value: String) {
         let motion = app.buttons["decision-photomotion"]
-        for _ in 0..<8 where !motion.isHittable { app.swipeUp() }
+        for _ in 0..<16 where !motion.isHittable { app.swipeUp() }
         let ready = expectation(for: NSPredicate(format: "isEnabled == true AND isHittable == true"), evaluatedWith: motion)
         wait(for: [ready], timeout: 120)
         motion.tap()
