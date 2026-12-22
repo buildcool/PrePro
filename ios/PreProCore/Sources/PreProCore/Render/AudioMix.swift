@@ -15,7 +15,7 @@ public enum AudioMix {
         do {
             file = try AVAudioFile(forReading: url)
         } catch {
-            throw AudioDecoderError.unreadable(error.localizedDescription)
+            return try decodeTrack(url, start: start, duration: duration)     // a video's sound (.MOV, .mp4)
         }
         let format = file.processingFormat                     // float32, one buffer per channel
         let src = format.sampleRate
@@ -41,6 +41,67 @@ public enum AudioMix {
         if abs(src - rate) >= 0.5 {
             chans = try chans.map { try AudioDecoder.resample($0, from: src, to: rate) }
         }
+        if chans.count == 1 { chans.append(chans[0]) }
+        return chans.map { (ch: [Float]) -> [Float] in
+            if ch.count >= want { return Array(ch.prefix(want)) }
+            return ch + [Float](repeating: 0, count: want - ch.count)
+        }
+    }
+
+    /// The sound track of a video, [start, start + duration) as 48 kHz stereo float: read whole by AVAssetReader at the
+    /// file's own rate, cut to the sample by the buffers' own times, then resampled — as ffmpeg cuts with `-ss` and
+    /// then resamples. A clip with no sound gives silence.
+    static func decodeTrack(_ url: URL, start: Double, duration: Double) throws -> [[Float]] {
+        let want = Int((duration * rate).rounded())
+        let silence = [[Float]](repeating: [Float](repeating: 0, count: want), count: 2)
+        let asset = AVURLAsset(url: url)
+        guard let track = asset.tracks(withMediaType: .audio).first else { return silence }
+        let reader: AVAssetReader
+        do {
+            reader = try AVAssetReader(asset: asset)
+        } catch {
+            throw AudioDecoderError.unreadable(error.localizedDescription)
+        }
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true,
+            AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false,
+        ])
+        output.alwaysCopiesSampleData = false
+        reader.add(output)
+        guard reader.startReading() else { throw AudioDecoderError.unreadable(reader.error?.localizedDescription ?? "the sound track") }
+        defer { reader.cancelReading() }
+        var native = 0.0, channels = 1
+        var chans: [[Float]] = []
+        var started = false, pos = 0, from = 0, upto = Int.max      // sample counts from the first buffer's own time
+        while let sb = output.copyNextSampleBuffer() {
+            guard let fmt = CMSampleBufferGetFormatDescription(sb),
+                  let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(fmt)?.pointee,
+                  let block = CMSampleBufferGetDataBuffer(sb) else { continue }
+            if !started {
+                started = true
+                native = asbd.mSampleRate
+                channels = max(1, Int(asbd.mChannelsPerFrame))
+                chans = [[Float]](repeating: [], count: min(2, channels))
+                let t0 = Int((CMSampleBufferGetPresentationTimeStamp(sb).seconds * native).rounded())
+                from = Int((max(0, start) * native).rounded()) - t0
+                upto = from + Int((duration * native).rounded(.up)) + 1
+                if from < 0 {                                           // asked for sound from before the track starts
+                    for c in 0..<chans.count { chans[c] = [Float](repeating: 0, count: -from) }
+                }
+            }
+            let count = CMBlockBufferGetDataLength(block) / MemoryLayout<Float>.size
+            var f = [Float](repeating: 0, count: count)
+            let status = f.withUnsafeMutableBytes { CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: count * 4, destination: $0.baseAddress!) }
+            guard status == kCMBlockBufferNoErr else { continue }
+            let frames = count / channels
+            for i in 0..<frames where pos + i >= from && pos + i < upto {
+                for c in 0..<chans.count { chans[c].append(f[i * channels + c]) }
+            }
+            pos += frames
+            if pos >= upto { break }
+        }
+        guard native > 0, !chans.isEmpty, !chans[0].isEmpty else { return silence }
+        if abs(native - rate) >= 0.5 { chans = try chans.map { try AudioDecoder.resample($0, from: native, to: rate) } }
         if chans.count == 1 { chans.append(chans[0]) }
         return chans.map { (ch: [Float]) -> [Float] in
             if ch.count >= want { return Array(ch.prefix(want)) }

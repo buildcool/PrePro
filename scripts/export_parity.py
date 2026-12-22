@@ -514,6 +514,33 @@ def render_mix_golden(shoot: dict) -> dict:
             "rms_db": [round(float(20 * np.log10(max(v, 1e-9))), 2) for v in rms]}
 
 
+def natural_mix_golden() -> dict:
+    """The day-in-life reel's own sound as the desktop mixes it (render.mix_audio, without the song): each clip's sound
+    under its picture, faded, at its gain, brought to −14 LUFS — read from the day shoot's footage (the same files the
+    reel was cut from). Its loudness before and after, the gain, the true peak and the level every 100 ms."""
+    import numpy as np
+    import soundfile as sf
+
+    from prepro.export.render import SR, mix_audio
+    from prepro.project import Project
+    from prepro.schema.analysis import ProjectAnalysis
+    from prepro.schema.timeline import Timeline
+
+    tl = Timeline.model_validate_json((OUT / "day_in_life" / "timeline.json").read_text(encoding="utf-8"))
+    pa = ProjectAnalysis.model_validate_json((OUT / "day_in_life" / "analysis.json").read_text(encoding="utf-8"))
+    root = OUT / "dayshoot"
+    pa.root = str(root)
+    with tempfile.TemporaryDirectory() as td:
+        got: dict = {}
+        lufs, tp, _sm = mix_audio(pa, Project(root), tl, Path(td) / "mix.wav", music=False, info=got)
+        y, _sr = sf.read(str(Path(td) / "mix.wav"), dtype="float64")
+    hop = SR // 10
+    k = len(y) // hop
+    rms = np.sqrt((y[: k * hop].reshape(k, hop, 2) ** 2).mean(axis=(1, 2)))
+    return {"rate": SR, "duration": tl.duration, "samples": len(y), "lufs_in": got["lufs_in"], "gain_db": float(20 * np.log10(got["gain"])),
+            "lufs": lufs, "true_peak": tp, "rms_db": [round(float(20 * np.log10(max(v, 1e-9))), 2) for v in rms]}
+
+
 def video_windows_golden() -> dict:
     """Where each video clip of the cut timelines is framed, frame by frame: the part of the source ``crop_window`` says is
     on screen (the window ffmpeg's crop shows; tests/unit/test_video_framing.py checks that on real renders). Times
@@ -722,6 +749,9 @@ def write_render_goldens() -> None:
     vr = video_render_golden()
     (out / "video_render.json").write_text(json.dumps(vr), encoding="utf-8")
     print(f"video render: {len(vr['cases'])} pieces drawn as the desktop draws them")
+    nat = natural_mix_golden()
+    (out / "natural_mix.json").write_text(json.dumps(nat), encoding="utf-8")
+    print(f"natural mix: {nat['lufs_in']:.2f} LUFS in, {nat['lufs']} out")
     shoot = json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))
     frames = render_frames_golden(shoot)
     (out / "frames.json").write_text(json.dumps(frames, indent=1), encoding="utf-8")
