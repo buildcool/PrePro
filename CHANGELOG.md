@@ -3,6 +3,8 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+
+## [0.13.0] — 2026-12-22
 ### Added
 - **iPhone: reels from videos.** Pick the clips of a day (and a song) and the phone cuts a *day in my life* in the
   order it happened, on the beat, with the clips' own sound under the song; type lines and they go on your clips as
@@ -30,6 +32,11 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   even one in 4:2:0 video). The render was right; the phone, which draws that model, now shows exactly the same
   frames.
 - **A music decision says where the song starts once**, not twice ("starts at 14.4s, the drop; starts at 14.4s …").
+- **iPhone: a clip's brightness matches the desktop's.** Untagged clips were read with older (BT.601) colours, which
+  shifted saturated colours by a few levels; every test clip now matches the desktop render within 0.4 levels.
+- **iPhone: iPad.** The app runs on iPad in every orientation, with the reel beside its decisions and keyboard keys
+  (Space plays, ← → step, ⌘E makes the video); exports keep going for a while if you switch apps; a light tap on
+  each decision you change.
 
 ## [0.12.5] — 2026-12-22
 ### Fixed

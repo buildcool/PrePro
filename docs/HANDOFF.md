@@ -6,6 +6,8 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-22 (evening): v0.13.0 released from 27b60e1+docs, everything green (Ubuntu, Windows, UI, iOS with UI
+  tests and the iPad check; iPhone test build 50).** Earlier the same day:
 - **2026-12-22: v0.12.5 released; M2 (video reels on the phone) built, waiting for the Mac's verdict.** Plan:
   `docs/ROADMAP.md` (phases A–E). Done on `dev`/`wip/render` since v0.12.5:
   - **B1 video frames:** `Render/VideoFrame.pick` = ffmpeg's frame choice (`-ss`, `setpts`, `fps`; verified exact on
@@ -42,8 +44,13 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     give flow anything. A texture mask (gradient ≥6, dilated 3) steadied VID_0006 but unsettled VID_0004; the rest
     are near-ties at a threshold. Left as is (the parity test tolerates those clips); a real fix needs moments ranked
     over a burst, not one frame.
-  - **Next:** confirm the colour fix on the Mac; release v0.13.0 (Wi-Fi review, first run, shortcuts, lighter mode,
-    iPhone video reels); B4 (AVComposition live preview); iPad layout.
+  - Confirmed on the Mac (27b60e1): 72 engine tests pass; video frames 0.06–0.34 levels from the desktop; the app's
+    UI tests pass, sample video reel included (the UI step takes about an hour on the simulator). iPad: app on iPad
+    in all orientations, reel beside decisions, keys; CI saves an iPad screenshot (artifact `PrePro-ipad-<run>`;
+    artifact downloads are blocked from the cloud container, open it on GitHub).
+  - **Next:** B4 (AVComposition live preview for video reels, smoother than drawing each frame); Dynamic Type and
+    VoiceOver pass on a device; heat/low-power lighter analysis on the phone; Phase D steadiness (rank moments over
+    a burst); then E (M3 AI editor on the phone).
 - **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
   - Desktop (CHANGELOG "Unreleased"):
     - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a
