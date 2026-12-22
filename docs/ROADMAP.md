@@ -9,15 +9,18 @@ The bar does not change: think like the world's best professional editor. Nothin
 (ghinn, chhidh). Every decision carries its reason and can be turned off. Footage never leaves the device; only text
 and thumbnails go to an AI, never file names, paths or exact GPS.
 
-## Where it stands
-- **Desktop (Windows, Linux):** v0.12.4. Photo reels, day in my life, your words on video, talking formats,
-  podcasts, gaming, exports to Premiere/Resolve/phone apps. Unreleased on `dev`: push-ins that zoom on their
-  subject, reframing that pans like a camera operator, two distinct action moments per clip.
-- **iPhone:** M1 (photo reels) is done in the test build: read and judge photos, cut, play live, export 1080×1920,
-  ✓/✕ on every decision. M2's engine is ported and checked against the desktop (video analysis, a clip's sound,
-  the day shoot, the two video formats' timelines, video framing). Not yet: drawing video frames into the export,
-  the clips' own sound in the mix, and the app screens for video.
-- **iPad, Mac, Android, web:** nothing specific yet. The iPhone app runs on iPad as a stretched phone app.
+## Where it stands (updated 2026-12-22, evening)
+- **Desktop (Windows, Linux):** v0.12.5 released. On `dev`, green on Ubuntu and Windows, for v0.13.0: Wi-Fi review
+  from any phone, the sample shoot and drag-and-drop on first run, review keyboard shortcuts, lighter-PC mode.
+- **iPhone:** M1 done. M2: video frames in the export match the desktop's (0.1–0.3 levels on every test clip, after
+  the crop-corner and BT.709 fixes), clip sound matches exactly, the video reel screen with a sample day is built;
+  its first UI run is pending. All 72 engine tests pass on the Mac.
+- **iPad:** the app runs on iPad in every orientation, with the reel beside its decisions and keyboard keys (Space,
+  ← →, ⌘E); CI saves an iPad screenshot. **Any phone:** review over Wi-Fi in the browser.
+
+Done: A1–A3, B1–B3, Wi-Fi review (C), desktop first run and shortcuts (C), lighter-PC mode (C), iPad layout (C,
+first pass), iPhone haptics and background export (C, part). Next: B4 (AVComposition live preview), v0.13.0, the
+rest of C (Dynamic Type check, share to Reels/Shorts, heat), then D.
 
 ## Phase A: green and shipped (now)
 1. **iOS CI green.** All 66 engine tests pass on the Mac; one simulator test (turn a decision off and back on)
