@@ -26,8 +26,10 @@ public final class VideoStream: @unchecked Sendable {
     var ended = false
     var position = -1
 
-    /// `format`: BGRA for drawing, or the decoder's own 4:2:0 (the tests read a frame's brightness from it).
-    init(_ source: VideoFrames.Source, srcIn: Double, speed: Double, count: Int, fps: Double, format: OSType = kCVPixelFormatType_32BGRA) {
+    /// `format`: the decoder's own 4:2:0, for drawing (turned into colour by `upright`, with the clip's matrix) and for
+    /// the tests that read a frame's brightness from it.
+    init(_ source: VideoFrames.Source, srcIn: Double, speed: Double, count: Int, fps: Double,
+         format: OSType = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange) {
         self.source = source
         picker = VideoFrame.Picker(scale: Int64(source.scale), srcIn: srcIn, speed: speed, fps: fps)
         self.srcIn = srcIn
@@ -97,9 +99,13 @@ public final class VideoStream: @unchecked Sendable {
 
     static let context = CIContext(options: [.workingColorSpace: NSNull(), .outputColorSpace: NSNull(), .cacheIntermediates: false])
 
-    /// A BGRA frame turned upright (the clip's rotation), as an sRGB image: the decoder's colours as they are, so the
-    /// reel keeps the clip's look.
+    /// A frame turned upright (the clip's rotation), as an sRGB image: the clip's colours as they are, so the reel keeps
+    /// its look. A clip with no colour tag is read as BT.709, the matrix the export writes: its brightness then comes
+    /// through unchanged, as ffmpeg (which crops and scales the YUV itself) keeps it.
     func upright(_ buffer: CVPixelBuffer) -> CGImage? {
+        if source.untagged, CVPixelBufferGetPlaneCount(buffer) > 0 {
+            CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
+        }
         var ci = CIImage(cvPixelBuffer: buffer)
         if source.rotation != 0, let o = CGImagePropertyOrientation(rawValue: [1, 6, 3, 8][source.rotation]) { ci = ci.oriented(o) }
         let e = ci.extent

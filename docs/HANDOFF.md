@@ -31,9 +31,19 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     `crop_window` and `VideoFrame.window` now do the same for still crops and pans (`_crop_corner`, numbers as the
     filter text writes them). Zooms stay the smooth model (within a pixel of ffmpeg's whole-pixel steps; a step model
     fitted push-ins better but pull-outs worse). Mono clip sound upmixes at √½ per side like `-ac 2`.
-  - iOS run on 75974d9: 72 tests, 11 failures, all in the frame and clip-sound parity fixed by d8423be (simulated
-    in Python against the stored ffmpeg frames: 0.2–0.6 levels). **Next:** confirm on the Mac; B4 (AVComposition live
-    preview); keyboard shortcuts in the desktop review; iPad layout.
+  - iOS run on d8423be: 72 tests, 6 failures. Clip sound now exact (−26.227 both); pan, push-in, pull-out and
+    rotated frames pass (0.7–1.9). Left: `still_crop` (3.07) and `half_speed` (4.6–5.6), both untagged 640×360
+    clips: Apple's decoder converts untagged SD with BT.601 while ffmpeg keeps the YUV (brightness passes through).
+    The phone now reads the decoder's 4:2:0 and tags untagged clips BT.709 before Core Image (`Source.untagged`).
+  - Desktop review keyboard shortcuts (Space/K, ←/→ J/L, ↑/↓, A/X, ?) and lighter-PC mode (Settings → Rendering;
+    auto under 8 GB or ≤4 cores: one job at a time, 360p previews, below-normal priority; same cut and export).
+  - **Phase D finding (action moments):** 4 of 16 day-shoot clips change their moments under ±1 level of noise. The
+    `local` motion measure (99.5th percentile of the flow residual) is the noisy part, not the ranking: flat areas
+    give flow anything. A texture mask (gradient ≥6, dilated 3) steadied VID_0006 but unsettled VID_0004; the rest
+    are near-ties at a threshold. Left as is (the parity test tolerates those clips); a real fix needs moments ranked
+    over a burst, not one frame.
+  - **Next:** confirm the colour fix on the Mac; release v0.13.0 (Wi-Fi review, first run, shortcuts, lighter mode,
+    iPhone video reels); B4 (AVComposition live preview); iPad layout.
 - **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
   - Desktop (CHANGELOG "Unreleased"):
     - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a

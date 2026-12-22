@@ -50,6 +50,9 @@ public enum VideoFrames {
         let rotation: Int                                       // quarter turns clockwise to show it upright
         let stored: (w: Int, h: Int)
         let scale: Int32                                        // the track's ticks a second (ffmpeg's time base)
+        /// The clip says nothing of its colours (no YCbCr matrix tag). ffmpeg keeps such a clip's brightness as it is;
+        /// Apple's decoder guesses BT.601 for standard definition, which shifts the brightness of saturated colours.
+        let untagged: Bool
 
         init(_ url: URL) async throws {
             asset = AVURLAsset(url: url)
@@ -60,6 +63,8 @@ public enum VideoFrames {
                 track = t
                 let (size, transform, rate, ticks) = try await t.load(.naturalSize, .preferredTransform, .nominalFrameRate, .naturalTimeScale)
                 scale = ticks
+                let formats = try await t.load(.formatDescriptions)
+                untagged = formats.first.map { CMFormatDescriptionGetExtension($0, extensionKey: kCMFormatDescriptionExtension_YCbCrMatrix) == nil } ?? true
                 duration = try await asset.load(.duration).seconds
                 fps = Double(rate)
                 stored = (Int(size.width.rounded()), Int(size.height.rounded()))
