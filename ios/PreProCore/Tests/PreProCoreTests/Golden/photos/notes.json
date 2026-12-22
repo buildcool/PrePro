@@ -5005,7 +5005,7 @@
   {
    "text": "cut this",
    "t": 0.3,
-   "reply": "That is the hook — pick another hook instead of cutting it (say “another hook”).",
+   "reply": "That is the cover — pick another cover instead of cutting it (say “another cover”).",
    "ops": [],
    "story": {
     "direction_id": "d1",
@@ -19787,7 +19787,7 @@
   {
    "text": "hatao",
    "t": 0.3,
-   "reply": "That is the hook — pick another hook instead of cutting it (say “another hook”).",
+   "reply": "That is the cover — pick another cover instead of cutting it (say “another cover”).",
    "ops": [],
    "story": {
     "direction_id": "d1",

@@ -480,7 +480,8 @@ def interpret(text: str, t: float, tl: Timeline, pa: ProjectAnalysis, d: Directi
             seg, _ = _seg_or_shot(pa, ref)
             what = f"“{seg.text[:50]}”" if seg else "this shot"
             if story.items and story.items[0].ref == ref:
-                return [], "That is the hook — pick another hook instead of cutting it (say “another hook”)."
+                word = "cover" if _is_reel(story) else "hook"
+                return [], f"That is the {word} — pick another {word} instead of cutting it (say “another {word}”)."
             must = any(r.kind == "must_include" and r.target == ref for r in rules)
             return [Op(op="drop", ref=ref, why=text)], f"Cut {what}." + (" Note: your brief said to keep it." if must else "")
         if ref and ref.startswith("fx:"):

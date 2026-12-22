@@ -23,7 +23,8 @@ struct ReelResult {
     var playback: ReelPlayback
     var base: (story: StoryPlan, polish: PolishPlan, direction: Direction, timeline: Timeline)
     var files: [String: URL]                       // asset id → its working copy (and the song) on this phone
-    var ops: [Revise.Op] = []                      // the creator's ✓/✕, replayed on the base plans
+    var ops: [Revise.Op] = []                      // the creator's ✓/✕ and typed notes, replayed on the base plans
+    var notes: [ReelNote] = []                     // what the creator typed, with PrePro's answer
     var brief: CreatorBrief = .empty               // your lines, kept through every re-cut
 
     /// What draws the reel: photos from their working copies, video clips straight from their files (read ahead).
@@ -32,6 +33,15 @@ struct ReelResult {
         await r.prepareVideos()
         return r
     }
+}
+
+/// A typed note at a point of the reel and what PrePro did about it (the desktop's timeline comments).
+struct ReelNote: Identifiable {
+    let id: String                                 // c1, c2 … (its edits carry it)
+    let text: String
+    let t: Double
+    let reply: String
+    let understood: Bool
 }
 
 /// Picks photos and a song, reads and measures every photo on the phone, and cuts the reel with PreProCore — the
@@ -103,13 +113,48 @@ final class ReelMaker {
     /// ✓/✕ on one decision: turned off (an optional one taken), or back as PrePro had it; the reel is cut again from
     /// the brain's plans with every choice so far (the desktop's revise), and the preview and the video follow.
     func toggle(_ s: Suggestion) async {
-        guard var r = result, let key = s.key, !busy else { return }
+        guard let r = result, let key = s.key, !busy else { return }
         var ops = r.ops
         if let i = ops.firstIndex(where: { $0.key == key }) {
             ops.remove(at: i)                                           // undo: back as PrePro had it
         } else {
             ops.append(Revise.Op(s.status == "optional" ? "accept" : "reject", key))
         }
+        await recut(ops)
+    }
+
+    /// A typed note at time t ("faster", "no music", "big text: …"): PrePro answers in a line and, when it can, cuts
+    /// the reel again with it — rules on the phone, offline. A note it can't act on stays listed with the reason.
+    func note(_ text: String, at t: Double) async {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var r = result, !text.isEmpty, !busy else { return }
+        let n = (r.notes.compactMap { Int($0.id.dropFirst()) }.max() ?? 0) + 1
+        let id = "c\(n)"
+        let answer = Notes.interpret(text, at: t, timeline: r.timeline, analysis: r.analysis, direction: r.direction, story: r.story,
+                                     rules: r.brief.rules)
+        let ops = answer.ops.map { o -> Revise.Op in
+            var o = o
+            o.commentId = id
+            return o
+        }
+        r.notes.append(ReelNote(id: id, text: text, t: (t * 100).rounded() / 100, reply: answer.reply, understood: !ops.isEmpty))
+        result = r
+        if !ops.isEmpty { await recut(r.ops + ops) }
+    }
+
+    /// A note deleted: its edits come out and the reel is cut again without them.
+    func removeNote(_ id: String) async {
+        guard var r = result, !busy else { return }
+        r.notes.removeAll { $0.id == id }
+        result = r
+        let ops = r.ops.filter { $0.commentId != id }
+        if ops.count != r.ops.count { await recut(ops) }
+    }
+
+    /// The reel cut again from the brain's plans with every choice and note so far (the desktop's revise); the
+    /// preview and the video follow.
+    private func recut(_ ops: [Revise.Op]) async {
+        guard var r = result else { return }
         status = "Cutting the reel again…"
         let base = r.base, pa = r.analysis, choices = ops, brief = r.brief
         let outcome = await Task.detached(priority: .userInitiated) {
@@ -219,7 +264,8 @@ final class ReelMaker {
         } else {
             lines.append("Video: not made")
         }
-        lines.append("Your choices: " + (r.ops.isEmpty ? "none" : r.ops.map { "\($0.op) \($0.key)" }.joined(separator: ", ")))
+        lines.append("Your choices: " + (r.ops.isEmpty ? "none" : r.ops.map { "\($0.op) \($0.key.isEmpty ? ($0.ref ?? "") : $0.key)" }.joined(separator: ", ")))
+        lines.append("Your notes: " + (r.notes.isEmpty ? "none" : r.notes.map { "“\($0.text)” → \($0.reply)" }.joined(separator: " · ")))
         lines.append("Decisions:")
         for s in r.timeline.suggestions {
             var why = s.reason
@@ -363,6 +409,7 @@ struct ReelView: View {
     let result: ReelResult
     let maker: ReelMaker
     @Environment(\.horizontalSizeClass) private var size
+    @State private var draft = ""
 
     func asset(_ ref: String) -> String { String(ref.split(separator: ".").first ?? "") }
 
@@ -405,6 +452,56 @@ struct ReelView: View {
         .accessibilityIdentifier("reel-cover")
     }
 
+    @ViewBuilder var notes: some View {
+        Text("Your notes").font(.subheadline.weight(.semibold)).padding(.top, 8)
+        Text("Pause where you want a change and type it: “faster”, “let it breathe”, “no music”, “music quieter”, “change song”, "
+             + "“another cover”, “cut this”, “big text: …”.")
+            .font(.footnote).foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+            TextField("A note at this point of the reel", text: $draft)
+                .textFieldStyle(.roundedBorder)
+                .submitLabel(.send)
+                .onSubmit(send)
+                .accessibilityIdentifier("note-field")
+            Button("Add", action: send)
+                .buttonStyle(.borderedProminent).tint(.prepro)
+                .disabled(maker.busy || draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityIdentifier("note-add")
+        }
+        ForEach(result.notes.reversed()) { n in
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: n.understood ? "text.bubble.fill" : "questionmark.bubble")
+                    .foregroundStyle(n.understood ? Color.prepro : Color.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(Self.clock(n.t)) · “\(n.text)”").font(.footnote.weight(.semibold))
+                    Text(n.reply).font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    Task { await maker.removeNote(n.id) }
+                } label: {
+                    Image(systemName: "xmark.circle").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .disabled(maker.busy)
+                .accessibilityLabel("Delete this note")
+                .accessibilityHint(n.understood ? "Its change comes out of the reel" : "")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("note-\(n.id)")
+        }
+    }
+
+    static func clock(_ t: Double) -> String { String(format: "%d:%04.1f", Int(t / 60), t.truncatingRemainder(dividingBy: 60)) }
+
+    func send() {
+        let text = draft
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty, !maker.busy else { return }
+        let t = result.playback.time(at: Date())
+        draft = ""
+        Task { await maker.note(text, at: t) }
+    }
+
     @ViewBuilder var decisions: some View {
         Text("What PrePro decided").font(.subheadline.weight(.semibold))
         Text("Tap a decision to turn it off, or an optional one to take it; tap again to undo. The reel is cut again.")
@@ -430,5 +527,6 @@ struct ReelView: View {
             .sensoryFeedback(.selection, trigger: s.status)
             .accessibilityIdentifier("decision-\(s.key ?? s.id)")
         }
+        notes
     }
 }

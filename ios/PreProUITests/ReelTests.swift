@@ -24,7 +24,8 @@ final class ReelTests: XCTestCase {
     }
 }
 
-/// ✓/✕ on the phone: turning "photos move like a camera" off cuts the reel again with still photos, and back on.
+/// ✓/✕ on the phone: turning "photos move like a camera" off cuts the reel again with still photos, and back on; then
+/// a typed note.
 final class ReviewTests: XCTestCase {
     func testADecisionTurnsOffAndBackOn() {
         let app = XCUIApplication()
@@ -37,6 +38,31 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(motion.value as? String, "on")
         flip(app, to: "off")
         flip(app, to: "on")
+        note(app)
+    }
+
+    /// A typed note: "no music" turns the music off (its decision shows off), PrePro answers in a line, and deleting
+    /// the note brings the music back.
+    private func note(_ app: XCUIApplication) {
+        let field = app.textFields["note-field"]
+        for _ in 0..<8 where !field.isHittable { app.swipeUp() }
+        XCTAssertTrue(field.waitForExistence(timeout: 60), "the note box should be under the decisions")
+        let music = app.buttons["decision-music:reel"]
+        let hadMusic = music.exists && (music.value as? String) == "on"
+        field.tap()
+        field.typeText("no music\n")
+        let row = app.descendants(matching: .any)["note-c1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 300), "the note and PrePro's answer should be listed")
+        guard hadMusic else { return }
+        let off = expectation(for: NSPredicate(format: "value == 'off'"), evaluatedWith: music)
+        wait(for: [off], timeout: 300)
+        let delete = row.buttons["Delete this note"].exists ? row.buttons["Delete this note"] : app.buttons["Delete this note"]
+        for _ in 0..<8 where !delete.isHittable { app.swipeUp() }
+        let ready = expectation(for: NSPredicate(format: "isEnabled == true AND isHittable == true"), evaluatedWith: delete)
+        wait(for: [ready], timeout: 120)
+        delete.tap()
+        let on = expectation(for: NSPredicate(format: "value == 'on'"), evaluatedWith: music)
+        wait(for: [on], timeout: 300)
     }
 
     /// Brings the decision on screen, waits until it can be tapped (not while the reel is being cut), taps it and
