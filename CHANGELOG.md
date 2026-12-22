@@ -18,6 +18,10 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 - **Try a sample first.** On the first start, *Try a sample shoot first* makes a day of photos and a song on your PC
   and cuts it: a finished, rendered reel with its exports in under 30 seconds, before your own footage goes in.
 
+- **Keyboard shortcuts in Review**, as in an editing app: Space or K plays, ←/→ or J/L step a frame (Shift: a
+  second), ↑/↓ move through the decisions, A keeps the selected one and X rejects it. Press ? (or ⌨) to see them.
+  The selection now stays on the same decision when a change re-makes the cut.
+
 ### Fixed
 - **A video clip cropped to vertical is framed to the pixel the render uses.** The preview model of a still crop or a
   camera pan put the window a pixel off where ffmpeg's crop really puts it (it rounds to the nearest pixel, then to an

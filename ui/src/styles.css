@@ -490,3 +490,8 @@ details.adv[open] > summary { border-bottom: 1px solid var(--line); }
   *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
 .hero.dragging { outline: 2px dashed var(--acc); outline-offset: -8px; }
+
+.keys-help { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); font-size: 13px; color: var(--mute); cursor: pointer; }
+.keys-help kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; margin: 0 1px; border: 1px solid var(--line);
+  border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--fg); font: 12px/1.4 ui-monospace, monospace; text-align: center; }

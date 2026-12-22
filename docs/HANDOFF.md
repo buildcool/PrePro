@@ -23,8 +23,17 @@ v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
     QR's `#` → per-phone HttpOnly SameSite=Strict cookie, writes need `X-PrePro: 1`, 5 wrong codes / 10 min unused
     code / 30 min idle stop it. Phone sees one cut: decisions (✓/✕ → `revise.toggle` + `recompile`) and the latest
     render (byte ranges for Safari). QR by `segno` (new dependency, BSD). Tests: `tests/unit/test_share.py`.
-  - **Next:** read the iOS CI result and fix; B4 (AVComposition live preview); a "render preview" button on the phone
-    page; then iPad layout.
+    The phone can also ask the PC for a new preview (`/api/render`, one at a time, progress shown).
+  - **Desktop first run:** "Try a sample shoot first" (`POST /api/sample`: the photo_dump fixture made once in the data
+    folder, opened, autocut: 26 s to a rendered reel in a real run); drop a folder or a clip on the start card
+    (preload `pathForFile` = `webUtils.getPathForFile`; the server opens a dropped file's folder).
+  - **Framing parity:** ffmpeg's `crop` puts x/y at `lrint(value)` and, without `exact=1`, `& ~1` on 4:2:0;
+    `crop_window` and `VideoFrame.window` now do the same for still crops and pans (`_crop_corner`, numbers as the
+    filter text writes them). Zooms stay the smooth model (within a pixel of ffmpeg's whole-pixel steps; a step model
+    fitted push-ins better but pull-outs worse). Mono clip sound upmixes at √½ per side like `-ac 2`.
+  - iOS run on 75974d9: 72 tests, 11 failures, all in the frame and clip-sound parity fixed by d8423be (simulated
+    in Python against the stored ffmpeg frames: 0.2–0.6 levels). **Next:** confirm on the Mac; B4 (AVComposition live
+    preview); keyboard shortcuts in the desktop review; iPad layout.
 - **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
   - Desktop (CHANGELOG "Unreleased"):
     - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a

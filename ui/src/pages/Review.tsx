@@ -81,6 +81,62 @@ export default function Review({ pid, tid, timelines, run, busy }: {
     }
   };
 
+  // a change re-makes the cut and renumbers its decisions: keep the same decision (by its key) selected
+  const selKey = useRef<string | null>(null);
+  useEffect(() => {
+    selKey.current = (v?.timeline.suggestions.find((s) => s.id === sel)?.payload?.key as string | undefined) ?? null;
+  }, [sel]);
+  useEffect(() => {
+    const want = selKey.current;
+    if (!v || !want) return;
+    const same = v.timeline.suggestions.find((s) => s.payload?.key === want);
+    if (same && same.id !== sel) setSel(same.id);
+  }, [v]);
+
+  // editor's keys: Space plays, J/L or ←/→ step (Shift: a second), ↑/↓ move through the decisions on screen,
+  // A keeps the selected one, X rejects it, ? shows the keys. Typing in a box is left alone.
+  const [keysHelp, setKeysHelp] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!v || e.ctrlKey || e.metaKey || e.altKey || (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))) return;
+      const vid = video.current;
+      const fps = v.timeline.fps || 30;
+      const list = v.timeline.suggestions.filter((s) => filter === "all" || s.type === filter)
+        .sort((a, b) => (a.t == null ? 1e9 : a.t) - (b.t == null ? 1e9 : b.t));
+      const at = list.findIndex((s) => s.id === sel);
+      const pick = (i: number) => {
+        const s = list[Math.min(Math.max(i, 0), list.length - 1)];
+        if (!s) return;
+        setSel(s.id);
+        setSide("decisions");
+        if (s.t != null) seek(s.t);
+        document.getElementById(`sugg-${s.id}`)?.scrollIntoView({ block: "nearest" });
+      };
+      const step = (d: number) => seek(Math.min(Math.max((vid?.currentTime ?? t) + d, 0), v.duration));
+      const k = e.key;
+      if (k === " " || k === "k" || k === "K") {
+        if (vid) vid.paused ? vid.play().catch(() => {}) : vid.pause();
+      } else if (k === "ArrowLeft" || k === "j" || k === "J") step(e.shiftKey ? -1 : -1 / fps);
+      else if (k === "ArrowRight" || k === "l" || k === "L") step(e.shiftKey ? 1 : 1 / fps);
+      else if (k === "ArrowDown") pick(at < 0 ? 0 : at + 1);
+      else if (k === "ArrowUp") pick(at < 0 ? 0 : at - 1);
+      else if ((k === "a" || k === "A" || k === "x" || k === "X") && at >= 0) {
+        const s = list[at];
+        const want = k === "a" || k === "A" ? "applied" : "rejected";
+        const key = s.payload?.key as string | undefined;
+        const can = !!key && key !== "hook" && !(s.status === "optional" && s.payload.acceptable === false);
+        if (!can) return say("This decision can't be changed here.", "error");
+        if ((s.status === "applied") !== (want === "applied")) toggle(s, want);
+      } else if (k === "?") setKeysHelp((x) => !x);
+      else if (k === "Escape") setKeysHelp(false);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [v, sel, filter, t]);
+
   if (!v) return <p className="mute">Loading the cut…</p>;
   const tl = v.timeline;
   // timeline order first (what you see while playing), then what was left out of the cut
@@ -112,12 +168,22 @@ export default function Review({ pid, tid, timelines, run, busy }: {
               mutate(() => api<View>(`/projects/${pid}/timelines/${tid}/reset`, { body: {} }))}>Reset my changes</button>
           )}
           <button className="btn small" disabled={busy} onClick={render}>Render preview</button>
+          <button className="btn small ghost" onClick={() => setKeysHelp((x) => !x)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨</button>
           <button className="btn small" onClick={() => setSharing(true)} title="Watch this cut and tick decisions on your phone (same Wi-Fi)">
             Review on phone
           </button>
           <button className="btn small primary" onClick={() => go({ page: "project", pid, tab: "export", tid })}>Export →</button>
         </div>
       </div>
+      {keysHelp && (
+        <div className="keys-help" role="dialog" aria-label="Keyboard shortcuts" onClick={() => setKeysHelp(false)}>
+          <div><kbd>Space</kbd> or <kbd>K</kbd> play / pause</div>
+          <div><kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> one frame, with <kbd>Shift</kbd> one second</div>
+          <div><kbd>↑</kbd> <kbd>↓</kbd> previous / next decision</div>
+          <div><kbd>A</kbd> keep the decision, <kbd>X</kbd> reject it</div>
+          <div><kbd>?</kbd> show or hide these keys</div>
+        </div>
+      )}
       {sharing && <PhoneShare pid={pid} tid={tid} onClose={() => { setSharing(false); load(); }} />}
 
       <div className="review">
@@ -217,7 +283,7 @@ function SuggestionRow({ s, sel, onPick, onToggle }: { s: Suggestion; sel: boole
   const key = s.payload?.key as string | undefined;
   const can = !!key && key !== "hook" && !(s.status === "optional" && s.payload.acceptable === false);
   return (
-    <div className={`sugg ${s.status} ${sel ? "sel" : ""}`} onClick={onPick}>
+    <div id={`sugg-${s.id}`} className={`sugg ${s.status} ${sel ? "sel" : ""}`} onClick={onPick}>
       <div className="why">{s.reason}</div>
       <div>
         {can ? (
