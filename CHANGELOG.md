@@ -3,6 +3,11 @@
 All notable changes to PrePro are recorded here. Versions follow the release ladder in `docs/PLAN.md` §12.
 
 ## [Unreleased]
+### Added
+- **iPhone: reels from videos.** Pick the clips of a day (and a song) and the phone cuts a *day in my life* in the
+  order it happened, on the beat, with the clips' own sound under the song; type lines and they go on your clips as
+  *your words on video*. The phone offers the same cuts as the desktop, with the same lengths, openings and outline,
+  and the video it makes has the frames ffmpeg would pick. "Try it with sample clips" shows it without your library.
 
 ## [0.12.5] — 2026-12-22
 ### Fixed

@@ -6,6 +6,19 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-22: v0.12.5 released; M2 (video reels on the phone) built, waiting for the Mac's verdict.** Plan:
+  `docs/ROADMAP.md` (phases A–E). Done on `dev`/`wip/render` since v0.12.5:
+  - **B1 video frames:** `Render/VideoFrame.pick` = ffmpeg's frame choice (`-ss`, `setpts`, `fps`; verified exact on
+    48 real cuts incl. VFR, `Golden/render/video_pick.json`), `Render/VideoStream` reads each clip once in order, and
+    `ReelRenderer` draws clips (crop window at the chosen frame's time). `VideoRenderTests` compares luma blocks with
+    ffmpeg's frames for push-in, pull-out (60 fps), pan, still crop, half speed and a rotated clip.
+  - **B2 the clips' own sound:** `AudioMix.decodeTrack` (AVAssetReader) so clips' audio mixes in;
+    `VideoReelTests` checks the day reel's mix against `Golden/render/natural_mix.json` and exports it.
+  - **B3 directions + screens:** `Directions.swift` ports `directions/target_length/hook_options/outline/
+    coverage_gaps` for day in my life and words on video (formats the phone can't cut are skipped, ids kept);
+    `DirectionTests` checks every case against `<case>/directions.json`. App: `VideoReel.swift` (clips from Photos,
+    optional lines → brief, sample clips made on the phone, the shared review/preview/export); `VideoReelTests` UI test.
+  - **Next:** read the iOS CI result and fix; then B4 (AVComposition live preview), then Phase C (Wi-Fi review first).
 - **On `dev`, not released (2026-12-19): video framing fixed on the desktop; the phone reads clips' clocks, frames video.**
   - Desktop (CHANGELOG "Unreleased"):
     - **Push-ins:** ffmpeg's `crop` reads its input size once (config time), so `crop=…:x='(iw-ow)*cx'` after a
