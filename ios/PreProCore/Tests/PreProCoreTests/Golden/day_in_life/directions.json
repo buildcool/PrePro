@@ -59,25 +59,25 @@
     "id": "h0",
     "kind": "peak_moment",
     "refs": [
-     "C14.k0"
+     "C10.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
-    "score": 0.887
+    "why": "open on the action at Calangute: a steady frame (C10 at 0.5 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
    },
    {
     "id": "h1",
-    "kind": "peak_moment",
+    "kind": "visual_spectacle",
     "refs": [
-     "C06.k0"
+     "C01.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame at Calangute: a pan (C01) — a strong image before any words",
+    "score": 0.744
    }
   ],
   "outline": [
-   "Hook (peak moment): shot C14.k0",
+   "Hook (peak moment): shot C10.k0",
    "Day 1 · Calangute: 0 talking beats, 1 shots",
    "Day 2 · Calangute: 0 talking beats, 13 shots",
    "Structure: intro → build → drop → break → outro"
@@ -115,25 +115,25 @@
     "id": "h0",
     "kind": "peak_moment",
     "refs": [
-     "C14.k0"
+     "C10.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
-    "score": 0.887
+    "why": "open on the action at Calangute: a steady frame (C10 at 0.5 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
    },
    {
     "id": "h1",
-    "kind": "peak_moment",
+    "kind": "visual_spectacle",
     "refs": [
-     "C06.k0"
+     "C01.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame at Calangute: a pan (C01) — a strong image before any words",
+    "score": 0.744
    }
   ],
   "outline": [
-   "Hook (peak moment): shot C14.k0",
+   "Hook (peak moment): shot C10.k0",
    "Day 1 · Calangute: 0 talking beats, 1 shots",
    "Day 2 · Calangute: 0 talking beats, 13 shots",
    "Structure: satisfying_open → progression → reveal"
@@ -171,25 +171,25 @@
     "id": "h0",
     "kind": "peak_moment",
     "refs": [
-     "C14.k0"
+     "C10.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C14 at 2.0 s) — movement in frame 1 stops the scroll",
-    "score": 0.887
+    "why": "open on the action at Calangute: a steady frame (C10 at 0.5 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "score": 0.9
    },
    {
     "id": "h1",
-    "kind": "peak_moment",
+    "kind": "visual_spectacle",
     "refs": [
-     "C06.k0"
+     "C01.k0"
     ],
     "text_hook": null,
-    "why": "open on the action at Calangute: a pan (C06 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame at Calangute: a pan (C01) — a strong image before any words",
+    "score": 0.744
    }
   ],
   "outline": [
-   "Hook (peak moment): shot C14.k0",
+   "Hook (peak moment): shot C10.k0",
    "Day 1 · Calangute: 0 talking beats, 1 shots",
    "Day 2 · Calangute: 0 talking beats, 13 shots",
    "Structure: spectacle → escalation → loop"

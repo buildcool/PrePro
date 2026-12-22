@@ -79,8 +79,9 @@ keyboard, at no extra cost.
   Start on the phone, finish on the PC with the full engine and your AI plan, and back.
 
 ## Phase D: taste and steadiness
-- Action moments: rank near-equal moments steadily so tiny picture changes never swap them; find a jump's apex,
-  not its take-off.
+- ~~Action moments: rank near-equal moments steadily so tiny picture changes never swap them~~ done 2026-12-22
+  (smoothed curve, middle of a burst's flat top: 0 of 32 clips move with noise). Still open: a jump's apex, not its
+  take-off.
 - Shot boundaries that don't move with one level of noise (the echo clip).
 - ~~The critic looks at every finished reel and fixes what an editor would~~: already there (the ghinn guard checks
   repeated moments, reading time, jump-cut framing, empty frames, loudness jumps; editlint finds mid-word cuts; the

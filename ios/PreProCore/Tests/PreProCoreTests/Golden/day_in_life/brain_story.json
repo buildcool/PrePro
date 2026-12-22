@@ -15,8 +15,8 @@
   {
    "ref": "C03.k0",
    "role": "moment",
-   "t0": 2.809,
-   "t1": 4.691,
+   "t0": 3.059,
+   "t1": 4.941,
    "section": "morning",
    "note": "7:05 am",
    "whole": false,
@@ -45,8 +45,8 @@
   {
    "ref": "C06.k0",
    "role": "moment",
-   "t0": 0.0,
-   "t1": 1.881,
+   "t0": 0.559,
+   "t1": 2.44,
    "section": "morning",
    "note": "9:45 am",
    "whole": false,
@@ -115,8 +115,8 @@
   {
    "ref": "C14.k0",
    "role": "moment",
-   "t0": 1.059,
-   "t1": 2.941,
+   "t0": 2.559,
+   "t1": 4.44,
    "section": "night",
    "note": "9:40 pm",
    "whole": false,

@@ -6,6 +6,21 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **Where this stopped (2026-12-22, late night), all pushed to `dev`:** the user asked to stop autonomous work here.
+  First check the CI runs for the latest `dev` commit (ci and ios). The iOS run for 230dc1d never started (GitHub had
+  no macOS arm64 runners, "capacity constraints"), so these are **not yet compiled or tested on the Mac**:
+  `Notes.swift`, `NoteReader.swift` (FoundationModels), the smooth preview (`ReelPlayback.makeSmooth`,
+  `SmoothPlayerView`), the large-text UI test, and the steady-peaks port in `VideoAnalysis.peaks`. Fix what the Mac
+  finds, then release (v0.14.0: Wi-Fi notes, HEIC, steady peaks, honest notes; desktop CI is green through 230dc1d,
+  and ci.yml now prints skip reasons with `-rs`). Then carry on with `docs/ROADMAP.md`.
+- **2026-12-22 (late night): steady action peaks (Phase D).** `visual._peaks` finds peaks on `_smooth(local)`
+  (1-2-1; the first frame stays 0) and reports the middle of the burst's flat top (`_flat_centre`, within
+  `PEAK_FLAT` = 2 %), also in the sustained-action fallback. Measured on 32 clips (16 day clips, 12 golden videos,
+  4 test-media clips) recorded clean and with ±1-level noise (seeds 1, 2): unsteady 4 → 0; VID_0005 and VID_0014
+  lose fake pan peaks, VID_0010 moves 0.25 → 0.5 s, VID_0002 3.75 → 4.0 s. ANALYSIS_VERSION 14. Ported to
+  `VideoAnalysis.smooth`/`flatCentre`. Goldens regenerated (`dayshoot/unsteady_peaks.json` is now `[]`, so
+  `VideoShootTests` requires exact peaks on every clip); face boxes and songs restored (float noise only).
+  Tests: `test_camera_motion.py` (flat top, one noisy frame in a pan; both fail on the old code).
 - **2026-12-22 (late night): smooth preview on the phone (B4, done differently).** Instead of an AVComposition
   (a second picture path that would drift from the export), `ReelPlayback.makeSmooth` exports the reel at 1/3 scale
   (360×640, 2.5 Mb/s) with `ReelRenderer.twin()` (own caches and clip readers) at utility priority, then plays it

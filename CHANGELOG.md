@@ -21,6 +21,10 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   with its rules (nothing goes to an AI from the phone) and cuts again; delete a note to take its change out.
 
 ### Fixed
+- Action moments are steady: the motion curve is smoothed over neighbouring frames and a burst's flat top counts
+  as one moment, at its middle. With one grey level of noise (what separates the phone's video decoder from ffmpeg's)
+  the moments moved on 4 of 32 test clips; now on none. Two fake moments in pans (a plain wall, a city) are gone, and
+  the jump clip's moment is the middle of its burst, not its first frame.
 - Review over Wi-Fi: the status line had no background and sat over the list, unreadable; any file path in a reply
   now reaches the phone as the file's name only.
 

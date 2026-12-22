@@ -1,5 +1,5 @@
 {
- "version": 13,
+ "version": 14,
  "root": "",
  "assets": [
   {
@@ -1098,7 +1098,7 @@
      ],
      "phash": "bd47c2a8291737e1",
      "action_peaks": [
-      3.75
+      4.0
      ],
      "static_ratio": 0.519,
      "hud": 0.0,
@@ -1389,9 +1389,7 @@
       0.7045918988193869
      ],
      "phash": "d1852aea5b15b55a",
-     "action_peaks": [
-      0.75
-     ],
+     "action_peaks": [],
      "static_ratio": 0.42,
      "hud": 0.004,
      "track": [
@@ -1873,7 +1871,7 @@
      ],
      "phash": "b636c8089bf363c9",
      "action_peaks": [
-      0.25
+      0.5
      ],
      "static_ratio": 0.801,
      "hud": 0.028,
@@ -2270,9 +2268,7 @@
       0.2834902349143882
      ],
      "phash": "806f31da611fd46b",
-     "action_peaks": [
-      2.0
-     ],
+     "action_peaks": [],
      "static_ratio": 0.323,
      "hud": 0.0,
      "track": [

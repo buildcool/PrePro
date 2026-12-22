@@ -25,8 +25,8 @@
   {
    "ref": "C04.k0",
    "role": "words",
-   "t0": 0.0,
-   "t1": 3.156,
+   "t0": 0.422,
+   "t1": 3.578,
    "section": "words",
    "note": "your line 3",
    "whole": false,
@@ -35,8 +35,8 @@
   {
    "ref": "C05.k0",
    "role": "words",
-   "t0": 0.0,
-   "t1": 2.367,
+   "t0": 0.317,
+   "t1": 2.684,
    "section": "words",
    "note": "your line 4",
    "whole": false,

@@ -55,24 +55,24 @@
   "why": "calm close-ups / routine footage with food",
   "hooks": [
    {
-    "id": "h1",
+    "id": "h0",
     "kind": "peak_moment",
     "refs": [
      "C04.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "why": "open on the action: a steady frame (C04 at 2.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
     "score": 0.9
    },
    {
-    "id": "h0",
-    "kind": "peak_moment",
+    "id": "h1",
+    "kind": "visual_spectacle",
     "refs": [
      "C05.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame: a pan (C05) — a strong image before any words",
+    "score": 0.715
    }
   ],
   "outline": [
@@ -112,24 +112,24 @@
   "why": "some movement in the B-roll, and a high-energy track",
   "hooks": [
    {
-    "id": "h1",
+    "id": "h0",
     "kind": "peak_moment",
     "refs": [
      "C04.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "why": "open on the action: a steady frame (C04 at 2.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
     "score": 0.9
    },
    {
-    "id": "h0",
-    "kind": "peak_moment",
+    "id": "h1",
+    "kind": "visual_spectacle",
     "refs": [
      "C05.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame: a pan (C05) — a strong image before any words",
+    "score": 0.715
    }
   ],
   "outline": [
@@ -169,24 +169,24 @@
   "why": "24 s of B-roll and music — a wordless film cut to the music",
   "hooks": [
    {
-    "id": "h1",
+    "id": "h0",
     "kind": "peak_moment",
     "refs": [
      "C04.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a steady frame (C04 at 1.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
+    "why": "open on the action: a steady frame (C04 at 2.0 s, 60 fps so it can go real slow-mo) — movement in frame 1 stops the scroll",
     "score": 0.9
    },
    {
-    "id": "h0",
-    "kind": "peak_moment",
+    "id": "h1",
+    "kind": "visual_spectacle",
     "refs": [
      "C05.k0"
     ],
     "text_hook": null,
-    "why": "open on the action: a pan (C05 at 0.8 s) — movement in frame 1 stops the scroll",
-    "score": 0.865
+    "why": "open on the most striking frame: a pan (C05) — a strong image before any words",
+    "score": 0.715
    }
   ],
   "outline": [
