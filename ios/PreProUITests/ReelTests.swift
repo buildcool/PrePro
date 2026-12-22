@@ -35,13 +35,26 @@ final class ReviewTests: XCTestCase {
         let motion = app.buttons["decision-photomotion"]
         XCTAssertTrue(motion.waitForExistence(timeout: 900), "the sample reel's decisions should be listed")
         XCTAssertEqual(motion.value as? String, "on")
+        flip(app, to: "off")
+        flip(app, to: "on")
+    }
+
+    /// Brings the decision on screen, waits until it can be tapped (not while the reel is being cut), taps it and
+    /// waits for its new value; on a miss, says what the app shows.
+    private func flip(_ app: XCUIApplication, to value: String) {
+        let motion = app.buttons["decision-photomotion"]
+        for _ in 0..<8 where !motion.isHittable { app.swipeUp() }
+        let ready = expectation(for: NSPredicate(format: "isEnabled == true AND isHittable == true"), evaluatedWith: motion)
+        wait(for: [ready], timeout: 120)
         motion.tap()
-        let off = NSPredicate(format: "value == 'off'")
-        expectation(for: off, evaluatedWith: app.buttons["decision-photomotion"])
-        waitForExpectations(timeout: 300)
-        app.buttons["decision-photomotion"].tap()
-        let on = NSPredicate(format: "value == 'on'")
-        expectation(for: on, evaluatedWith: app.buttons["decision-photomotion"])
-        waitForExpectations(timeout: 300)
+        let deadline = Date().addingTimeInterval(300)
+        while Date() < deadline {
+            if (motion.value as? String) == value { return }
+            if app.staticTexts["reel-failure"].exists { break }
+            sleep(1)
+        }
+        let shown = app.staticTexts["reel-failure"].exists ? app.staticTexts["reel-failure"].label : "no failure shown"
+        XCTFail("decision-photomotion should be \(value), is \(motion.value ?? "nil") (enabled \(motion.isEnabled), hittable \(motion.isHittable)); app says: \(shown)")
+        print(app.debugDescription)
     }
 }

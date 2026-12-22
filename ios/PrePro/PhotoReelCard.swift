@@ -104,12 +104,15 @@ final class ReelMaker {
         }
         status = "Cutting the reel again…"
         let base = r.base, pa = r.analysis, choices = ops
-        let made = await Task.detached(priority: .userInitiated) {
-            try? Revise.recompile(choices, pa: pa, direction: base.direction, story: base.story, polish: base.polish, base: base.timeline)
+        let outcome = await Task.detached(priority: .userInitiated) {
+            Result { try Revise.recompile(choices, pa: pa, direction: base.direction, story: base.story, polish: base.polish, base: base.timeline) }
         }.value
         status = nil
-        guard let made else {
-            failure = "That change couldn't be made."
+        let made: (timeline: Timeline, story: StoryPlan, direction: Direction)
+        switch outcome {
+        case .success(let m): made = (m.timeline, m.story, m.direction)
+        case .failure(let error):
+            failure = "That change couldn't be made: \(error)"
             return
         }
         let files = r.files
@@ -321,6 +324,7 @@ struct PhotoReelCard: View {
             .accessibilityIdentifier("sample-reel")
             if let failure = maker.failure {
                 Text(failure).font(.footnote).foregroundStyle(.orange)
+                    .accessibilityIdentifier("reel-failure")
             }
             if let r = maker.result { ReelView(result: r, maker: maker) }
         }
