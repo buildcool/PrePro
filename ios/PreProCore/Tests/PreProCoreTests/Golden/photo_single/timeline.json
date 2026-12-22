@@ -231,7 +231,7 @@
   {
    "t": 0.0,
    "name": "music",
-   "note": "warm_acoustic_92.wav up front (92 BPM — the photos change on its beats; it starts at 15.7s, the chorus); starts at 15.7s, where the cut's be",
+   "note": "warm_acoustic_92.wav up front (92 BPM — the photos change on its beats; it starts at 15.7s, the chorus)",
    "color": "green",
    "suggestion_id": "sg6"
   }
@@ -328,7 +328,7 @@
    "type": "music",
    "status": "applied",
    "confidence": 0.8,
-   "reason": "warm_acoustic_92.wav up front (92 BPM — the photos change on its beats; it starts at 15.7s, the chorus); starts at 15.7s, where the cut's beat grid begins",
+   "reason": "warm_acoustic_92.wav up front (92 BPM — the photos change on its beats; it starts at 15.7s, the chorus)",
    "source": "rules",
    "t": 0.0,
    "item_ids": [],
@@ -377,8 +377,8 @@
     "brief": {
      "mood": "neutral",
      "energy": "medium",
-     "bpm_min": 80.0,
-     "bpm_max": 120.0,
+     "bpm_min": 80,
+     "bpm_max": 120,
      "genre": "",
      "vocals_ok": false,
      "structure_needs": [],

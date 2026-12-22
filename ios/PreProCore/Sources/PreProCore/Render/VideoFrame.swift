@@ -40,19 +40,33 @@ public enum VideoFrame {
             }
             let cw2 = even(cw / max(z, 1.0) * 0.999), ch2 = even(ch / max(z, 1.0) * 0.999)
             let ks = tf.keys.map { ($0.t, $0.cx * Double(sw) - Double(cw2) / 2) }
-            var x = ks[ks.count - 1].1
-            for (a, b) in zip(ks, ks.dropFirst()) where t < b.0 {
-                x = a.1 + (b.1 - a.1) * (t - a.0) / max(b.0 - a.0, 1e-3)
+            var x = written(ks[ks.count - 1].1, 1)
+            for (a, b) in zip(ks, ks.dropFirst()) where t < written(b.0, 3) {
+                x = written(a.1, 1) + written(b.1 - a.1, 1) * (t - written(a.0, 3)) / written(max(b.0 - a.0, 1e-3), 3)
                 break
             }
+            x = max(0, min(Double(sw - cw2), x))
             let y = Int(min(max(cy * Double(sh) - Double(ch2) / 2, 0), Double(sh - ch2)))
-            return Window(x: max(0, min(Double(sw - cw2), x)), y: Double(y), w: Double(cw2), h: Double(ch2))
+            let (xi, yi) = corner(x, Double(y), sw: sw, sh: sh, w: cw2, h: ch2)
+            return Window(x: Double(xi), y: Double(yi), w: Double(cw2), h: Double(ch2))
         }
         let cw2 = even(cw / max(z, 1.0) * 0.999), ch2 = even(ch / max(z, 1.0) * 0.999)
         let x = Int(min(max(cx * Double(sw) - Double(cw2) / 2, 0), Double(sw - cw2)))
         let y = Int(min(max(cy * Double(sh) - Double(ch2) / 2, 0), Double(sh - ch2)))
-        return Window(x: Double(x), y: Double(y), w: Double(cw2), h: Double(ch2))
+        let (xi, yi) = corner(Double(x), Double(y), sw: sw, sh: sh, w: cw2, h: ch2)
+        return Window(x: Double(xi), y: Double(yi), w: Double(cw2), h: Double(ch2))
     }
+
+    /// `_crop_corner`: where ffmpeg's crop (without `exact=1`) puts a window asked for at (x, y): the nearest whole
+    /// pixel (`lrint`, halves to even), inside the picture, then down to an even pixel (4:2:0 colour is cut on even
+    /// pixels only).
+    static func corner(_ x: Double, _ y: Double, sw: Int, sh: Int, w: Int, h: Int) -> (Int, Int) {
+        let xi = min(max(0, Int(x.rounded(.toNearestOrEven))), sw - w), yi = min(max(0, Int(y.rounded(.toNearestOrEven))), sh - h)
+        return (xi & ~1, yi & ~1)
+    }
+
+    /// `_as_written`: a number as the filter text writes it ("%.1f"): ffmpeg reads that, not the number.
+    static func written(_ v: Double, _ digits: Int) -> Double { Double(Py.fixed(v, digits)) ?? v }
 }
 
 // MARK: - which frame of the clip is on screen

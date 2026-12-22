@@ -2654,7 +2654,7 @@
    {
     "t": 0.0,
     "name": "music",
-    "note": "golden_hour_100.wav up front (99 BPM — the photos change on its beats; it starts at 14.4s, the drop); starts at 14.4s, where the cut's beat ",
+    "note": "golden_hour_100.wav up front (99 BPM — the photos change on its beats; it starts at 14.4s, the drop)",
     "color": "green",
     "suggestion_id": "sg8"
    }
@@ -2794,7 +2794,7 @@
     "type": "music",
     "status": "applied",
     "confidence": 0.8,
-    "reason": "golden_hour_100.wav up front (99 BPM — the photos change on its beats; it starts at 14.4s, the drop); starts at 14.4s, where the cut's beat grid begins",
+    "reason": "golden_hour_100.wav up front (99 BPM — the photos change on its beats; it starts at 14.4s, the drop)",
     "source": "rules",
     "t": 0.0,
     "item_ids": [],

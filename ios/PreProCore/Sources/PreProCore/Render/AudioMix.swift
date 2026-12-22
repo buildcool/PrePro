@@ -9,7 +9,7 @@ public enum AudioMix {
     public static let rate = 48000.0
 
     /// [start, start + duration) of a sound file as 48 kHz stereo float — what ffmpeg hands the desktop's mix
-    /// (`-ss start -t duration -ac 2 -ar 48000`). A mono file plays on both sides.
+    /// (`-ss start -t duration -ac 2 -ar 48000`). A mono file plays on both sides, as ffmpeg spreads it (`upmix`).
     public static func decode(_ url: URL, start: Double, duration: Double) throws -> [[Float]] {
         let file: AVAudioFile
         do {
@@ -41,7 +41,7 @@ public enum AudioMix {
         if abs(src - rate) >= 0.5 {
             chans = try chans.map { try AudioDecoder.resample($0, from: src, to: rate) }
         }
-        if chans.count == 1 { chans.append(chans[0]) }
+        if chans.count == 1 { chans = Self.upmix(chans[0]) }
         return chans.map { (ch: [Float]) -> [Float] in
             if ch.count >= want { return Array(ch.prefix(want)) }
             return ch + [Float](repeating: 0, count: want - ch.count)
@@ -51,6 +51,13 @@ public enum AudioMix {
     /// The sound track of a video, [start, start + duration) as 48 kHz stereo float: read whole by AVAssetReader at the
     /// file's own rate, cut to the sample by the buffers' own times, then resampled — as ffmpeg cuts with `-ss` and
     /// then resamples. A clip with no sound gives silence.
+    /// Mono to stereo as ffmpeg's resampler does it (`-ac 2`): the centre goes to each side at −3 dB (√½), so a mono
+    /// clip under a song sits where it does on the desktop.
+    static func upmix(_ mono: [Float]) -> [[Float]] {
+        let side = mono.map { $0 * Float(0.5.squareRoot()) }
+        return [side, side]
+    }
+
     static func decodeTrack(_ url: URL, start: Double, duration: Double) throws -> [[Float]] {
         let want = Int((duration * rate).rounded())
         let silence = [[Float]](repeating: [Float](repeating: 0, count: want), count: 2)
@@ -102,7 +109,7 @@ public enum AudioMix {
         }
         guard native > 0, !chans.isEmpty, !chans[0].isEmpty else { return silence }
         if abs(native - rate) >= 0.5 { chans = try chans.map { try AudioDecoder.resample($0, from: native, to: rate) } }
-        if chans.count == 1 { chans.append(chans[0]) }
+        if chans.count == 1 { chans = Self.upmix(chans[0]) }
         return chans.map { (ch: [Float]) -> [Float] in
             if ch.count >= want { return Array(ch.prefix(want)) }
             return ch + [Float](repeating: 0, count: want - ch.count)

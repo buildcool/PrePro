@@ -555,7 +555,8 @@ public enum Compiler {
             let dropSec = ctx.sectionT["drop"] ?? ctx.sectionT["climax"]
             let align: Double? = dropSec.flatMap { g0 <= $0[0] && $0[0] < g1 ? $0[0] - g0 : nil }
             let start: (offset: Double, why: String)
-            if let fixed = parts.lazy.compactMap({ $0.cue.offset }).first {      // the cut was built on this track's beats
+            let fixed = parts.lazy.compactMap({ $0.cue.offset }).first
+            if let fixed {                                                      // the cut was built on this track's beats
                 start = (fixed, "starts at \(Py.fixed(fixed, 1))s, where the cut's beat grid begins")
             } else if let m {
                 start = Music.bestOffset(m, trackDuration: a.info.duration, need: need, alignDropAt: align)
@@ -622,7 +623,10 @@ public enum Compiler {
                 curOff = 0.0
             }
             let modes = Set(parts.map { $0.cue.mode }).sorted(by: Py.less).map { musicWords[$0] ?? $0 }.joined(separator: " and ")
-            ctx.suggest("music", "\(a.name) \(modes) (\(parts[0].cue.why)); \(why)", conf: 0.8, t: g0, alts: parts[0].cue.alternatives,
+            // the plan may already say where the song starts (a photo reel's beat grid): say it once
+            let said = parts[0].cue.why
+            let tail = fixed != nil && said.contains("starts at \(Py.fixed(fixed ?? 0, 1))s") ? "" : "; \(why)"
+            ctx.suggest("music", "\(a.name) \(modes) (\(said))\(tail)", conf: 0.8, t: g0, alts: parts[0].cue.alternatives,
                         payload: ["track": .string(a.id), "offset": .number(off), "key": .string("music:" + parts.map { $0.cue.section }.joined(separator: ",")),
                                   "sections": .array(parts.map { .string($0.cue.section) })])
         }

@@ -51,7 +51,9 @@ def test_ffmpeg_shows_the_crop_window(name: str) -> None:
     with tempfile.TemporaryDirectory() as td:
         src = Path(td) / "src.png"
         cv2.imwrite(str(src), cv2.cvtColor(img, cv2.COLOR_RGB2BGR))
-        vf = f"{_crop_filter(it, SW, SH, W, H, 2.0)},scale={W}:{H}:flags=bicubic,format=rgb24"
+        # a still crop or a pan lands on even pixels in 4:2:0 video (crop_window knows), not in an RGB picture
+        fmt = "" if CASES[name] and len(CASES[name].keys) >= 2 and CASES[name].keys[0].zoom != CASES[name].keys[-1].zoom else "format=yuv420p,"
+        vf = f"{fmt}{_crop_filter(it, SW, SH, W, H, 2.0)},scale={W}:{H}:flags=bicubic,format=rgb24"
         raw = subprocess.run(["ffmpeg", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-t", "2", "-i", str(src),
                               "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     frames = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
@@ -59,7 +61,11 @@ def test_ffmpeg_shows_the_crop_window(name: str) -> None:
         x, y, w, h = crop_window(it, SW, SH, W, H, j / FPS)
         here = np.abs(frames[j].astype(int) - _draw(img, (x, y, w, h))).mean()
         off = np.abs(frames[j].astype(int) - _draw(img, (x + 3, y, w, h))).mean()
-        assert here < 6.0 and here * 4 < off, f"{name} frame {j}: {here:.2f} levels from the window, {off:.2f} 3 px off"
+        if fmt:                                  # where the 4:2:0 window sits: right on, not a pixel either side
+            left = np.abs(frames[j].astype(int) - _draw(img, (x - 1, y, w, h))).mean()
+            right = np.abs(frames[j].astype(int) - _draw(img, (x + 1, y, w, h))).mean()
+            assert here < min(left, right), f"{name} frame {j}: {here:.2f} here, {left:.2f} a pixel left, {right:.2f} right"
+        assert here < (7.0 if fmt else 6.0) and here * 4 < off, f"{name} frame {j}: {here:.2f} levels from the window, {off:.2f} 3 px off"
 
 
 def test_a_push_in_stays_on_its_subject() -> None:

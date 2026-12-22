@@ -18,6 +18,13 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 - **Try a sample first.** On the first start, *Try a sample shoot first* makes a day of photos and a song on your PC
   and cuts it: a finished, rendered reel with its exports in under 30 seconds, before your own footage goes in.
 
+### Fixed
+- **A video clip cropped to vertical is framed to the pixel the render uses.** The preview model of a still crop or a
+  camera pan put the window a pixel off where ffmpeg's crop really puts it (it rounds to the nearest pixel, then to an
+  even one in 4:2:0 video). The render was right; the phone, which draws that model, now shows exactly the same
+  frames.
+- **A music decision says where the song starts once**, not twice ("starts at 14.4s, the drop; starts at 14.4s …").
+
 ## [0.12.5] — 2026-12-22
 ### Fixed
 - **Pans are read as pans, at the speeds people really pan.** A phone pan moves the picture a fifth to half of its

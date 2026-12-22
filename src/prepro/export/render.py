@@ -111,10 +111,25 @@ def _crop_filter(it: Item, sw: int, sh: int, W: int, H: int, dur: float) -> str:
     return f"crop={cw2}:{ch2}:{x}:{y}"
 
 
+def _crop_corner(x: float, y: float, sw: int, sh: int, w: int, h: int) -> tuple[int, int]:
+    """Where ffmpeg's ``crop`` without ``exact=1`` really puts a window asked for at (x, y): the nearest whole pixel
+    (``lrint``, halves to even, as Python's ``round``), kept inside the picture, then down to an even pixel, because
+    4:2:0 colour can only be cut on even pixels."""
+    xi, yi = min(max(0, round(x)), sw - w), min(max(0, round(y)), sh - h)
+    return xi & ~1, yi & ~1
+
+
+def _as_written(v: float, digits: int) -> float:
+    """A number as the filter text writes it (``f"{v:.1f}"``): ffmpeg reads that, not ``v``."""
+    return float(f"{v:.{digits}f}")
+
+
 def crop_window(it: Item, sw: int, sh: int, W: int, H: int, t: float) -> tuple[float, float, float, float]:
     """The part of the source (x, y, w, h in source pixels) that ``_crop_filter`` shows at item time ``t``: the same
     three cases — a push-in or pull-out (the window shrinks or grows about (cx, cy)), reframing that follows the subject
-    (the window's x through every key), a still crop. Without ffmpeg's whole-pixel steps: the phone draws this window."""
+    (the window's x through every key), a still crop. The last two land where ffmpeg's crop puts them (the numbers as
+    the filter text writes them, whole pixels, even corners for 4:2:0 colour); a push-in or pull-out is followed
+    smoothly, within a pixel of ffmpeg's whole-pixel steps. The phone draws this."""
     ar = W / H
     if sw / sh > ar:
         ch, cw = sh, sh * ar
@@ -133,16 +148,19 @@ def crop_window(it: Item, sw: int, sh: int, W: int, H: int, t: float) -> tuple[f
             return x0 + (cwr - cwr / k) * cx, y0 + (chr_ - chr_ / k) * cy, cwr / k, chr_ / k
         cw2, ch2 = _even(cw / max(z, 1.0) * 0.999), _even(ch / max(z, 1.0) * 0.999)
         ks = [(k.t, k.cx * sw - cw2 / 2) for k in tf.keys]
-        x = ks[-1][1]
+        x = _as_written(ks[-1][1], 1)
         for (ta, xa), (tb, xb) in zip(ks, ks[1:], strict=False):
-            if t < tb:
-                x = xa + (xb - xa) * (t - ta) / max(tb - ta, 1e-3)
+            if t < _as_written(tb, 3):
+                x = _as_written(xa, 1) + _as_written(xb - xa, 1) * (t - _as_written(ta, 3)) / _as_written(max(tb - ta, 1e-3), 3)
                 break
-        return float(max(0, min(sw - cw2, x))), float(int(min(max(cy * sh - ch2 / 2, 0), sh - ch2))), float(cw2), float(ch2)
+        x = max(0.0, min(sw - cw2, x))
+        xi, yi = _crop_corner(x, int(min(max(cy * sh - ch2 / 2, 0), sh - ch2)), sw, sh, cw2, ch2)
+        return float(xi), float(yi), float(cw2), float(ch2)
     cw2, ch2 = _even(cw / max(z, 1.0) * 0.999), _even(ch / max(z, 1.0) * 0.999)
     x = int(min(max(cx * sw - cw2 / 2, 0), sw - cw2))
     y = int(min(max(cy * sh - ch2 / 2, 0), sh - ch2))
-    return float(x), float(y), float(cw2), float(ch2)
+    xi, yi = _crop_corner(x, y, sw, sh, cw2, ch2)
+    return float(xi), float(yi), float(cw2), float(ch2)
 
 
 def fit_canvas(img: np.ndarray, W: int, H: int) -> np.ndarray:
