@@ -36,11 +36,16 @@ public final class ReelRenderer: @unchecked Sendable {
     public let events: [TextDraw.Event]
     public let frameCount: Int
     let photo: (String) -> CGImage?
+    let video: (String) -> URL?
     let lock = NSLock()
     var prepared: [(id: String, image: CGImage, plan: PhotoFrame.Plan)] = []
+    var sources: [String: VideoFrames.Source] = [:]         // asset id → its opened clip
+    var streams: [(id: String, stream: VideoStream)] = []   // the pieces being read (the one on screen, the next)
+    let videoLock = NSLock()
 
-    /// `photo(assetId)`: the photo upright, at the working copy's size (ReelRenderer.workingCopy).
-    public init(_ tl: Timeline, photo: @escaping (String) -> CGImage?) {
+    /// `photo(assetId)`: the photo upright, at the working copy's size (ReelRenderer.workingCopy). `video(assetId)`: a
+    /// clip's file on this phone; its pieces are drawn once `prepareVideos` has opened them.
+    public init(_ tl: Timeline, photo: @escaping (String) -> CGImage?, video: @escaping (String) -> URL? = { _ in nil }) {
         timeline = tl
         W = tl.width
         H = tl.height
@@ -57,6 +62,38 @@ public final class ReelRenderer: @unchecked Sendable {
         let top = tl.meta["layout_top"]?.number ?? 0
         events = tl.items.compactMap { TextDraw.event($0, W: tl.width, H: tl.height, layoutTop: top) }
         self.photo = photo
+        self.video = video
+    }
+
+    /// Opens every clip the reel shows (their rotation, time base); call before drawing video pieces.
+    public func prepareVideos() async {
+        let ids = Set(pieces.filter { $0.item.kind == "video" }.compactMap(\.item.assetId))
+        for id in ids.sorted() {
+            videoLock.lock()
+            let have = sources[id] != nil
+            videoLock.unlock()
+            guard !have, let url = video(id), let src = try? await VideoFrames.Source(url) else { continue }
+            videoLock.lock()
+            sources[id] = src
+            videoLock.unlock()
+        }
+    }
+
+    /// The clip frame on screen at frame `k` of a video piece, upright, with its piece time.
+    func clipFrame(_ p: Piece, at k: Int) -> (image: CGImage, time: Double)? {
+        videoLock.lock()
+        defer { videoLock.unlock() }
+        guard let id = p.item.assetId, let src = sources[id] else { return nil }
+        let stream: VideoStream
+        if let hit = streams.first(where: { $0.id == p.item.id }) {
+            stream = hit.stream
+        } else {
+            stream = VideoStream(src, srcIn: p.item.srcIn, speed: p.item.speed, count: p.frames, fps: fps)
+            streams.append((p.item.id, stream))
+            if streams.count > 2 { streams.removeFirst() }
+        }
+        guard let f = try? stream.frame(k - p.first), let img = stream.upright(f.buffer) else { return nil }
+        return (img, f.time)
     }
 
     public var duration: Double { Double(frameCount) / fps }
@@ -105,6 +142,9 @@ public final class ReelRenderer: @unchecked Sendable {
         if let p = piece(at: k), p.item.kind == "image", let src = source(p) {
             let tf = p.item.transform ?? Transform(fit: true)
             PhotoFrame.draw(src.image, window: PhotoFrame.window(src.plan, transform: tf, at: Double(k - p.first) / fps), in: ctx, W: W, H: H)
+        } else if let p = piece(at: k), p.item.kind == "video", let f = clipFrame(p, at: k) {
+            let win = VideoFrame.window(p.item, sw: f.image.width, sh: f.image.height, W: W, H: H, t: f.time)
+            VideoFrame.draw(f.image, window: win, in: ctx, W: W, H: H)
         }
         for ev in events { TextDraw.draw(ev, frame: k, fps: fps, in: ctx, W: W, H: H, scale: scale) }
         ctx.restoreGState()
@@ -159,6 +199,7 @@ public enum ReelExport {
 
     public static func export(_ r: ReelRenderer, sound: [[Float]]?, to url: URL, scale: Double = 1, bitrate: Int = 12_000_000,
                               progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws {
+        await r.prepareVideos()
         let w = max(2, Int((Double(r.W) * scale).rounded()) / 2 * 2), h = max(2, Int((Double(r.H) * scale).rounded()) / 2 * 2)
         try? FileManager.default.removeItem(at: url)
         let writer: AVAssetWriter

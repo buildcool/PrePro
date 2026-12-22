@@ -54,3 +54,66 @@ public enum VideoFrame {
         return Window(x: Double(x), y: Double(y), w: Double(cw2), h: Double(ch2))
     }
 }
+
+// MARK: - which frame of the clip is on screen
+
+extension VideoFrame {
+    /// `n` / `d` to the nearest whole number, halves away from zero (ffmpeg's AV_ROUND_NEAR_INF).
+    static func halfAway(_ n: Int64, _ d: Int64) -> Int64 { n >= 0 ? (2 * n + d) / (2 * d) : -halfAway(-n, d) }
+
+    /// A frame rate as ffmpeg holds it: the simplest fraction (denominator at most 1001) for the number.
+    static func rational(_ fps: Double) -> (Int64, Int64) {
+        for d in 1...1001 {
+            let n = (fps * Double(d)).rounded()
+            if abs(n / Double(d) - fps) < 1e-9 { return (Int64(n), Int64(d)) }
+        }
+        return (Int64((fps * 1001).rounded()), 1001)
+    }
+
+    /// How the desktop's `_segment` turns a clip's frames into a piece's frames (`-ss src_in`, then
+    /// `setpts=(PTS-STARTPTS)/speed`, then `fps`), frame by frame: the export/parity script's `pick_frames`, checked against
+    /// real ffmpeg cuts (Golden/render/video_pick.json). Times are in the clip's ticks (`scale` a second).
+    public struct Picker: Sendable {
+        public let scale: Int64
+        let start: Int64
+        let speed: Double
+        let rate: (Int64, Int64)
+
+        public init(scale: Int64, srcIn: Double, speed: Double, fps: Double) {
+            self.scale = scale
+            let ms = Int64((max(0, srcIn) * 1000).rounded())            // ffmpeg is given -ss with three decimals
+            start = VideoFrame.halfAway(ms * scale, 1000)
+            self.speed = speed
+            rate = VideoFrame.rational(fps)
+        }
+
+        /// Frames shown before `-ss` (to the tick) are dropped.
+        public func keeps(_ ticks: Int64) -> Bool { ticks >= start }
+
+        /// A kept frame's time in the piece, in ticks, given the first kept frame's: slowed or sped up and cut to whole
+        /// ticks, as setpts does.
+        public func time(_ ticks: Int64, first: Int64) -> Int64 {
+            let rel = ticks - first
+            return abs(speed - 1) > 1e-3 ? Int64(Double(rel) / speed) : rel
+        }
+
+        /// The output frame a piece time falls on (the fps filter's rounding).
+        public func slot(_ time: Int64) -> Int64 { VideoFrame.halfAway(time * rate.0, scale * rate.1) }
+    }
+
+    /// For each of a piece's `n` frames, the clip frame shown (its index in `ticks`, presentation times in ticks) and its
+    /// piece time in ticks — the time ffmpeg's crop sees, so the framing moves with the clip, not the reel.
+    public static func pick(scale: Int64, ticks: [Int64], srcIn: Double, speed: Double, count n: Int, fps: Double) -> [(index: Int, time: Int64)] {
+        let p = Picker(scale: scale, srcIn: srcIn, speed: speed, fps: fps)
+        let kept = ticks.indices.sorted { ticks[$0] < ticks[$1] }.filter { p.keeps(ticks[$0]) }
+        guard let first = kept.first.map({ ticks[$0] }) else { return [] }
+        let times = kept.map { p.time(ticks[$0], first: first) }
+        let slots = times.map { p.slot($0) }
+        var out: [(index: Int, time: Int64)] = [], k = 0
+        for j in 0..<n {
+            while k + 1 < kept.count && slots[k + 1] <= Int64(j) { k += 1 }
+            out.append((kept[k], times[k]))
+        }
+        return out
+    }
+}

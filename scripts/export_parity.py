@@ -540,9 +540,188 @@ def video_windows_golden() -> dict:
     return dict(cases=cases)
 
 
+VIDEO_PICK_CLIPS = {"r30": ("30", False), "r60": ("60", False), "r2997": ("30000/1001", False), "r24": ("24", False),
+                    "r25": ("25", False), "vfr": ("30", True)}
+VIDEO_PICK_CASES = [(0.0, 1.0, 30), (0.5, 1.0, 30), (1.234, 1.0, 40), (1.017, 1.0, 25), (0.3, 0.5, 40), (0.2, 2.0, 30),
+                    (0.71, 1.5, 24), (0.05, 0.25, 30)]
+
+
+def _numbered_clip(path: Path, rate: str, vfr: bool, n: int = 200) -> None:
+    """A 64×64 clip whose every frame says its own number: brightness 16 + 2·(N mod 100), blue for the second hundred.
+    The variable-rate one wobbles its frame times (N/30 + 6 ms·(N mod 3)). Made by x264 with B-frames, as phones do."""
+    from prepro.media.ffmpeg import run_ffmpeg
+
+    vf = "geq=lum='16+2*mod(N,100)':cb='90+80*floor(N/100)':cr=128" + (",settb=1/15360,setpts='(N/30+0.006*mod(N\\,3))/TB'" if vfr else "")
+    run_ffmpeg(["-f", "lavfi", "-i", f"color=c=black:s=64x64:r={rate}", "-vf", vf, "-frames:v", str(n),
+                *(["-fps_mode", "passthrough", "-enc_time_base", "1/15360"] if vfr else []), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "8",
+                "-profile:v", "high", str(path)])
+
+
+def _numbers(path: Path) -> list[int]:
+    """Each frame of a numbered clip, in the order it is shown → its number."""
+    import subprocess
+
+    import numpy as np
+
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-"],
+                         capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.uint8).reshape(-1, 64 * 64 * 3 // 2)
+    return [int(round((y - 16) / 2)) + (100 if u > 130 else 0) for y, u in zip(a[:, :4096].mean(1), a[:, 4096:5120].mean(1), strict=True)]
+
+
+def _frame_times(path: Path) -> tuple[int, list[int]]:
+    """The clip's time base (ticks a second) and every frame's presentation time in ticks, as ffmpeg reads them."""
+    import subprocess
+    from fractions import Fraction
+
+    o = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=time_base:frame=pts,best_effort_timestamp",
+                                   "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout)
+    tb = Fraction(o["streams"][0]["time_base"])
+    assert tb.numerator == 1, tb
+    return tb.denominator, [int(f.get("pts", f.get("best_effort_timestamp"))) for f in o["frames"]]
+
+
+def _half_away(num: int, den: int) -> int:
+    """num/den to the nearest whole number, halves away from zero (ffmpeg's AV_ROUND_NEAR_INF)."""
+    return (2 * num + den) // (2 * den) if num >= 0 else -_half_away(-num, den)
+
+
+def pick_frames(scale: int, ticks: list[int], src_in: float, speed: float, n: int, fps: float) -> list[tuple[int, int]]:
+    """Which source frame ffmpeg shows on each of the `n` frames of a V1 piece (`_segment`: ``-ss src_in``, then
+    ``setpts=(PTS-STARTPTS)/speed``, then ``fps``), as (frame index in presentation order, its piece time in ticks).
+    Frames before ``-ss`` (to the tick, rounded) are dropped; the first kept is time 0; a slowed or sped-up frame's
+    time is cut to whole ticks (setpts truncates); each output frame shows the last frame whose time, in output
+    frames rounded half away from zero, is not after it."""
+    from fractions import Fraction
+
+    order = sorted(range(len(ticks)), key=lambda i: ticks[i])
+    ss = Fraction(f"{max(0.0, src_in):.3f}")
+    start = _half_away(ss.numerator * scale, ss.denominator)
+    kept = [i for i in order if ticks[i] >= start]
+    first = ticks[kept[0]]
+    rate = Fraction(fps).limit_denominator(1001)
+    out, k = [], 0
+    times = []
+    for i in kept:
+        rel = ticks[i] - first
+        if abs(speed - 1) > 1e-3:
+            rel = int(rel / float(speed))
+        times.append(rel)
+    slots = [_half_away(r * rate.numerator, scale * rate.denominator) for r in times]
+    for j in range(n):
+        while k + 1 < len(kept) and slots[k + 1] <= j:
+            k += 1
+        out.append((kept[k], times[k]))
+    return out
+
+
+def video_pick_golden() -> dict:
+    """Which frame of a clip each reel frame shows, as ffmpeg really cuts it: numbered test clips at 30, 60, 29.97, 24
+    and 25 fps and a variable-rate one, each cut as ``_segment`` cuts a V1 piece (from several points, at normal,
+    slow and fast speeds), and every output frame read back by its number. ``pick_frames`` must say the same."""
+    import tempfile as tf
+
+    from prepro.media.ffmpeg import run_ffmpeg
+
+    out = OUT / "render" / "clips"
+    out.mkdir(parents=True, exist_ok=True)
+    clips = []
+    for name, (rate, vfr) in VIDEO_PICK_CLIPS.items():
+        path = out / f"{name}.mp4"
+        _numbered_clip(path, rate, vfr)
+        scale, ticks = _frame_times(path)
+        shown = _numbers(path)
+        assert shown == list(range(len(ticks))), f"{name}: frames out of order"
+        cases = []
+        for src_in, speed, n in VIDEO_PICK_CASES:
+            with tf.TemporaryDirectory() as td:
+                seg = Path(td) / "seg.mp4"
+                sp = f"setpts=(PTS-STARTPTS)/{speed}," if abs(speed - 1) > 1e-3 else "setpts=PTS-STARTPTS,"
+                run_ffmpeg(["-ss", f"{src_in:.3f}", "-t", f"{n / 30 * speed + 0.1:.3f}", "-i", str(path), "-filter_complex",
+                            f"[0:v]{sp}scale=64:64:flags=bicubic,fps=30.0,format=yuv420p,setsar=1[v]", "-map", "[v]",
+                            "-frames:v", str(n), "-an", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p", "-r", "30.0", str(seg)])
+                got = _numbers(seg)
+            want = pick_frames(scale, ticks, src_in, speed, n, 30.0)
+            assert got == [i for i, _ in want], f"{name} from {src_in} at {speed}x: ffmpeg shows {got}, pick_frames says {want}"
+            cases.append(dict(src_in=src_in, speed=speed, n=n, frames=got, ticks=[t for _, t in want]))
+        clips.append(dict(name=name, file=f"clips/{name}.mp4", scale=scale, ticks=ticks, cases=cases))
+    return dict(fps=30.0, clips=clips)
+
+
+VIDEO_RENDER_BLOCK = 10
+
+
+def video_render_golden() -> dict:
+    """Video pieces as the desktop draws them, to compare the phone's frames with: real clips cut as ``_segment`` cuts a
+    V1 piece (``-ss``, speed, ``_crop_filter``, bicubic scale, fps) at 270×480 — a push-in, a pull-out on 60 fps
+    footage, a landscape pan reframed into the tall frame, a still crop off-centre, half speed, and a clip stored on
+    its side with a rotation flag. Each checked frame is kept as the brightness (Y) the desktop encoded, in 10×10
+    block means: colours pass through both renders as YUV, so brightness is what they must agree on."""
+    import base64
+    import subprocess
+    import tempfile as tf
+
+    import numpy as np
+
+    from prepro.export.render import _crop_filter
+    from prepro.media.ffmpeg import run_ffmpeg
+    from prepro.schema.timeline import Item, Transform, TransformKey
+
+    W, H, fps = 270, 480, 30.0
+    rotated = OUT / "render" / "clips" / "rotated.mp4"
+    run_ffmpeg(["-display_rotation", "90", "-i", str(OUT / "videos" / "push_in_sunset.mp4"), "-c", "copy", str(rotated)])
+
+    def tf_keys(*ks: tuple[float, float, float]) -> Transform:
+        return Transform(cx=ks[0][1], zoom=ks[0][2], keys=[TransformKey(t=t, cx=cx, zoom=z) for t, cx, z in ks])
+
+    cases = [
+        ("push_in", "dayshoot/footage/VID_0001.mp4", 0.4, 1.0, 60, tf_keys((0.0, 0.5, 1.0), (2.0, 0.5, 1.04))),
+        ("pull_out_60fps", "dayshoot/footage/VID_0010.mp4", 0.0, 1.0, 45, tf_keys((0.0, 0.5, 1.06), (1.5, 0.5, 1.0))),
+        ("reframe_pan", "videos/pan_right_city.mp4", 0.5, 1.0, 75, tf_keys((0.0, 0.3, 1.0), (1.5, 0.62, 1.0), (2.5, 0.62, 1.0))),
+        ("still_crop", "videos/static_beach.mp4", 0.2, 1.0, 45, Transform(cx=0.25)),
+        ("half_speed", "videos/action_ball.mp4", 0.3, 0.5, 60, None),
+        ("rotated", "render/clips/rotated.mp4", 0.0, 1.0, 45, None),
+    ]
+    out = []
+    for name, rel, src_in, speed, n, tfm in cases:
+        src = OUT / rel
+        o = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:stream_side_data=rotation",
+                                       "-of", "json", str(src)], capture_output=True, text=True, check=True).stdout)
+        st = o["streams"][0]
+        sw, sh = st["width"], st["height"]
+        if any(abs(int(d.get("rotation", 0))) % 180 == 90 for d in st.get("side_data_list", [])):
+            sw, sh = sh, sw
+        dur = n / fps
+        it = Item(id=name, track="V1", kind="video", asset_id=name, src_in=src_in, src_out=src_in + dur * speed, rec_in=0.0, speed=speed,
+                  transform=tfm)
+        sp = f"setpts=(PTS-STARTPTS)/{speed}," if abs(speed - 1) > 1e-3 else "setpts=PTS-STARTPTS,"
+        vf = f"[0:v]{sp}{_crop_filter(it, sw, sh, W, H, dur)},scale={W}:{H}:flags=bicubic,fps={fps},format=yuv420p,setsar=1[v]"
+        with tf.TemporaryDirectory() as td:
+            seg = Path(td) / "seg.mp4"
+            run_ffmpeg(["-ss", f"{max(0.0, src_in):.3f}", "-t", f"{dur * speed + 0.1:.3f}", "-i", str(src), "-filter_complex", vf, "-map", "[v]",
+                        "-frames:v", str(n), "-an", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p", "-r", f"{fps}", str(seg)])
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(seg), "-f", "rawvideo", "-pix_fmt", "yuv420p", "-"], capture_output=True,
+                                 check=True).stdout
+        ys = np.frombuffer(raw, np.uint8).reshape(-1, W * H * 3 // 2)[:, : W * H].reshape(-1, H, W)
+        assert len(ys) == n, f"{name}: {len(ys)} frames, not {n}"
+        b = VIDEO_RENDER_BLOCK
+        frames = {}
+        for j in sorted({0, n // 3, 2 * n // 3, n - 1}):
+            m = ys[j].astype(np.float64).reshape(H // b, b, W // b, b).mean(axis=(1, 3))
+            frames[str(j)] = base64.b64encode(np.rint(m).astype(np.uint8).tobytes()).decode()
+        out.append(dict(name=name, file=rel, item=it.model_dump(mode="json"), n=n, frames=frames))
+    return dict(width=W, height=H, fps=fps, block=VIDEO_RENDER_BLOCK, cases=out)
+
+
 def write_render_goldens() -> None:
     out = OUT / "render"
     out.mkdir(parents=True, exist_ok=True)
+    pick = video_pick_golden()
+    (out / "video_pick.json").write_text(json.dumps(pick), encoding="utf-8")
+    print(f"video pick: {len(pick['clips'])} clips, {sum(len(c['cases']) for c in pick['clips'])} cuts, as ffmpeg cuts them")
+    vr = video_render_golden()
+    (out / "video_render.json").write_text(json.dumps(vr), encoding="utf-8")
+    print(f"video render: {len(vr['cases'])} pieces drawn as the desktop draws them")
     shoot = json.loads((OUT / "photos" / "shoot.json").read_text(encoding="utf-8"))
     frames = render_frames_golden(shoot)
     (out / "frames.json").write_text(json.dumps(frames, indent=1), encoding="utf-8")
