@@ -80,8 +80,9 @@ keyboard, at no extra cost.
 - Action moments: rank near-equal moments steadily so tiny picture changes never swap them; find a jump's apex,
   not its take-off.
 - Shot boundaries that don't move with one level of noise (the echo clip).
-- The critic looks at every finished reel (storyboard in `.prepro/qa/`) and fixes what an editor would: a cut
-  inside a word, a moment repeated, text too fast to read, a jump cut it couldn't hide.
+- ~~The critic looks at every finished reel and fixes what an editor would~~: already there (the ghinn guard checks
+  repeated moments, reading time, jump-cut framing, empty frames, loudness jumps; editlint finds mid-word cuts; the
+  compiler snaps cuts to low-energy points). Keep reviewing storyboards in `.prepro/qa/` by eye.
 
 ## Phase E: the rest of the iPhone plan
 M3 (AI editor: Apple on-device and bring-your-own-key), M4 (talking formats), M5 (real-phone polish with your
