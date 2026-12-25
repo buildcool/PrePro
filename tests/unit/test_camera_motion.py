@@ -88,7 +88,7 @@ def test_a_whip_at_the_end_is_a_transition_not_shake(tmp_path):
 def _curve(local, move="static", change=0.2):
     from types import SimpleNamespace
 
-    return [SimpleNamespace(t=round(0.25 * i, 2), local=v, mag=0.02, change=0.0 if i == 0 else change)
+    return [SimpleNamespace(t=round(0.25 * i, 2), local=v, mag=0.02, change=0.0 if i == 0 else change, cx=None, cy=None)
             for i, v in enumerate(local)]
 
 
@@ -115,3 +115,25 @@ def test_one_noisy_frame_in_a_pan_is_not_a_moment():
     assert _peaks(_curve(pan), "pan_left") == []
     burst = [0.0, 0.5, 0.55, 0.5, 2.0, 2.4, 2.1, 0.5, 0.55, 0.5, 0.5, 0.52]     # a real burst over several frames
     assert _peaks(_curve(burst), "pan_left") == [1.25]
+
+
+def _jump(n=16, still=False):
+    """A ball crossing a still scene in an arc, top at 2.0 s: motion fastest at take-off and landing, slowest at the
+    top (as the day clip VID_0010)."""
+    from types import SimpleNamespace
+
+    fr = []
+    for i in range(n):
+        t = 0.25 * i
+        h = max(0.0, 1 - ((t - 2.0) / 1.6) ** 2)                    # height above the ground, 0..1
+        fr.append(SimpleNamespace(t=t, local=0.0 if i == 0 else 0.6 + 0.2 * abs(t - 2.0) / 2, mag=0.02,
+                                  change=0.0 if i == 0 else 0.35, cx=t / 4, cy=0.6 if still else 0.92 - 0.55 * h))
+    return fr
+
+
+def test_a_jump_is_held_at_its_top_not_its_take_off():
+    from prepro.analyze.visual import _peaks
+
+    assert _peaks(_jump()) == [2.0]
+    assert _peaks(_jump(), "pan_left") != [2.0]                     # the height on screen means nothing while panning
+    assert 2.0 not in _peaks(_jump(still=True))                     # the same motion without an arc is no jump

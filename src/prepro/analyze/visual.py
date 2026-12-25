@@ -338,6 +338,46 @@ def _flat_centre(loc: np.ndarray, i: int, lo: int, hi: int) -> int:
     return (a + b + 1) // 2
 
 
+APEX_RISE = 0.15     # a jump: the subject climbs and falls at least 15 % of the frame height on each side of its top
+APEX_SIDE = 2.0      # seconds: within this of the top (a long shot that drifts up and down is not a jump)
+APEX_SLACK = 0.02    # height wobble allowed while still climbing or falling
+
+
+def _apex(fr: list[FrameStats], move: str) -> tuple[float, float, float] | None:
+    """A jump's top: where the moving subject is highest in an arc (still camera only: the height is on screen).
+    Motion is fastest at take-off and landing and slowest at the top, so the strongest motion is the wrong moment for
+    a jump; an editor holds the top. Returns (top, arc start, arc end) in source seconds, or None."""
+    if move not in ("static", "handheld"):
+        return None
+    pts = [(f.t, f.cy) for f in fr if f.cy is not None and f.local > 0.15]
+    if len(pts) < 5:
+        return None
+    t = [p[0] for p in pts]
+    y = [p[1] for p in pts]
+    best = None
+    for k in range(1, len(y) - 1):
+        if not (y[k] <= y[k - 1] and y[k] <= y[k + 1]):
+            continue
+        a = k
+        while a - 1 >= 0 and y[a - 1] >= y[a] - APEX_SLACK and t[k] - t[a - 1] <= APEX_SIDE:
+            a -= 1
+        b = k
+        while b + 1 < len(y) and y[b + 1] >= y[b] - APEX_SLACK and t[b + 1] - t[k] <= APEX_SIDE:
+            b += 1
+        if (max(y[a:k], default=-1.0) - y[k] >= APEX_RISE and max(y[k + 1:b + 1], default=-1.0) - y[k] >= APEX_RISE
+                and (best is None or y[k] < best[1])):
+            best = (k, y[k], a, b)
+    if best is None:
+        return None
+    k, _, a, b = best
+    lo, mid, hi = y[k - 1], y[k], y[k + 1]                # the top between frames: the parabola through the lowest three
+    den = lo - 2 * mid + hi
+    off = 0.5 * (lo - hi) / den if den > 1e-9 else 0.0
+    top = t[k] + off * (t[k + 1] - t[k - 1]) / 2
+    j = min(range(len(fr)), key=lambda i: (abs(fr[i].t - top), i))   # the analysis frame nearest the top
+    return fr[j].t, t[a], t[b]
+
+
 def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
     """Moments of strongest subject motion (slow-mo / punch-in candidates).
 
@@ -368,6 +408,10 @@ def _peaks(fr: list[FrameStats], move: str = "static") -> list[float]:
     # (two peaks 0.25 s apart are one jump; which frame wins is down to noise)
     out.sort(reverse=True)
     picked: list[tuple[float, float]] = []
+    top = _apex(fr, move)
+    if top is not None:                    # a jump: its top is the moment, and its take-off and landing are part of it
+        picked.append((float("inf"), top[0]))
+        out = [(v, t) for v, t in out if not top[1] <= t <= top[2]]
     for v, t in out:
         if all(abs(t - u) >= PEAK_APART for _, u in picked):
             picked.append((v, t))

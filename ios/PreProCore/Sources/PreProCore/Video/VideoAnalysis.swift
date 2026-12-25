@@ -474,6 +474,41 @@ public enum VideoAnalysis {
         return (a + b + 1) / 2
     }
 
+    static let apexRise = 0.15, apexSide = 2.0, apexSlack = 0.02
+
+    /// _apex: a jump's top, where the moving subject is highest in an arc (still camera only): (top, arc start, arc end).
+    static func apex(_ fr: [Stats], move: String) -> (Double, Double, Double)? {
+        guard move == "static" || move == "handheld" else { return nil }
+        let pts = fr.compactMap { f -> (Double, Double)? in
+            guard let cy = f.cy, f.local > 0.15 else { return nil }
+            return (f.t, cy)
+        }
+        guard pts.count >= 5 else { return nil }
+        let t = pts.map(\.0), y = pts.map(\.1)
+        var best: (k: Int, y: Double, a: Int, b: Int)?
+        for k in 1..<(y.count - 1) {
+            guard y[k] <= y[k - 1] && y[k] <= y[k + 1] else { continue }
+            var a = k
+            while a - 1 >= 0 && y[a - 1] >= y[a] - apexSlack && t[k] - t[a - 1] <= apexSide { a -= 1 }
+            var b = k
+            while b + 1 < y.count && y[b + 1] >= y[b] - apexSlack && t[b + 1] - t[k] <= apexSide { b += 1 }
+            let up = a < k ? y[a..<k].max()! : -1.0
+            let down = k < b ? y[(k + 1)...b].max()! : -1.0
+            if up - y[k] >= apexRise && down - y[k] >= apexRise && (best == nil || y[k] < best!.y) {
+                best = (k, y[k], a, b)
+            }
+        }
+        guard let top = best else { return nil }
+        let k = top.k
+        let lo = y[k - 1], mid = y[k], hi = y[k + 1]
+        let den = lo - 2 * mid + hi
+        let off = den > 1e-9 ? 0.5 * (lo - hi) / den : 0.0
+        let at = t[k] + off * (t[k + 1] - t[k - 1]) / 2
+        var j = 0
+        for i in fr.indices where abs(fr[i].t - at) < abs(fr[j].t - at) { j = i }
+        return (fr[j].t, t[top.a], t[top.b])
+    }
+
     /// _peaks: moments of strongest subject motion, only real bursts (see the desktop's notes).
     static func peaks(_ fr: [Stats], move: String) -> [Double] {
         guard fr.count >= 5 else { return [] }
@@ -497,6 +532,10 @@ public enum VideoAnalysis {
         // the two strongest distinct moments: peaks closer than peakApart are one burst (which frame wins is noise)
         out.sort { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 > $1.1 }
         var picked: [(Double, Double)] = []
+        if let top = apex(fr, move: move) {       // a jump: its top is the moment; take-off and landing are part of it
+            picked.append((Double.infinity, top.0))
+            out = out.filter { !(top.1 <= $0.1 && $0.1 <= top.2) }
+        }
         for p in out where picked.allSatisfy({ abs(p.1 - $0.1) >= peakApart }) {
             picked.append(p)
             if picked.count == 2 { break }
