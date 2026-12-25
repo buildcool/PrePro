@@ -1,5 +1,5 @@
 {
- "version": 14,
+ "version": 15,
  "root": "",
  "assets": [
   {
@@ -1871,7 +1871,7 @@
      ],
      "phash": "b636c8089bf363c9",
      "action_peaks": [
-      0.5
+      2.0
      ],
      "static_ratio": 0.801,
      "hud": 0.028,

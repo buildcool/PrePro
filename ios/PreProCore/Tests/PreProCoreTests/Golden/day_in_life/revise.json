@@ -100,8 +100,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -1190,8 +1190,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.858,
+      "src_in": 1.059,
+      "src_out": 2.917,
       "rec_in": 18.762,
       "speed": 1.0,
       "link": null,
@@ -1207,7 +1207,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.858,
+         "t": 1.8579999999999999,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -1917,8 +1917,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -3007,8 +3007,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.858,
+      "src_in": 1.059,
+      "src_out": 2.917,
       "rec_in": 18.762,
       "speed": 1.0,
       "link": null,
@@ -3024,7 +3024,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.858,
+         "t": 1.8579999999999999,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -3713,8 +3713,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -4824,8 +4824,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.88,
+      "src_in": 1.059,
+      "src_out": 2.939,
       "rec_in": 20.62,
       "speed": 1.0,
       "link": null,
@@ -4841,7 +4841,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.88,
+         "t": 1.8800000000000001,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -5489,8 +5489,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -6565,8 +6565,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.858,
+      "src_in": 1.059,
+      "src_out": 2.917,
       "rec_in": 18.762,
       "speed": 1.0,
       "link": null,
@@ -6582,7 +6582,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.858,
+         "t": 1.8579999999999999,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -7230,8 +7230,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -8262,8 +8262,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.858,
+      "src_in": 1.059,
+      "src_out": 2.917,
       "rec_in": 18.762,
       "speed": 1.0,
       "link": null,
@@ -8279,7 +8279,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.858,
+         "t": 1.8579999999999999,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -8920,8 +8920,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -9750,8 +9750,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.858,
+      "src_in": 1.059,
+      "src_out": 2.917,
       "rec_in": 18.762,
       "speed": 1.0,
       "link": null,
@@ -9767,7 +9767,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.858,
+         "t": 1.8579999999999999,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -10346,8 +10346,8 @@
      {
       "ref": "C10.k0",
       "role": "moment",
-      "t0": 0.0,
-      "t1": 1.881,
+      "t0": 1.059,
+      "t1": 2.941,
       "section": "evening",
       "note": "5:48 pm",
       "whole": false,
@@ -11386,8 +11386,8 @@
       "track": "V1",
       "kind": "video",
       "asset_id": "C10",
-      "src_in": 0.0,
-      "src_out": 1.881,
+      "src_in": 1.059,
+      "src_out": 2.941,
       "rec_in": 18.811,
       "speed": 1.0,
       "link": null,
@@ -11403,7 +11403,7 @@
          "zoom": 1.0
         },
         {
-         "t": 1.881,
+         "t": 1.882,
          "cx": 0.5,
          "cy": 0.5,
          "zoom": 1.04
@@ -11438,7 +11438,7 @@
       "asset_id": "C11",
       "src_in": 0.809,
       "src_out": 2.69,
-      "rec_in": 20.692,
+      "rec_in": 20.693,
       "speed": 1.0,
       "link": "v16",
       "transform": null,
@@ -11469,7 +11469,7 @@
       "asset_id": null,
       "src_in": 0.0,
       "src_out": 0.0,
-      "rec_in": 20.692,
+      "rec_in": 20.693,
       "speed": 1.0,
       "link": null,
       "transform": null,
@@ -11500,7 +11500,7 @@
       "asset_id": "C11",
       "src_in": 0.809,
       "src_out": 2.69,
-      "rec_in": 20.692,
+      "rec_in": 20.693,
       "speed": 1.0,
       "link": null,
       "transform": null,
@@ -11531,7 +11531,7 @@
       "asset_id": "C14",
       "src_in": 2.559,
       "src_out": 4.44,
-      "rec_in": 22.573,
+      "rec_in": 22.574,
       "speed": 1.0,
       "link": null,
       "transform": null,
@@ -11562,7 +11562,7 @@
       "asset_id": null,
       "src_in": 0.0,
       "src_out": 0.0,
-      "rec_in": 24.454,
+      "rec_in": 24.455,
       "speed": 1.0,
       "link": null,
       "transform": null,
@@ -11593,7 +11593,7 @@
       "asset_id": "C15",
       "src_in": 0.0,
       "src_out": 3.762,
-      "rec_in": 24.454,
+      "rec_in": 24.455000000000002,
       "speed": 1.0,
       "link": null,
       "transform": {
@@ -11816,13 +11816,13 @@
      },
      {
       "t0": 18.811,
-      "t1": 22.573,
+      "t1": 22.574,
       "mode": "none",
       "section": "evening"
      },
      {
-      "t0": 22.573,
-      "t1": 28.216,
+      "t0": 22.574,
+      "t1": 28.217000000000002,
       "mode": "none",
       "section": "night"
      }

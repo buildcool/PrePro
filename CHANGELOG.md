@@ -25,6 +25,9 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
   as one moment, at its middle. With one grey level of noise (what separates the phone's video decoder from ffmpeg's)
   the moments moved on 4 of 32 test clips; now on none. Two fake moments in pans (a plain wall, a city) are gone, and
   the jump clip's moment is the middle of its burst, not its first frame.
+- A jump is held at its top. Motion is fastest at take-off and landing, so the strongest motion was the wrong moment:
+  when the subject climbs and falls in an arc (still camera), the top of the arc is the moment, and the cut and any
+  slow-mo sit around it. In the sample day the beach jump now shows the ball in the air, not on the sand.
 - Review over Wi-Fi: the status line had no background and sat over the list, unreadable; any file path in a reply
   now reaches the phone as the file's name only.
 

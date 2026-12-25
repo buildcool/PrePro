@@ -6,6 +6,16 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **2026-12-25: a jump's top (Phase D, done).** `visual._apex`: with a still camera, the local-motion centroid's
+  height (`FrameStats.cy`, frames with local > 0.15) forming an arc (climb and fall ≥ `APEX_RISE` = 0.15 of the frame
+  within `APEX_SIDE` = 2 s each side, `APEX_SLACK` 0.02 wobble) gives the top (parabola through the lowest three,
+  snapped to the nearest analysis frame); it becomes the first peak and peaks inside the arc are dropped.
+  Fires only on the two jump clips of 32 (VID_0010 0.5 → 2.0 s, action_ball 1.25 → 2.0 s; a 30 s dashcam no
+  longer qualifies with the 2 s limit), steady with noise. ANALYSIS_VERSION 15. Ported (`VideoAnalysis.apex`).
+  The day-in-life cut takes C10 1.06–2.92 s (was 0–1.86 s). The iOS runs keep failing to start: GitHub had no
+  macOS arm64 runners ("capacity constraints") on 2026-12-22 and again on 2026-12-25; re-run with
+  `gh run rerun <id>` when they are back. `test_m1_analysis::test_pocketsphinx_finds_false_start` fails in this
+  container only because pocketsphinx isn't installed here (CI has it).
 - **Where this stopped (2026-12-22, late night), all pushed to `dev`:** the user asked to stop autonomous work here.
   First check the CI runs for the latest `dev` commit (ci and ios). The iOS run for 230dc1d never started (GitHub had
   no macOS arm64 runners, "capacity constraints"), so these are **not yet compiled or tested on the Mac**:
