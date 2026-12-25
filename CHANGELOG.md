@@ -4,6 +4,8 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-25
+
 ### Added
 - iPhone: type a note on the reel where it's paused ("faster", "let it breathe", "no music", "music quieter",
   "change song", "another cover", "cut this", "big text: …"). PrePro answers in a line and cuts the reel again, as
@@ -31,7 +33,6 @@ All notable changes to PrePro are recorded here. Versions follow the release lad
 - Review over Wi-Fi: the status line had no background and sat over the list, unreadable; any file path in a reply
   now reaches the phone as the file's name only.
 
-### Fixed
 - Typed notes now say what really happens on a cut on the beat (a photo reel, a day in my life, your words on video).
   "Faster" and "let it breathe" change how many beats a shot holds, so it still lands on the beat; they used to reply
   "Shortened this shot by 40 %" while the shot stayed the same length. A photo with words on it says it stays until
