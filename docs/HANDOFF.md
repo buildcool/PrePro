@@ -6,6 +6,14 @@
 v0.3 review UI → v0.4 desktop app → v0.5+ Phase 2 → v1.0.
 
 ## Current state
+- **Where this stopped (2026-12-25), all pushed:** the user asked to stop after the v0.14.0 release.
+  - v0.14.0 is prepared on `dev` at **5d95978** (versions bumped, CHANGELOG [0.14.0], `docs/releases/v0.14.0.md`):
+    desktop CI green there (Ubuntu, Windows, UI). If GitHub has no v0.14.0 release yet, release it with
+    `git push origin 5d95978:main` (the push to `main` needed the user's approval in this session) and watch the
+    release run: `desktop.yml`'s new HEIC check on the bundled ffmpeg runs there for the first time.
+  - iPhone: still not compiled on the Mac. Every iOS run since 230dc1d was cancelled before starting because
+    GitHub had no macOS arm64 runners. The run for bc60508 (which holds all the iOS work) was queued; if it was
+    cancelled too, re-run it with `gh run rerun <id>`. Then fix whatever it finds.
 - **2026-12-25: a jump's top (Phase D, done).** `visual._apex`: with a still camera, the local-motion centroid's
   height (`FrameStats.cy`, frames with local > 0.15) forming an arc (climb and fall ≥ `APEX_RISE` = 0.15 of the frame
   within `APEX_SIDE` = 2 s each side, `APEX_SLACK` 0.02 wobble) gives the top (parabola through the lowest three,
